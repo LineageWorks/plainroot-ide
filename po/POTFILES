@@ -1,4 +1,5 @@
 src/main.cpp
+src/language_tools.cpp
 src/markdown_preview.cpp
 src/workbench.cpp
 src/workspace.cpp

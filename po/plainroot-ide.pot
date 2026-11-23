@@ -286,3 +286,57 @@ msgstr ""
 
 msgid "Workspace ready."
 msgstr ""
+
+msgid "Apply Completion"
+msgstr ""
+
+msgid "Language Tools"
+msgstr ""
+
+msgid "Check Source"
+msgstr ""
+
+msgid "Complete"
+msgstr ""
+
+msgid "Configure the selected build profile for clangd."
+msgstr ""
+
+msgid "Disable clangd"
+msgstr ""
+
+msgid "Enable clangd"
+msgstr ""
+
+msgid "Go to Definition"
+msgstr ""
+
+msgid "Go to Diagnostic"
+msgstr ""
+
+msgid "No completions."
+msgstr ""
+
+msgid "No definition in this workspace."
+msgstr ""
+
+msgid "No source diagnostics."
+msgstr ""
+
+msgid "Select Completion"
+msgstr ""
+
+msgid "The clangd request failed."
+msgstr ""
+
+msgid "The source selection changed. Try again."
+msgstr ""
+
+msgid "This completion has no plain-text replacement."
+msgstr ""
+
+msgid "Waiting for clangd…"
+msgstr ""
+
+msgid "clangd is unavailable."
+msgstr ""

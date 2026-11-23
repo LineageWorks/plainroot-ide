@@ -51,6 +51,13 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
   buffer, including unsaved edits. **Editor** returns to the source and its
   selection. Preview uses the shared viewer for headings, tables, lists,
   and highlighted code fences. Links and embedded HTML remain inert.
+- For C and C++ files up to 1 MiB, configure the selected build profile, open
+  a source file, and choose **Language Tools → Enable clangd**. Diagnostics
+  follow unsaved edits. **Go to Diagnostic** jumps to the first reported range.
+  **Complete** reads the current caret position. Select a suggestion if needed
+  and choose **Apply Completion** to apply its plain-text replacement as one
+  undoable edit. **Go to Definition** opens a matching source location in the
+  workspace. **Disable clangd** ends the session.
 - **New Project** or Ctrl+N creates a C or C++ executable, shared library, or
   static library, a **Plainroot application (C++)**, or a **Plainroot clock
   widget (Lua)**. Preview the files and
@@ -159,12 +166,12 @@ for the full release gates.
 
 ### Local language server fixtures
 
-The local clangd client has standalone acceptance tests. Workbench controls
-for opting into a session and using the results are still pending. The client
-requires a compilation database inside the selected project, synchronizes one
-C or C++ document at a time, and negotiates UTF-8 or UTF-16 positions. It
-caps protocol frames at 2 MiB, permits one request at a time, and allows two
-server starts per client instance.
+Clangd starts only after a workspace opt-in. The client uses the selected build
+profile's compilation database, synchronizes one C or C++ document at a time,
+and negotiates UTF-8 or UTF-16 positions. It caps protocol frames at 2 MiB,
+permits one request at a time, and allows two server starts per client instance.
+The workbench discards responses from obsolete edits, file switches, and
+profile changes. Opening another workspace clears the opt-in.
 
 ```sh
 meson test -C build --print-errorlogs 'Local LSP framing, positions and interruption'
@@ -176,6 +183,15 @@ C and C++ fixtures and verifies a diagnostic after non-ASCII text, its removal
 after an unsaved fix, completion, and a definition in the header. The synthetic
 peer tests UTF-16, stale diagnostic versions, oversized frames, invalid JSON,
 server exit, and request cancellation.
+
+The installed workbench check uses a source file with a multibyte comment
+before a function reference and a definition in a separate header. Delete
+one byte from the symbol, jump to its diagnostic, and apply the completion
+after the remaining prefix. The restored bytes match the original file and
+clangd clears the diagnostic. After saving, the definition action selects
+the exact identifier in the header. The opt-in and opt-out checks inspect the
+IDE's child processes. The controls were also exercised in all five supported
+locales at the three reference sizes.
 
 ## License
 

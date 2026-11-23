@@ -1,6 +1,7 @@
 #pragma once
 
 #include "project.hpp"
+#include "language_worker.hpp"
 #include "source_analysis.hpp"
 
 #include "design/generated/application.hpp"
@@ -46,7 +47,7 @@ class Workbench {
   static int close_requested(void*, plainroot_toolkit_window*);
 
  private:
-  enum class Page { files, editor, preview, output };
+  enum class Page { files, editor, preview, output, language };
   static constexpr uint32_t editor_byte_limit = 8 * 1024 * 1024;
   using Path = std::filesystem::path;
   using Document = std::shared_ptr<plainroot_editor_document>;
@@ -67,8 +68,9 @@ class Workbench {
   void choose_folder(bool create);
   void set_workspace(Path path, int lease);
   void list_children(uint64_t node, uint64_t token);
-  void open_file(Path path, std::size_t line = 0);
+  void open_file(Path path, std::size_t line = 0, std::optional<ClangdDefinition> target = {});
   void scroll_to_line(std::size_t line);
+  void place_cursor(std::size_t offset);
   void sync_editor();
   void refresh_source_analysis(std::string_view text);
   void clear_markdown_preview();
@@ -82,14 +84,27 @@ class Workbench {
   void preview_project();
   void create_project();
   void build(BuildAction action);
+  BuildProfile active_profile() const;
   void finish_process(ProcessResult result, BuildAction action, const BuildProfile& profile);
   void set_output(std::string_view output);
+  void make_language_panel(plainroot_ui_widget* navigation);
+  bool language_document() const;
+  void update_language_controls();
+  void change_language_profile();
+  void toggle_language_service();
+  void request_language(LanguageAction action);
+  void show_language_result(LanguageResult result);
+  void clear_language_result();
+  void apply_completion();
+  void jump_to_diagnostic();
+  void set_language_message(std::string_view message);
 
   plainroot_toolkit_application* application_;
   plainroot_toolkit_window* window_ = nullptr;
   plainroot_ui_context* context_ = nullptr;
   plainroot_generated_view::Host shell_host_;
-  plainroot_ui_widget *tree_panel_ = nullptr, *tree_ = nullptr, *editor_ = nullptr, *message_ = nullptr,
+  plainroot_ui_widget *tree_panel_ = nullptr, *tree_content_ = nullptr, *tree_ = nullptr,
+      *editor_ = nullptr, *message_ = nullptr,
       *filename_ = nullptr, *workspace_title_ = nullptr, *work_area_ = nullptr,
       *document_panel_ = nullptr, *output_panel_ = nullptr, *output_scroll_ = nullptr,
       *output_text_ = nullptr, *wizard_ = nullptr, *project_name_ = nullptr,
@@ -100,12 +115,20 @@ class Workbench {
       *wizard_create_ = nullptr, *save_button_ = nullptr,
       *undo_button_ = nullptr, *redo_button_ = nullptr, *discard_button_ = nullptr,
       *diff_button_ = nullptr, *cancel_button_ = nullptr, *diagnostic_button_ = nullptr,
-      *profile_menu_ = nullptr, *compiler_menu_ = nullptr;
+      *profile_menu_ = nullptr, *compiler_menu_ = nullptr, *project_tasks_ = nullptr;
   std::vector<plainroot_ui_widget*> build_buttons_;
   plainroot_ui_widget* preview_button_ = nullptr;
   plainroot_ui_widget* preview_scroll_ = nullptr;
   plainroot_ui_widget* preview_content_ = nullptr;
   plainroot_source_language_v1 source_mode_ = PLAINROOT_SOURCE_TEXT;
+  struct {
+    plainroot_ui_widget *panel = nullptr, *open = nullptr, *toggle = nullptr, *message = nullptr,
+        *diagnostics = nullptr, *completion = nullptr, *definition = nullptr, *jump = nullptr,
+        *choices = nullptr, *apply = nullptr, *details = nullptr, *details_viewport = nullptr;
+    std::vector<plainroot_ui_widget*> rows;
+    std::optional<LanguageResult> result;
+    bool enabled = false;
+  } language_;
   std::deque<Button> buttons_;
   std::unordered_map<uint64_t, Node> nodes_;
   uint64_t next_node_ = 1, root_node_ = 0, generation_ = 0, open_generation_ = 0;
@@ -123,6 +146,7 @@ class Workbench {
   FileWorker folders_;
   std::jthread process_;
   SourceAnalysis source_analysis_;
+  LanguageWorker language_worker_;
 };
 
 std::string display_text(std::string_view bytes);

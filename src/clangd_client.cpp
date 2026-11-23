@@ -290,8 +290,8 @@ LspJson ClangdClient::position_params(size_t offset) const {
       "character", static_cast<json_int_t>(position->character)), json_decref);
 }
 
-LspStatus ClangdClient::complete(size_t offset, std::vector<std::string>& labels, std::stop_token stop) {
-  labels.clear();
+LspStatus ClangdClient::complete(size_t offset, std::vector<ClangdCompletion>& output, std::stop_token stop) {
+  output.clear();
   auto params = position_params(offset);
   if (!params) return LspStatus::ineligible;
   LspJson response(nullptr, json_decref);
@@ -301,9 +301,27 @@ LspStatus ClangdClient::complete(size_t offset, std::vector<std::string>& labels
   const auto* items = json_is_array(response.get()) ? response.get() : json_object_get(response.get(), "items");
   if (!json_is_array(items)) return LspStatus::protocol_error;
   for (size_t i = 0; i < result_limit && i < json_array_size(items); ++i) {
-    const auto* label = json_object_get(json_array_get(items, i), "label");
-    if (json_is_string(label) && json_string_length(label) <= message_limit)
-      labels.emplace_back(json_string_value(label), json_string_length(label));
+    const auto* item = json_array_get(items, i);
+    const auto* label = json_object_get(item, "label");
+    if (!json_is_string(label) || json_string_length(label) > message_limit) continue;
+    ClangdCompletion completion{json_string_value(label), std::nullopt};
+    const auto* format = json_object_get(item, "insertTextFormat");
+    if ((!format || json_integer_value(format) == 1) &&
+        !json_array_size(json_object_get(item, "additionalTextEdits")) &&
+        !json_object_get(item, "command")) {
+      const auto* edit = json_object_get(item, "textEdit");
+      const auto* range = json_object_get(edit, "range");
+      const auto* text = json_object_get(edit, "newText");
+      const auto begin = parse_position(json_object_get(range, "start"));
+      const auto end = parse_position(json_object_get(range, "end"));
+      if (begin && end && json_is_string(text) && json_string_length(text) <= message_limit) {
+        const auto from = from_lsp_position(text_, *begin, encoding_);
+        const auto to = from_lsp_position(text_, *end, encoding_);
+        if (from && to && *from <= offset && offset <= *to && begin->line == end->line)
+          completion.edit = ClangdCompletion::Edit{*from, *to, json_string_value(text)};
+      }
+    }
+    output.push_back(std::move(completion));
   }
   return LspStatus::ok;
 }

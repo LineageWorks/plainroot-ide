@@ -286,3 +286,57 @@ msgstr "Arbeitsbereichsaktionen"
 
 msgid "Workspace ready."
 msgstr "Arbeitsbereich bereit."
+
+msgid "Apply Completion"
+msgstr "Vervollständigung übernehmen"
+
+msgid "Language Tools"
+msgstr "Sprachwerkzeuge"
+
+msgid "Check Source"
+msgstr "Quellcode prüfen"
+
+msgid "Complete"
+msgstr "Code vervollständigen"
+
+msgid "Configure the selected build profile for clangd."
+msgstr "Das ausgewählte Build-Profil für clangd konfigurieren."
+
+msgid "Disable clangd"
+msgstr "clangd deaktivieren"
+
+msgid "Enable clangd"
+msgstr "clangd aktivieren"
+
+msgid "Go to Definition"
+msgstr "Zur Definition"
+
+msgid "Go to Diagnostic"
+msgstr "Zur Fundstelle"
+
+msgid "No completions."
+msgstr "Keine Vervollständigungsvorschläge."
+
+msgid "No definition in this workspace."
+msgstr "Keine Definition in diesem Arbeitsbereich."
+
+msgid "No source diagnostics."
+msgstr "Keine Hinweise zum Quellcode."
+
+msgid "Select Completion"
+msgstr "Vervollständigung auswählen"
+
+msgid "The clangd request failed."
+msgstr "Die clangd-Anfrage ist fehlgeschlagen."
+
+msgid "The source selection changed. Try again."
+msgstr "Die Auswahl im Quellcode hat sich geändert. Erneut versuchen."
+
+msgid "This completion has no plain-text replacement."
+msgstr "Für diesen Vorschlag gibt es keinen reinen Textersatz."
+
+msgid "Waiting for clangd…"
+msgstr "Warten auf clangd…"
+
+msgid "clangd is unavailable."
+msgstr "clangd ist nicht verfügbar."

@@ -49,6 +49,18 @@ void Workbench::build(BuildAction action) {
   set_output(_("Waiting for project output…"));
   show(Page::output);
   update();
+  const auto profile = active_profile();
+  process_ = std::jthread([this, profile, current = generation_, action](std::stop_token stop) {
+    auto result = build_project(profile, action, stop);
+    post([this, profile, current, result = std::move(result), action] () mutable {
+      process_active_ = false;
+      if (generation_ == current) finish_process(std::move(result), action, profile);
+      update();
+    });
+  });
+}
+
+BuildProfile Workbench::active_profile() const {
   int32_t choice = 0;
   uint32_t selected = 0;
   (void)plainroot_ui_dropdown_get_value_v1(profile_menu_, &choice, &selected);
@@ -65,14 +77,7 @@ void Workbench::build(BuildAction action) {
     profile.compiler = Compiler::clang;
     profile.build_directory += "-clang";
   }
-  process_ = std::jthread([this, profile, current = generation_, action](std::stop_token stop) {
-    auto result = build_project(profile, action, stop);
-    post([this, profile, current, result = std::move(result), action] () mutable {
-      process_active_ = false;
-      if (generation_ == current) finish_process(std::move(result), action, profile);
-      update();
-    });
-  });
+  return profile;
 }
 
 void Workbench::finish_process(ProcessResult result, BuildAction action, const BuildProfile& profile) {

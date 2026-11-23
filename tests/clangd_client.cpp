@@ -68,7 +68,7 @@ void test_peer(const fs::path& peer) {
   put(file, "😀x");
   ClangdClient client;
   std::vector<ClangdDiagnostic> diagnostics;
-  std::vector<std::string> labels;
+  std::vector<ClangdCompletion> labels;
   for (const auto [mode, expected] : std::array{
        std::pair{"malformed", LspStatus::protocol_error},
        std::pair{"exit", LspStatus::closed}}) {
@@ -145,10 +145,13 @@ void test_clangd(const std::string& executable, bool c_language) {
         "definition targets the exact identifier in the other project file");
 
   expect(server.set_document(main, prefix + "gre; }\n"), LspStatus::ok, "send unfinished completion prefix");
-  std::vector<std::string> labels;
+  std::vector<ClangdCompletion> labels;
   expect(server.complete(prefix.size() + 3, labels), LspStatus::ok, "request real completion");
-  check(std::ranges::any_of(labels, [](const auto& label) { return label.find("greet") != label.npos; }),
-        "complete the name defined in the header");
+  check(std::ranges::any_of(labels, [&prefix](const auto& item) {
+    return item.label.find("greet") != item.label.npos && item.edit &&
+        item.edit->from == prefix.size() && item.edit->to == prefix.size() + 3 &&
+        item.edit->text.find("greet") != item.edit->text.npos;
+  }), "complete the name defined in the header with an exact replacement range");
 
   const auto outside = fixture.path / "outside.hpp";
   put(outside, definitions);

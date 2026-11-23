@@ -50,11 +50,13 @@ project_templates = custom_target(
 )
 project_sources = files('src/project.cpp', 'src/process.cpp', 'src/plainroot_templates.cpp') + [project_templates]
 project_dependencies = [core, json, glib, threads]
+clangd_sources = files('src/clangd_client.cpp', 'src/lsp_positions.cpp', 'src/lsp_transport.cpp')
 
 executable(
   'plainroot-ide',
   project_sources + files('src/main.cpp', 'src/workbench.cpp', 'src/workspace.cpp', 'src/actions.cpp',
-                         'src/project_wizard.cpp', 'src/source_analysis.cpp', 'src/markdown_preview.cpp'),
+                         'src/project_wizard.cpp', 'src/source_analysis.cpp', 'src/markdown_preview.cpp',
+                         'src/language_worker.cpp', 'src/language_tools.cpp') + clangd_sources,
   dependencies: project_dependencies + [toolkit, ui, i18n, document, source, markdown],
   install: true,
 )
@@ -79,7 +81,6 @@ source_test = executable(
 )
 test('Source analysis revision and typing burst', source_test)
 
-clangd_sources = files('src/clangd_client.cpp', 'src/lsp_positions.cpp', 'src/lsp_transport.cpp')
 clangd_test = executable(
   'plainroot-ide-clangd-test', clangd_sources + files('src/process.cpp', 'tests/clangd_client.cpp'),
   include_directories: include_directories('src'),

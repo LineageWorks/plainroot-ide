@@ -286,3 +286,57 @@ msgstr "إجراءات مساحة العمل"
 
 msgid "Workspace ready."
 msgstr "مساحة العمل جاهزة."
+
+msgid "Apply Completion"
+msgstr "تطبيق الإكمال"
+
+msgid "Language Tools"
+msgstr "أدوات اللغة"
+
+msgid "Check Source"
+msgstr "فحص الشفرة المصدرية"
+
+msgid "Complete"
+msgstr "إكمال الشفرة"
+
+msgid "Configure the selected build profile for clangd."
+msgstr "اضبط ملف البناء المحدد لاستخدام clangd."
+
+msgid "Disable clangd"
+msgstr "إيقاف clangd"
+
+msgid "Enable clangd"
+msgstr "تفعيل clangd"
+
+msgid "Go to Definition"
+msgstr "الانتقال إلى التعريف"
+
+msgid "Go to Diagnostic"
+msgstr "الانتقال إلى موضع التشخيص"
+
+msgid "No completions."
+msgstr "لا توجد اقتراحات إكمال."
+
+msgid "No definition in this workspace."
+msgstr "لم يُعثر على تعريف في مساحة العمل هذه."
+
+msgid "No source diagnostics."
+msgstr "لا توجد رسائل تشخيص للشفرة المصدرية."
+
+msgid "Select Completion"
+msgstr "اختيار اقتراح إكمال"
+
+msgid "The clangd request failed."
+msgstr "تعذّر تنفيذ طلب clangd."
+
+msgid "The source selection changed. Try again."
+msgstr "تغيّر التحديد في الشفرة المصدرية. حاول مجددًا."
+
+msgid "This completion has no plain-text replacement."
+msgstr "لا يحتوي هذا الاقتراح على استبدال بنص عادي."
+
+msgid "Waiting for clangd…"
+msgstr "في انتظار clangd…"
+
+msgid "clangd is unavailable."
+msgstr "clangd غير متاح."

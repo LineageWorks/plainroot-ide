@@ -114,7 +114,7 @@ void Workbench::open_workspace(Path path) {
 void Workbench::set_workspace(Path path, int lease) {
   if (root_node_) {
     auto* replacement = make_tree();
-    if (!replacement || plainroot_ui_widget_add_child_v1(tree_panel_, replacement) != PLAINROOT_UI_RESULT_OK) {
+    if (!replacement || plainroot_ui_widget_add_child_v1(tree_content_, replacement) != PLAINROOT_UI_RESULT_OK) {
       if (replacement) (void)plainroot_ui_widget_destroy_subtree_v1(replacement);
       close(lease);
       status(_("Unable to display project files."));
@@ -125,6 +125,10 @@ void Workbench::set_workspace(Path path, int lease) {
   }
   ++generation_;
   ++open_generation_;
+  language_.enabled = false;
+  language_worker_.reset();
+  clear_language_result();
+  set_language_message("");
   if (process_.joinable()) process_.request_stop();
   nodes_.clear();
   if (root_lease_ >= 0) close(root_lease_);
@@ -205,15 +209,24 @@ void Workbench::list_children(uint64_t node, uint64_t token) {
   }
 }
 
-void Workbench::open_file(Path path, std::size_t line) {
+void Workbench::open_file(Path path, std::size_t line, std::optional<ClangdDefinition> target) {
   if (opening_ || saving_) return;
   const auto current = ++open_generation_;
   opening_ = true;
+  if (language_.enabled) {
+    language_worker_.submit({});
+    clear_language_result();
+  }
   update();
-  if (!files_.submit([this, path = std::move(path), line, current, root = root_] {
+  if (!files_.submit([this, path = std::move(path), line, current, root = root_, target = std::move(target)] {
         const std::string path_string = path.string();
         plainroot::core::filesystem::Metadata info;
         auto result = plainroot::core::filesystem::stat(path_string, info);
+        if (target) {
+          std::error_code error;
+          if (fs::canonical(path, error) != path || error)
+            result = PLAINROOT_CORE_FS_INVALID_ARGUMENT;
+        }
         if (result == PLAINROOT_CORE_FS_OK && info.kind != PLAINROOT_CORE_FS_ENTRY_REGULAR_FILE)
           result = PLAINROOT_CORE_FS_INVALID_ARGUMENT;
         if (result == PLAINROOT_CORE_FS_OK && info.size_bytes >= editor_byte_limit)
@@ -223,7 +236,7 @@ void Workbench::open_file(Path path, std::size_t line) {
         if (result == PLAINROOT_CORE_FS_OK)
           result = next ? plainroot_editor_document_open_v1(next.get(), path_string.c_str(), editor_byte_limit - 1)
                         : PLAINROOT_CORE_FS_OUT_OF_MEMORY;
-        post([this, next, result, current, line, path_string, root] {
+        post([this, next, result, current, line, path_string, root, target] {
           if (current != open_generation_) return;
           opening_ = false;
           if (result == PLAINROOT_CORE_FS_TOO_LARGE) {
@@ -240,6 +253,7 @@ void Workbench::open_file(Path path, std::size_t line) {
             }
           } else if (result != PLAINROOT_CORE_FS_OK) {
             status(_("Unable to open this text file."));
+            if (language_.enabled) request_language(LanguageAction::diagnostics);
           } else {
             document_ = next;
             sync_editor();
@@ -247,13 +261,20 @@ void Workbench::open_file(Path path, std::size_t line) {
             show(Page::editor);
             (void)plainroot_ui_widget_accessibility_perform_action_v1(
                 editor_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
-            scroll_to_line(line ? line : 1);
+            if (target) {
+              size_t size = 0;
+              const char* text = plainroot_editor_document_text_v1(document_.get(), &size);
+              const auto offset = from_lsp_position(std::string_view(text, size), target->position, target->encoding);
+              if (offset) place_cursor(*offset);
+              else scroll_to_line(target->position.line + 1);
+            } else scroll_to_line(line ? line : 1);
             status(_("File opened."));
           }
           update();
         });
       })) {
     opening_ = false;
+    if (language_.enabled) request_language(LanguageAction::diagnostics);
     status(_("The file queue is full. Try again."));
     update();
   }
@@ -273,6 +294,7 @@ void Workbench::refresh_source_analysis(std::string_view text) {
   (void)plainroot_ui_text_area_set_color_ranges_v1(editor_, nullptr, 0);
   source_mode_ = source_analysis_.submit(path ? path : "", text);
   clear_markdown_preview();
+  if (language_.enabled) request_language(LanguageAction::diagnostics);
 }
 
 plainroot_ui_result_v1 Workbench::insert_indented_newline(uint8_t* handled) {
@@ -321,6 +343,10 @@ void Workbench::scroll_to_line(std::size_t line) {
     offset = next + 1;
     --line;
   }
+  place_cursor(offset);
+}
+
+void Workbench::place_cursor(std::size_t offset) {
   plainroot_editor_document_selection_v1(document_.get(), offset, offset);
   (void)plainroot_ui_text_area_set_selection_v1(editor_, offset, offset);
 }

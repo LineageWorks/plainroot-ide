@@ -85,9 +85,14 @@ Workbench::Workbench(plainroot_toolkit_application* application)
                   PLAINROOT_UI_RESULT_OK && window_)
             (void)plainroot_toolkit_window_request_redraw(window_);
         });
+      }), language_worker_([this](uint64_t revision, LanguageResult result) {
+        post([this, revision, result = std::move(result)]() mutable {
+          if (language_worker_.current(revision)) show_language_result(std::move(result));
+        });
       }) {}
 
 Workbench::~Workbench() {
+  language_worker_.stop();
   source_analysis_.stop();
   folders_.stop();
   files_.stop();
@@ -198,10 +203,12 @@ bool Workbench::initialize(const char* language) {
   button(navigation, _("Output"), [this] { show(Page::output); });
 
   work_area_ = box(PLAINROOT_UI_AXIS_HORIZONTAL, 1);
-  tree_panel_ = box(PLAINROOT_UI_AXIS_VERTICAL, 0.28F);
+  tree_panel_ = plainroot_ui_vertical_scroll_area_create_v1(context_, 0, 1, 0.28F);
   append(work_area_, tree_panel_);
+  tree_content_ = box(PLAINROOT_UI_AXIS_VERTICAL);
+  append(tree_panel_, tree_content_);
   tree_ = make_tree();
-  append(tree_panel_, tree_);
+  append(tree_content_, tree_);
   document_panel_ = box(PLAINROOT_UI_AXIS_VERTICAL, 0.72F);
   append(work_area_, document_panel_);
   filename_ = label(_("Select a file to edit"), PLAINROOT_UI_COLOR_ON_SURFACE_V3);
@@ -251,10 +258,15 @@ bool Workbench::initialize(const char* language) {
   output_scroll_ = box(PLAINROOT_UI_AXIS_VERTICAL, 1);
   append(output_panel_, output_scroll_);
   set_output(_("Build output and Git changes appear here."));
+  make_language_panel(navigation);
 
   auto* tasks = plainroot_ui_toolbar_create_v1(context_, _("Project tasks"), length(_("Project tasks")), 0);
+  project_tasks_ = tasks;
   const auto dropdown = [&](const char* label, std::initializer_list<const char*> items) {
-    auto* menu = plainroot_ui_dropdown_create_v1(context_, label, length(label), 0, nullptr, nullptr);
+    auto* menu = plainroot_ui_dropdown_create_v1(context_, label, length(label), 0,
+        [](void* data, plainroot_ui_widget*) {
+          static_cast<Workbench*>(data)->change_language_profile();
+        }, this);
     int32_t index = 0;
     for (const auto* name : items)
       append(menu, plainroot_ui_list_box_option_create_v1(context_, name, length(name), index++, 0));
@@ -368,6 +380,7 @@ void Workbench::update() {
   enabled(profile_menu_, !root_.empty() && !process_active_);
   enabled(compiler_menu_, !root_.empty() && !process_active_);
   enabled(cancel_button_, process_active_);
+  update_language_controls();
   if (file_ready) {
     const Path path(plainroot_editor_document_path_v1(document_.get()));
     text(filename_, display_text(path.filename().string()) + (dirty ? " *" : ""));
@@ -386,6 +399,8 @@ void Workbench::show(Page page) {
   visible(editor_, page != Page::preview);
   visible(preview_scroll_, page == Page::preview);
   visible(output_panel_, page == Page::output);
+  visible(language_.panel, page == Page::language);
+  visible(project_tasks_, page != Page::language || !compact_);
   if (window_) (void)plainroot_toolkit_window_request_redraw(window_);
 }
 

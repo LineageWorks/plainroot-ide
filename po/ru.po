@@ -286,3 +286,57 @@ msgstr "Действия рабочей области"
 
 msgid "Workspace ready."
 msgstr "Рабочая область готова."
+
+msgid "Apply Completion"
+msgstr "Применить дополнение"
+
+msgid "Language Tools"
+msgstr "Инструменты языка"
+
+msgid "Check Source"
+msgstr "Проверить код"
+
+msgid "Complete"
+msgstr "Дополнить код"
+
+msgid "Configure the selected build profile for clangd."
+msgstr "Настройте выбранный профиль сборки для clangd."
+
+msgid "Disable clangd"
+msgstr "Отключить clangd"
+
+msgid "Enable clangd"
+msgstr "Включить clangd"
+
+msgid "Go to Definition"
+msgstr "Перейти к определению"
+
+msgid "Go to Diagnostic"
+msgstr "Перейти к месту диагностики"
+
+msgid "No completions."
+msgstr "Нет вариантов дополнения."
+
+msgid "No definition in this workspace."
+msgstr "В этой рабочей области определение отсутствует."
+
+msgid "No source diagnostics."
+msgstr "Замечаний к коду нет."
+
+msgid "Select Completion"
+msgstr "Выбрать дополнение"
+
+msgid "The clangd request failed."
+msgstr "Запрос к clangd завершился ошибкой."
+
+msgid "The source selection changed. Try again."
+msgstr "Выделение в коде изменилось. Повторите попытку."
+
+msgid "This completion has no plain-text replacement."
+msgstr "Этот вариант не содержит простой текстовой замены."
+
+msgid "Waiting for clangd…"
+msgstr "Ожидание clangd…"
+
+msgid "clangd is unavailable."
+msgstr "clangd недоступен."

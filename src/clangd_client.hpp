@@ -21,6 +21,12 @@ struct ClangdDefinition {
   PositionEncoding encoding;
 };
 
+struct ClangdCompletion {
+  struct Edit { size_t from; size_t to; std::string text; };
+  std::string label;
+  std::optional<Edit> edit;
+};
+
 /* The workbench owns opt-in and calls these serially from its worker.
  * Each instance represents one workspace and one open document. */
 class ClangdClient {
@@ -36,7 +42,7 @@ class ClangdClient {
                          std::stop_token stop = {});
   LspStatus clear_document(std::stop_token stop = {});
   LspStatus diagnostics(std::vector<ClangdDiagnostic>& output, std::stop_token stop = {});
-  LspStatus complete(size_t offset, std::vector<std::string>& labels, std::stop_token stop = {});
+  LspStatus complete(size_t offset, std::vector<ClangdCompletion>& items, std::stop_token stop = {});
   LspStatus definition(size_t offset, std::optional<ClangdDefinition>& output,
                        std::stop_token stop = {});
 

@@ -286,3 +286,57 @@ msgstr "פעולות סביבת העבודה"
 
 msgid "Workspace ready."
 msgstr "סביבת העבודה מוכנה."
+
+msgid "Apply Completion"
+msgstr "החלת ההשלמה"
+
+msgid "Language Tools"
+msgstr "כלי שפה"
+
+msgid "Check Source"
+msgstr "בדיקת קוד המקור"
+
+msgid "Complete"
+msgstr "השלמת קוד"
+
+msgid "Configure the selected build profile for clangd."
+msgstr "יש להגדיר את פרופיל הבנייה שנבחר עבור clangd."
+
+msgid "Disable clangd"
+msgstr "כיבוי clangd"
+
+msgid "Enable clangd"
+msgstr "הפעלת clangd"
+
+msgid "Go to Definition"
+msgstr "מעבר להגדרה"
+
+msgid "Go to Diagnostic"
+msgstr "מעבר למיקום האבחון"
+
+msgid "No completions."
+msgstr "אין הצעות השלמה."
+
+msgid "No definition in this workspace."
+msgstr "לא נמצאה הגדרה בסביבת עבודה זו."
+
+msgid "No source diagnostics."
+msgstr "אין הודעות אבחון לקוד המקור."
+
+msgid "Select Completion"
+msgstr "בחירת השלמה"
+
+msgid "The clangd request failed."
+msgstr "הבקשה ל־clangd נכשלה."
+
+msgid "The source selection changed. Try again."
+msgstr "הבחירה בקוד המקור השתנתה. יש לנסות שוב."
+
+msgid "This completion has no plain-text replacement."
+msgstr "להשלמה זו אין טקסט פשוט להחלפה."
+
+msgid "Waiting for clangd…"
+msgstr "ממתין ל־clangd…"
+
+msgid "clangd is unavailable."
+msgstr "clangd אינו זמין."
