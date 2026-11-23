@@ -185,7 +185,16 @@ bool Workbench::initialize(const char* language) {
   workspace_title_ = label(_("No workspace open"), PLAINROOT_UI_COLOR_PRIMARY_V3);
   auto* navigation = plainroot_ui_toolbar_create_v1(context_, _("Workbench panes"), length(_("Workbench panes")), 0);
   button(navigation, _("Files"), [this] { show(Page::files); focus_tree(); });
-  button(navigation, _("Editor"), [this] { show(Page::editor); });
+  button(navigation, _("Editor"), [this] {
+    show(Page::editor);
+    (void)plainroot_ui_widget_accessibility_perform_action_v1(editor_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
+  });
+  preview_button_ = button(navigation, _("Markdown Preview"), [this] {
+    show(Page::preview);
+    if (page_ == Page::preview)
+      (void)plainroot_ui_widget_accessibility_perform_action_v1(
+          preview_scroll_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
+  });
   button(navigation, _("Output"), [this] { show(Page::output); });
 
   work_area_ = box(PLAINROOT_UI_AXIS_HORIZONTAL, 1);
@@ -197,7 +206,7 @@ bool Workbench::initialize(const char* language) {
   append(work_area_, document_panel_);
   filename_ = label(_("Select a file to edit"), PLAINROOT_UI_COLOR_ON_SURFACE_V3);
   append(document_panel_, filename_);
-  editor_ = plainroot_ui_text_area_create_v1(context_, "", 0, "", 0, 8 * 1024 * 1024, 14, 1,
+  editor_ = plainroot_ui_text_area_create_v1(context_, "", 0, "", 0, editor_byte_limit, 14, 1,
       [](void* data, plainroot_ui_widget* widget) {
         auto& self = *static_cast<Workbench*>(data);
         if (self.syncing_ || !self.document_ || self.opening_ || self.saving_) return;
@@ -217,7 +226,21 @@ bool Workbench::initialize(const char* language) {
   (void)plainroot_ui_widget_set_accessible_name_v1(editor_, _("Source editor"), length(_("Source editor")));
   (void)plainroot_ui_text_area_set_line_numbers_v1(editor_, 1);
   (void)plainroot_ui_widget_set_text_direction_v1(editor_, PLAINROOT_UI_TEXT_LTR);
+  (void)plainroot_ui_widget_set_input_callbacks_v1(editor_,
+      [](void* data, plainroot_ui_widget*, const plainroot_ui_event_v1* event, uint8_t* handled) {
+        auto& self = *static_cast<Workbench*>(data);
+        if (!self.document_ || self.opening_ || self.saving_ ||
+            event->type != PLAINROOT_UI_EVENT_KEY_DOWN || event->key != PLAINROOT_UI_KEY_ENTER ||
+            (event->modifiers & (PLAINROOT_UI_MODIFIER_CONTROL | PLAINROOT_UI_MODIFIER_ALT |
+                                 PLAINROOT_UI_MODIFIER_SUPER | PLAINROOT_UI_MODIFIER_SHIFT)))
+          return PLAINROOT_UI_RESULT_OK;
+        return self.insert_indented_newline(handled);
+      }, nullptr, nullptr, this);
   append(document_panel_, editor_);
+  preview_scroll_ = plainroot_ui_vertical_scroll_area_create_v1(context_, 0, 0, 1);
+  (void)plainroot_ui_widget_set_accessible_name_v1(
+      preview_scroll_, _("Markdown Preview"), length(_("Markdown Preview")));
+  append(document_panel_, preview_scroll_);
 
   output_panel_ = box(PLAINROOT_UI_AXIS_VERTICAL, 0.72F);
   append(work_area_, output_panel_);
@@ -334,6 +357,8 @@ void Workbench::update() {
   const bool file_ready = document_ && !opening_ && !saving_;
   const bool dirty = file_ready && plainroot_editor_document_dirty_v1(document_.get());
   enabled(editor_, file_ready);
+  visible(preview_button_, document_ && source_mode_ == PLAINROOT_SOURCE_MARKDOWN);
+  enabled(preview_button_, file_ready);
   enabled(save_button_, dirty);
   enabled(discard_button_, dirty);
   enabled(undo_button_, file_ready);
@@ -351,9 +376,15 @@ void Workbench::update() {
 }
 
 void Workbench::show(Page page) {
+  if (page == Page::preview &&
+      (!document_ || source_mode_ != PLAINROOT_SOURCE_MARKDOWN ||
+       (!preview_content_ && !build_markdown_preview())))
+    page = Page::editor;
   page_ = page;
   visible(tree_panel_, !compact_ || page == Page::files);
-  visible(document_panel_, page == Page::editor || (!compact_ && page == Page::files));
+  visible(document_panel_, page == Page::editor || page == Page::preview || (!compact_ && page == Page::files));
+  visible(editor_, page != Page::preview);
+  visible(preview_scroll_, page == Page::preview);
   visible(output_panel_, page == Page::output);
   if (window_) (void)plainroot_toolkit_window_request_redraw(window_);
 }

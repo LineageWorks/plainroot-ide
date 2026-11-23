@@ -92,6 +92,12 @@ msgstr ""
 msgid "Large file opened in Plainroot Editor."
 msgstr ""
 
+msgid "Markdown Preview"
+msgstr ""
+
+msgid "Markdown preview is limited to 64 KiB."
+msgstr ""
+
 msgid "Meson and Ninja"
 msgstr ""
 
@@ -240,6 +246,9 @@ msgid "Unable to open this text file."
 msgstr ""
 
 msgid "Unable to read this folder."
+msgstr ""
+
+msgid "Unable to render Markdown preview."
 msgstr ""
 
 msgid "Unable to save. Your edits remain open."

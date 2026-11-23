@@ -92,6 +92,12 @@ msgstr "Язык"
 msgid "Large file opened in Plainroot Editor."
 msgstr "Большой файл открыт в Plainroot Editor."
 
+msgid "Markdown Preview"
+msgstr "Предпросмотр Markdown"
+
+msgid "Markdown preview is limited to 64 KiB."
+msgstr "Предпросмотр Markdown доступен для файлов размером до 64 КиБ."
+
 msgid "Meson and Ninja"
 msgstr "Meson и Ninja"
 
@@ -241,6 +247,9 @@ msgstr "Не удалось открыть этот текстовый файл.
 
 msgid "Unable to read this folder."
 msgstr "Не удалось прочитать эту папку."
+
+msgid "Unable to render Markdown preview."
+msgstr "Не удалось отобразить предпросмотр Markdown."
 
 msgid "Unable to save. Your edits remain open."
 msgstr "Не удалось сохранить файл. Ваши правки остаются открытыми."

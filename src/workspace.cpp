@@ -6,6 +6,7 @@
 #include <glib.h>
 
 #include <algorithm>
+#include <array>
 #include <fcntl.h>
 #include <unistd.h>
 #include <utility>
@@ -13,8 +14,6 @@
 namespace plainroot::ide {
 namespace fs = std::filesystem;
 namespace {
-
-constexpr std::uint64_t large_threshold = 8 * 1024 * 1024;
 
 plainroot_ui_tree_node_v1 tree_node(uint64_t id, uint64_t parent, uint64_t order,
                                     const std::string& name, bool directory) {
@@ -217,12 +216,12 @@ void Workbench::open_file(Path path, std::size_t line) {
         auto result = plainroot::core::filesystem::stat(path_string, info);
         if (result == PLAINROOT_CORE_FS_OK && info.kind != PLAINROOT_CORE_FS_ENTRY_REGULAR_FILE)
           result = PLAINROOT_CORE_FS_INVALID_ARGUMENT;
-        if (result == PLAINROOT_CORE_FS_OK && info.size_bytes >= large_threshold)
+        if (result == PLAINROOT_CORE_FS_OK && info.size_bytes >= editor_byte_limit)
           result = PLAINROOT_CORE_FS_TOO_LARGE;
         auto next = std::shared_ptr<plainroot_editor_document>(
             plainroot_editor_document_create_v1(), plainroot_editor_document_release_v1);
         if (result == PLAINROOT_CORE_FS_OK)
-          result = next ? plainroot_editor_document_open_v1(next.get(), path_string.c_str(), large_threshold - 1)
+          result = next ? plainroot_editor_document_open_v1(next.get(), path_string.c_str(), editor_byte_limit - 1)
                         : PLAINROOT_CORE_FS_OUT_OF_MEMORY;
         post([this, next, result, current, line, path_string, root] {
           if (current != open_generation_) return;
@@ -272,7 +271,43 @@ void Workbench::sync_editor() {
 void Workbench::refresh_source_analysis(std::string_view text) {
   const char* path = plainroot_editor_document_path_v1(document_.get());
   (void)plainroot_ui_text_area_set_color_ranges_v1(editor_, nullptr, 0);
-  source_analysis_.submit(path ? path : "", text);
+  source_mode_ = source_analysis_.submit(path ? path : "", text);
+  clear_markdown_preview();
+}
+
+plainroot_ui_result_v1 Workbench::insert_indented_newline(uint8_t* handled) {
+  const char* value = nullptr;
+  uint32_t size = 0;
+  size_t anchor = 0, cursor = 0;
+  if (plainroot_ui_text_field_get_text_v1(editor_, &value, &size) != PLAINROOT_UI_RESULT_OK ||
+      plainroot_ui_text_area_get_selection_v1(editor_, &anchor, &cursor) != PLAINROOT_UI_RESULT_OK)
+    return PLAINROOT_UI_RESULT_OK;
+  const size_t begin = std::min(anchor, cursor);
+  const size_t end = std::max(anchor, cursor);
+  const size_t search_start = begin > 16385 ? begin - 16385 : 0;
+  const auto suffix = std::string_view(value, size).substr(search_start, begin - search_start);
+  const auto newline = suffix.rfind('\n');
+  if (newline == suffix.npos && search_start != 0) return PLAINROOT_UI_RESULT_OK;
+  const auto line = newline == suffix.npos ? suffix : suffix.substr(newline + 1);
+  plainroot_source_indent_v1 indent{};
+  indent.struct_size = sizeof(indent);
+  if (plainroot_source_indent_after_v1(source_mode_, line.data(), line.size(), &indent) != PLAINROOT_SOURCE_OK ||
+      (!indent.prefix_bytes && !indent.extra_level))
+    return PLAINROOT_UI_RESULT_OK;
+  constexpr size_t max_indentation = 256;
+  if (indent.prefix_bytes > max_indentation) return PLAINROOT_UI_RESULT_OK;
+  const auto prefix = line.substr(0, indent.prefix_bytes);
+  const bool tabs = prefix.find('\t') != prefix.npos;
+  const size_t width = !indent.extra_level ? 0 : tabs ? 1 : source_mode_ == PLAINROOT_SOURCE_MESON ? 2 : 4;
+  const size_t insertion_size = prefix.size() + width + 1;
+  if (insertion_size > max_indentation + 1 || size - (end - begin) + insertion_size > editor_byte_limit)
+    return PLAINROOT_UI_RESULT_OK;
+  std::array<char, max_indentation + 1> insertion;
+  insertion[0] = '\n';
+  std::copy(prefix.begin(), prefix.end(), insertion.begin() + 1);
+  std::fill_n(insertion.begin() + 1 + prefix.size(), width, tabs ? '\t' : ' ');
+  *handled = PLAINROOT_UI_EVENT_HANDLED_NO_DEFAULT;
+  return plainroot_ui_context_insert_text_v1(context_, insertion.data(), insertion_size);
 }
 
 void Workbench::scroll_to_line(std::size_t line) {
@@ -327,6 +362,7 @@ void Workbench::history(bool redo) {
   if (plainroot_editor_document_history_v1(document_.get(), redo, &anchor, &cursor)) {
     sync_editor();
     (void)plainroot_ui_text_area_set_selection_v1(editor_, anchor, cursor);
+    if (page_ == Page::preview) show(Page::preview);
     update();
   }
 }

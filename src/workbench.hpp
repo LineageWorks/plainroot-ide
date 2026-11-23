@@ -46,7 +46,8 @@ class Workbench {
   static int close_requested(void*, plainroot_toolkit_window*);
 
  private:
-  enum class Page { files, editor, output };
+  enum class Page { files, editor, preview, output };
+  static constexpr uint32_t editor_byte_limit = 8 * 1024 * 1024;
   using Path = std::filesystem::path;
   using Document = std::shared_ptr<plainroot_editor_document>;
   struct Node { Path path; bool directory; };
@@ -70,6 +71,9 @@ class Workbench {
   void scroll_to_line(std::size_t line);
   void sync_editor();
   void refresh_source_analysis(std::string_view text);
+  void clear_markdown_preview();
+  bool build_markdown_preview();
+  plainroot_ui_result_v1 insert_indented_newline(uint8_t* handled);
   void save();
   void history(bool redo);
   void git_diff();
@@ -98,6 +102,10 @@ class Workbench {
       *diff_button_ = nullptr, *cancel_button_ = nullptr, *diagnostic_button_ = nullptr,
       *profile_menu_ = nullptr, *compiler_menu_ = nullptr;
   std::vector<plainroot_ui_widget*> build_buttons_;
+  plainroot_ui_widget* preview_button_ = nullptr;
+  plainroot_ui_widget* preview_scroll_ = nullptr;
+  plainroot_ui_widget* preview_content_ = nullptr;
+  plainroot_source_language_v1 source_mode_ = PLAINROOT_SOURCE_TEXT;
   std::deque<Button> buttons_;
   std::unordered_map<uint64_t, Node> nodes_;
   uint64_t next_node_ = 1, root_node_ = 0, generation_ = 0, open_generation_ = 0;

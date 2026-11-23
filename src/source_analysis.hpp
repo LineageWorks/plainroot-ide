@@ -22,7 +22,7 @@ class SourceAnalysis {
   using Publish = std::function<void(uint64_t, Ranges)>;
 
   explicit SourceAnalysis(Publish publish);
-  void submit(std::string_view path, std::string_view text);
+  plainroot_source_language_v1 submit(std::string_view path, std::string_view text);
   bool current(uint64_t revision) const noexcept;
   void stop();
 

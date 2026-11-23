@@ -28,25 +28,25 @@ uint32_t color_for(uint32_t role) {
 SourceAnalysis::SourceAnalysis(Publish publish)
     : publish_(std::move(publish)), worker_([this](std::stop_token stop) { run(stop); }) {}
 
-void SourceAnalysis::submit(std::string_view path, std::string_view text) {
+plainroot_source_language_v1 SourceAnalysis::submit(std::string_view path, std::string_view text) {
+  const auto prefix = text.substr(0, 256);
+  const auto language = plainroot_source_detect_language_v1(
+      path.data(), path.size(), prefix.data(), prefix.size());
   {
     std::lock_guard lock(mutex_);
     const uint64_t revision = ++revision_;
     pending_.reset();
-    if (!text.empty() && text.size() <= PLAINROOT_SOURCE_MAX_HIGHLIGHT_BYTES) {
-      const auto prefix = text.substr(0, 256);
-      const auto language = plainroot_source_detect_language_v1(
-          path.data(), path.size(), prefix.data(), prefix.size());
-      if (plainroot_source_supports_highlighting_v1(language)) {
-        try {
-          pending_.emplace(Request{revision, language, std::string(text), Clock::now() + edit_delay});
-        } catch (const std::bad_alloc&) {
-          // The editor already cleared its obsolete colors.
-        }
+    if (!text.empty() && text.size() <= PLAINROOT_SOURCE_MAX_HIGHLIGHT_BYTES &&
+        plainroot_source_supports_highlighting_v1(language)) {
+      try {
+        pending_.emplace(Request{revision, language, std::string(text), Clock::now() + edit_delay});
+      } catch (const std::bad_alloc&) {
+        // The editor already cleared its obsolete colors.
       }
     }
   }
   wake_.notify_one();
+  return language;
 }
 
 bool SourceAnalysis::current(uint64_t revision) const noexcept {

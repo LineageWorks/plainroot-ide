@@ -8,7 +8,8 @@ and works without an account.
 ## Build and run
 
 Install the companion desktop SDK, including Plainroot UI 0.34.15,
-`plainroot-source`, and the editor's `plainroot-editor-document` library.
+`plainroot-source` 0.1.1, `plainroot-ui-mdviewer` 0.1.1, and the editor's
+`plainroot-editor-document` library.
 Make the SDK available through pkg-config alongside Jansson and GLib. Meson, Ninja, Git,
 and a C and C++ compiler are used by the project workflow test. The shell
 parity test also uses `plainroot-toolkit-lua`.
@@ -41,6 +42,15 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
   40 ms pause. Sources larger than 1 MiB, files with unsupported syntax modes,
   and results that exceed 65,536 color ranges use the default text color.
   Theme changes repaint the current ranges.
+- In C, C++, and Meson, Enter keeps the current line's leading whitespace
+  and indents after an opening block or delimiter. An extra level uses a
+  tab when the current indentation uses tabs, two spaces for Meson, or four
+  spaces for C and C++. Shift+Enter inserts a plain newline. Undo reverses
+  the newline and its indentation together.
+- For Markdown files up to 64 KiB, **Markdown Preview** renders the current
+  buffer, including unsaved edits. **Editor** returns to the source and its
+  selection. Preview uses the shared viewer for headings, tables, lists,
+  and highlighted code fences. Links and embedded HTML remain inert.
 - **New Project** or Ctrl+N creates a C or C++ executable, shared library, or
   static library, a **Plainroot application (C++)**, or a **Plainroot clock
   widget (Lua)**. Preview the files and
@@ -140,6 +150,12 @@ for the full release gates.
   four ranges by one byte. Undo restored the original positions and colors.
   Opening an 8 MiB C++ fixture launched standalone Plainroot Editor with
   the selected path and recorded zero IDE syntax-analysis calls.
+- In the installed IDE, Enter after `int main() {` inserted a newline and
+  four spaces. One Undo restored the original file. At the three reference
+  window sizes, keyboard activation rendered an unsaved Markdown heading
+  and Undo refreshed the preview in English, German, Russian, Arabic, and
+  Hebrew. The shared viewer test verifies the positions of a C++ keyword,
+  literal, and semicolon in an Arabic context.
 
 ## License
 
