@@ -1,5 +1,7 @@
 #pragma once
 
+#include <plainroot/source/source.h>
+
 #include "lsp_positions.hpp"
 #include "lsp_transport.hpp"
 
@@ -39,7 +41,8 @@ class ClangdClient {
   bool running() const noexcept { return transport_.running(); }
   PositionEncoding encoding() const noexcept { return encoding_; }
   LspStatus set_document(const std::filesystem::path& path, std::string_view text,
-                         std::stop_token stop = {});
+                         std::stop_token stop = {},
+                         std::optional<plainroot_source_language_v1> mode = {});
   LspStatus clear_document(std::stop_token stop = {});
   LspStatus diagnostics(std::vector<ClangdDiagnostic>& output, std::stop_token stop = {});
   LspStatus complete(size_t offset, std::vector<ClangdCompletion>& items, std::stop_token stop = {});
@@ -55,6 +58,7 @@ class ClangdClient {
   std::filesystem::path root_;
   std::filesystem::path file_;
   std::string uri_;
+  std::string_view document_mode_;
   std::string text_;
   json_int_t version_ = 0;
   json_int_t next_id_ = 1;

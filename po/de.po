@@ -340,3 +340,75 @@ msgstr "Warten auf clangd…"
 
 msgid "clangd is unavailable."
 msgstr "clangd ist nicht verfügbar."
+
+msgid "Check JSON"
+msgstr "JSON prüfen"
+
+msgid "Format JSON"
+msgstr "JSON formatieren"
+
+msgid "Check Plainroot CSS"
+msgstr "Plainroot-CSS prüfen"
+
+msgid "Check Lua Syntax"
+msgstr "Lua-Syntax prüfen"
+
+msgid "The Plainroot stylesheet is valid."
+msgstr "Das Plainroot-Stylesheet ist gültig."
+
+msgid "The Plainroot stylesheet loader rejected this CSS."
+msgstr "Der Plainroot-Stylesheet-Loader hat diesen CSS-Code abgelehnt."
+
+msgid "The Plainroot stylesheet loader is unavailable."
+msgstr "Der Plainroot-Stylesheet-Loader ist nicht verfügbar."
+
+msgid "The formatted JSON exceeds the editor limit."
+msgstr "Der formatierte JSON-Text überschreitet die Größenbeschränkung des Editors."
+
+msgid "JSON formatted."
+msgstr "JSON wurde formatiert."
+
+msgid "Plain Text"
+msgstr "Nur Text"
+
+msgid "Document Language"
+msgstr "Dokumentsprache"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Python Interpreter"
+msgstr "Python-Interpreter"
+
+msgid "Just Recipe"
+msgstr "Just-Rezept"
+
+msgid "Check Saved File"
+msgstr "Gespeicherte Datei prüfen"
+
+msgid "Run Just Recipe"
+msgstr "Just-Rezept ausführen"
+
+msgid "Save changes before running a source tool."
+msgstr "Speichern Sie die Änderungen, bevor Sie ein Quelltextwerkzeug starten."
+
+msgid "Running a recipe executes workspace code."
+msgstr "Beim Ausführen eines Rezepts wird Code aus dem Arbeitsbereich ausgeführt."
+
+msgid "Enter a Just recipe name."
+msgstr "Geben Sie den Namen eines Just-Rezepts ein."
+
+msgid "Enter a Python interpreter."
+msgstr "Geben Sie einen Python-Interpreter an."
+
+msgid "Enter a single Just recipe name."
+msgstr "Geben Sie den Namen genau eines Just-Rezepts ein."
+
+msgid "Source check passed."
+msgstr "Quelltextprüfung erfolgreich."
+
+msgid "Unable to start the source tool."
+msgstr "Das Quelltextwerkzeug konnte nicht gestartet werden."
+
+msgid "Use a command name or an absolute path for the Python interpreter."
+msgstr "Geben Sie den Befehlsnamen oder den absoluten Pfad zum Python-Interpreter an."

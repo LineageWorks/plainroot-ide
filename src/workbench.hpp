@@ -88,6 +88,10 @@ class Workbench {
   void finish_process(ProcessResult result, BuildAction action, const BuildProfile& profile);
   void set_output(std::string_view output);
   void make_language_panel(plainroot_ui_widget* navigation);
+  void choose_source_mode();
+  void change_source_mode(int32_t mode);
+  void run_source_task();
+  void check_source_document(bool format);
   bool language_document() const;
   void update_language_controls();
   void change_language_profile();
@@ -121,11 +125,16 @@ class Workbench {
   plainroot_ui_widget* preview_scroll_ = nullptr;
   plainroot_ui_widget* preview_content_ = nullptr;
   plainroot_source_language_v1 source_mode_ = PLAINROOT_SOURCE_TEXT;
+  std::optional<plainroot_source_language_v1> project_source_hint_;
+  std::unordered_map<Path, plainroot_source_language_v1> source_modes_;
   struct {
     plainroot_ui_widget *panel = nullptr, *open = nullptr, *toggle = nullptr, *message = nullptr,
         *diagnostics = nullptr, *completion = nullptr, *definition = nullptr, *jump = nullptr,
-        *choices = nullptr, *apply = nullptr, *details = nullptr, *details_viewport = nullptr;
-    std::vector<plainroot_ui_widget*> rows;
+        *choices = nullptr, *apply = nullptr, *details = nullptr, *details_viewport = nullptr,
+        *server_actions = nullptr, *mode = nullptr, *mode_status = nullptr, *source_task = nullptr,
+        *interpreter = nullptr, *recipe = nullptr, *mode_menu = nullptr,
+        *interpreter_label = nullptr, *source_task_note = nullptr, *format_json = nullptr;
+    std::vector<plainroot_ui_widget*> rows, mode_items;
     std::optional<LanguageResult> result;
     bool enabled = false;
   } language_;

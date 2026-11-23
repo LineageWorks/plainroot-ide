@@ -51,6 +51,16 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
   buffer, including unsaved edits. **Editor** returns to the source and its
   selection. Preview uses the shared viewer for headings, tables, lists,
   and highlighted code fences. Links and embedded HTML remain inert.
+- **Language Tools → Document Language** shows the effective source mode and
+  lets you select a mode for the file. The selection lasts through the open
+  workspace. **Automatic** uses the filename, an eligible sibling translation
+  unit for ambiguous headers, or the shebang for otherwise unrecognized files.
+- **Language Tools** provides opt-in Bash, Python, Lua, shader, and gettext
+  checks for saved files. Python takes a command name or absolute interpreter
+  path. On a saved Justfile, enter one recipe name and choose **Run Just Recipe**
+  to execute it. **Cancel Task** stops a running tool. JSON check and format
+  and the Plainroot CSS check use the current buffer and accept up to 1 MiB.
+  JSON formatting is one undoable edit.
 - For C and C++ files up to 1 MiB, configure the selected build profile, open
   a source file, and choose **Language Tools → Enable clangd**. Diagnostics
   follow unsaved edits. **Go to Diagnostic** jumps to the first reported range.

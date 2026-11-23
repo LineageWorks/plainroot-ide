@@ -14,7 +14,7 @@ LanguageResult perform(ClangdClient& client, const LanguageRequest& request, std
     return result;
   }
   if (!client.running()) result.status = client.start(request.root, request.build, stop);
-  if (result.status == LspStatus::ok) result.status = client.set_document(request.file, request.text, stop);
+  if (result.status == LspStatus::ok) result.status = client.set_document(request.file, request.text, stop, request.mode);
   if (result.status != LspStatus::ok) return result;
   switch (request.action) {
     case LanguageAction::clear: break;

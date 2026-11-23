@@ -17,6 +17,7 @@ struct LanguageRequest {
   std::string text;
   LanguageAction action = LanguageAction::clear;
   size_t offset = 0;
+  plainroot_source_language_v1 mode = PLAINROOT_SOURCE_TEXT;
 };
 
 struct LanguageResult {

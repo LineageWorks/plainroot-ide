@@ -56,7 +56,8 @@ executable(
   'plainroot-ide',
   project_sources + files('src/main.cpp', 'src/workbench.cpp', 'src/workspace.cpp', 'src/actions.cpp',
                          'src/project_wizard.cpp', 'src/source_analysis.cpp', 'src/markdown_preview.cpp',
-                         'src/language_worker.cpp', 'src/language_tools.cpp') + clangd_sources,
+                         'src/language_worker.cpp', 'src/language_tools.cpp',
+                         'src/source_task.cpp', 'src/source_tool_actions.cpp', 'src/source_document.cpp') + clangd_sources,
   dependencies: project_dependencies + [toolkit, ui, i18n, document, source, markdown],
   install: true,
 )
@@ -132,3 +133,22 @@ if widget_host.found()
     timeout: 120,
   )
 endif
+
+source_task_test = executable(
+  'plainroot-ide-source-task-test', 'tests/source_tasks.cpp', 'src/source_task.cpp', 'src/process.cpp',
+  include_directories: include_directories('src'),
+  dependencies: [source, threads],
+)
+test('Python syntax with selected interpreter', source_task_test, args: ['python', python.full_path()])
+foreach mode, command : {'bash': 'bash', 'lua': 'luac', 'just': 'just', 'glslc': 'glslc', 'msgfmt': 'msgfmt'}
+  if find_program(command, required: false).found()
+    test('Explicit source tool: ' + mode, source_task_test, args: [mode, python.full_path()])
+  endif
+endforeach
+
+source_document_test = executable(
+  'plainroot-ide-source-document-test', 'tests/source_documents.cpp', 'src/source_document.cpp',
+  include_directories: include_directories('src'),
+  dependencies: [source, toolkit, ui, json],
+)
+test('JSON format and Plainroot stylesheet validation', source_document_test)

@@ -39,9 +39,10 @@ std::string to_uri(const fs::path& path) {
   return uri ? std::string(uri.get()) : std::string{};
 }
 
-const char* document_language(const fs::path& path) {
+const char* document_language(const fs::path& path,
+                              std::optional<plainroot_source_language_v1> mode = {}) {
   const auto& bytes = path.native();
-  switch (plainroot_source_detect_language_v1(bytes.data(), bytes.size(), nullptr, 0)) {
+  switch (mode ? *mode : plainroot_source_detect_language_v1(bytes.data(), bytes.size(), nullptr, 0)) {
     case PLAINROOT_SOURCE_C: return "c";
     case PLAINROOT_SOURCE_CPP: return "cpp";
     default: return nullptr;
@@ -119,6 +120,7 @@ void ClangdClient::close() noexcept {
   root_.clear();
   file_.clear();
   uri_.clear();
+  document_mode_ = {};
   text_.clear();
   diagnostics_.reset();
   version_ = 0;
@@ -196,11 +198,12 @@ LspStatus ClangdClient::request(const char* method, const json_t* params,
   }
 }
 
-LspStatus ClangdClient::set_document(const fs::path& path, std::string_view text, std::stop_token stop) {
+LspStatus ClangdClient::set_document(const fs::path& path, std::string_view text,
+                                     std::stop_token stop, std::optional<plainroot_source_language_v1> mode) {
   if (!running()) return LspStatus::closed;
   std::error_code error;
   const auto canonical = fs::canonical(path, error);
-  const auto* language = error ? nullptr : document_language(canonical);
+  const auto* language = error || !document_language(canonical) ? nullptr : document_language(canonical, mode);
   if (!language || !under(root_, canonical) || !fs::is_regular_file(canonical, error) ||
       text.size() > document_limit || (!text.empty() && !g_utf8_validate(text.data(), text.size(), nullptr))) {
     const auto status = clear_document(stop);
@@ -208,7 +211,7 @@ LspStatus ClangdClient::set_document(const fs::path& path, std::string_view text
   }
   const auto uri = to_uri(canonical);
   if (uri.empty()) return LspStatus::ineligible;
-  const bool opening = canonical != file_;
+  const bool opening = canonical != file_ || document_mode_ != language;
   if (!opening && text == text_) return LspStatus::ok;
   if (opening) {
     const auto status = clear_document(stop);
@@ -228,6 +231,7 @@ LspStatus ClangdClient::set_document(const fs::path& path, std::string_view text
   if (status != LspStatus::ok) return status;
   file_ = canonical;
   uri_ = uri;
+  document_mode_ = language;
   text_ = std::move(copy);
   diagnostics_.reset();
   return LspStatus::ok;
@@ -239,6 +243,7 @@ LspStatus ClangdClient::clear_document(std::stop_token stop) {
   const auto status = notify("textDocument/didClose", params.get(), stop);
   file_.clear();
   uri_.clear();
+  document_mode_ = {};
   text_.clear();
   diagnostics_.reset();
   return status;

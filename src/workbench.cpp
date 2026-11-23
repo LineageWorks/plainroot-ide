@@ -393,6 +393,7 @@ void Workbench::show(Page page) {
       (!document_ || source_mode_ != PLAINROOT_SOURCE_MARKDOWN ||
        (!preview_content_ && !build_markdown_preview())))
     page = Page::editor;
+  if (page != Page::language) (void)plainroot_ui_menu_set_open_v1(language_.mode_menu, 0);
   page_ = page;
   visible(tree_panel_, !compact_ || page == Page::files);
   visible(document_panel_, page == Page::editor || page == Page::preview || (!compact_ && page == Page::files));

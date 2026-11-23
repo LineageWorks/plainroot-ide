@@ -340,3 +340,75 @@ msgstr "ממתין ל־clangd…"
 
 msgid "clangd is unavailable."
 msgstr "clangd אינו זמין."
+
+msgid "Check JSON"
+msgstr "בדיקת JSON"
+
+msgid "Format JSON"
+msgstr "עיצוב JSON"
+
+msgid "Check Plainroot CSS"
+msgstr "בדיקת CSS של Plainroot"
+
+msgid "Check Lua Syntax"
+msgstr "בדיקת תחביר Lua"
+
+msgid "The Plainroot stylesheet is valid."
+msgstr "גיליון הסגנונות של Plainroot תקין."
+
+msgid "The Plainroot stylesheet loader rejected this CSS."
+msgstr "טוען הסגנונות של Plainroot דחה את ה־CSS הזה."
+
+msgid "The Plainroot stylesheet loader is unavailable."
+msgstr "טוען הסגנונות של Plainroot אינו זמין."
+
+msgid "The formatted JSON exceeds the editor limit."
+msgstr "ה־JSON המעוצב חורג ממגבלת הגודל של העורך."
+
+msgid "JSON formatted."
+msgstr "ה־JSON עוצב."
+
+msgid "Plain Text"
+msgstr "טקסט רגיל"
+
+msgid "Document Language"
+msgstr "שפת המסמך"
+
+msgid "Automatic"
+msgstr "אוטומטי"
+
+msgid "Python Interpreter"
+msgstr "מפרש Python"
+
+msgid "Just Recipe"
+msgstr "מתכון Just"
+
+msgid "Check Saved File"
+msgstr "בדיקת הקובץ השמור"
+
+msgid "Run Just Recipe"
+msgstr "הרצת מתכון Just"
+
+msgid "Save changes before running a source tool."
+msgstr "יש לשמור את השינויים לפני הפעלת כלי קוד המקור."
+
+msgid "Running a recipe executes workspace code."
+msgstr "הרצת מתכון מפעילה קוד מסביבת העבודה."
+
+msgid "Enter a Just recipe name."
+msgstr "יש להזין שם של מתכון Just."
+
+msgid "Enter a Python interpreter."
+msgstr "יש לציין מפרש Python."
+
+msgid "Enter a single Just recipe name."
+msgstr "יש להזין שם של מתכון Just יחיד."
+
+msgid "Source check passed."
+msgstr "בדיקת קובץ המקור עברה בהצלחה."
+
+msgid "Unable to start the source tool."
+msgstr "לא ניתן להפעיל את כלי קוד המקור."
+
+msgid "Use a command name or an absolute path for the Python interpreter."
+msgstr "יש להזין שם פקודה או נתיב מוחלט למפרש Python."

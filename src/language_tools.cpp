@@ -1,4 +1,5 @@
 #include "workbench.hpp"
+#include "source_task.hpp"
 
 #include <plainroot/i18n/i18n.h>
 #include <plainroot/ui/content.h>
@@ -19,6 +20,29 @@ void label(plainroot_ui_widget* widget, std::string_view value) {
   (void)plainroot_ui_widget_set_text_v1(widget, value.data(), value.size());
 }
 
+const char* source_mode_name(plainroot_source_language_v1 mode) {
+  switch (mode) {
+    case PLAINROOT_SOURCE_C: return "C";
+    case PLAINROOT_SOURCE_CPP: return "C++";
+    case PLAINROOT_SOURCE_MESON: return "Meson";
+    case PLAINROOT_SOURCE_BASH: return "Bash";
+    case PLAINROOT_SOURCE_PYTHON: return "Python";
+    case PLAINROOT_SOURCE_LUA: return "Lua";
+    case PLAINROOT_SOURCE_JUST: return "Just";
+    case PLAINROOT_SOURCE_CSS: return "CSS";
+    case PLAINROOT_SOURCE_MARKDOWN: return "Markdown";
+    case PLAINROOT_SOURCE_JSON: return "JSON";
+    case PLAINROOT_SOURCE_GLSL: return "GLSL";
+    case PLAINROOT_SOURCE_XML: return "XML";
+    case PLAINROOT_SOURCE_YAML: return "YAML";
+    case PLAINROOT_SOURCE_GETTEXT: return "gettext";
+    case PLAINROOT_SOURCE_INI: return "INI";
+    case PLAINROOT_SOURCE_MAKE: return "Make";
+    case PLAINROOT_SOURCE_CMAKE: return "CMake";
+    default: return _("Plain Text");
+  }
+}
+
 size_t cursor_at(plainroot_ui_widget* editor) {
   size_t anchor = 0, cursor = 0;
   (void)plainroot_ui_text_area_get_selection_v1(editor, &anchor, &cursor);
@@ -32,11 +56,51 @@ void Workbench::make_language_panel(plainroot_ui_widget* navigation) {
   language_.open = button(navigation, title.data(), [this] {
     show(Page::language);
     (void)plainroot_ui_widget_accessibility_perform_action_v1(
-        language_.toggle, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
+        language_.mode, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
   });
   language_.panel = box(PLAINROOT_UI_AXIS_VERTICAL, 0.72F);
   append(work_area_, language_.panel);
+  const std::string_view mode = _("Document Language");
+  auto* mode_row = plainroot_ui_toolbar_create_v1(context_, mode.data(), mode.size(), 0);
+  language_.mode = button(mode_row, mode.data(), [this] { choose_source_mode(); });
+  language_.mode_status = plainroot_ui_label_create_v1(
+      context_, "", 0, PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0);
+  append(mode_row, language_.mode_status);
+  append(language_.panel, mode_row);
+  language_.mode_menu = plainroot_ui_menu_create_v1(context_, language_.mode, 0);
+  (void)plainroot_ui_menu_set_max_height_v1(language_.mode_menu, 360);
+  const auto option = [this](std::string_view name, int32_t value) {
+    auto& binding = buttons_.emplace_back(Button{[this, value] { change_source_mode(value); }});
+    binding.widget = plainroot_ui_menu_radio_item_create_v1(context_, name.data(), name.size(),
+        value == -1, 0, [](void* data, plainroot_ui_widget*) { static_cast<Button*>(data)->action(); }, &binding);
+    append(language_.mode_menu, binding.widget);
+    language_.mode_items.push_back(binding.widget);
+  };
+  option(_("Automatic"), -1);
+  for (int32_t index = PLAINROOT_SOURCE_TEXT; index <= PLAINROOT_SOURCE_CMAKE; ++index)
+    option(source_mode_name(static_cast<plainroot_source_language_v1>(index)), index);
+  const auto field = [this](std::string_view initial, std::string_view name, uint32_t limit) {
+    auto* input = plainroot_ui_text_field_create_v1(
+        context_, initial.data(), initial.size(), name.data(), name.size(), limit, 1, nullptr, nullptr);
+    (void)plainroot_ui_widget_set_accessible_name_v1(input, name.data(), name.size());
+    (void)plainroot_ui_widget_set_text_direction_v1(input, PLAINROOT_UI_TEXT_LTR);
+    append(language_.panel, input);
+    return input;
+  };
+  const std::string_view interpreter = _("Python Interpreter");
+  language_.interpreter_label = plainroot_ui_label_create_v1(
+      context_, interpreter.data(), interpreter.size(), PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0);
+  append(language_.panel, language_.interpreter_label);
+  language_.interpreter = field("python3", interpreter, 4096);
+  language_.recipe = field("", _("Just Recipe"), 128);
+  language_.source_task = button(language_.panel, _("Check Saved File"), [this] { run_source_task(); });
+  language_.format_json = button(language_.panel, _("Format JSON"),
+      [this] { check_source_document(true); });
+  language_.source_task_note = plainroot_ui_label_create_v1(
+      context_, "", 0, PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0);
+  append(language_.panel, language_.source_task_note);
   auto* actions = plainroot_ui_toolbar_create_v1(context_, title.data(), title.size(), 0);
+  language_.server_actions = actions;
   append(language_.panel, actions);
   language_.toggle = button(actions, _("Enable clangd"), [this] { toggle_language_service(); });
   language_.diagnostics = button(actions, _("Check Source"), [this] { request_language(LanguageAction::diagnostics); });
@@ -59,6 +123,9 @@ bool Workbench::language_document() const {
   if (!document_ || root_.empty() ||
       (source_mode_ != PLAINROOT_SOURCE_C && source_mode_ != PLAINROOT_SOURCE_CPP))
     return false;
+  const std::string_view path = plainroot_editor_document_path_v1(document_.get());
+  const auto detected = plainroot_source_detect_language_v1(path.data(), path.size(), nullptr, 0);
+  if (detected != PLAINROOT_SOURCE_C && detected != PLAINROOT_SOURCE_CPP) return false;
   size_t size = 0;
   (void)plainroot_editor_document_text_v1(document_.get(), &size);
   return size <= ClangdClient::document_limit;
@@ -69,8 +136,35 @@ void Workbench::update_language_controls() {
   const bool ready = eligible && !opening_ && !saving_;
   const bool active = ready && language_.enabled;
   const bool has_results = active && language_.result.has_value();
-  shown(language_.open, eligible);
-  enabled(language_.open, ready);
+  const bool file_ready = document_ && !opening_ && !saving_;
+  shown(language_.open, static_cast<bool>(document_));
+  enabled(language_.open, file_ready);
+  enabled(language_.mode, file_ready);
+  label(language_.mode_status, document_ ? source_mode_name(source_mode_) : "");
+  const bool external = document_ && has_source_task(source_mode_);
+  const bool css = document_ && source_mode_ == PLAINROOT_SOURCE_CSS;
+  const bool json = document_ && source_mode_ == PLAINROOT_SOURCE_JSON;
+  size_t size = 0;
+  if (css || json) (void)plainroot_editor_document_text_v1(document_.get(), &size);
+  const bool local = (css || json) && size <= PLAINROOT_SOURCE_MAX_HIGHLIGHT_BYTES;
+  const bool task_visible = external || local;
+  const bool python = task_visible && source_mode_ == PLAINROOT_SOURCE_PYTHON;
+  const bool just = task_visible && source_mode_ == PLAINROOT_SOURCE_JUST;
+  const bool dirty = document_ && plainroot_editor_document_dirty_v1(document_.get());
+  shown(language_.source_task, task_visible);
+  shown(language_.interpreter_label, python);
+  shown(language_.interpreter, python);
+  shown(language_.recipe, just);
+  shown(language_.format_json, local && json);
+  enabled(language_.format_json, local && json && file_ready);
+  shown(language_.source_task_note, task_visible && external && (dirty || just));
+  label(language_.source_task_note, dirty ? _("Save changes before running a source tool.")
+      : just ? _("Running a recipe executes workspace code.") : "");
+  label(language_.source_task, source_mode_ == PLAINROOT_SOURCE_JUST
+      ? _("Run Just Recipe") : css ? _("Check Plainroot CSS") : json ? _("Check JSON")
+      : source_mode_ == PLAINROOT_SOURCE_LUA ? _("Check Lua Syntax") : _("Check Saved File"));
+  enabled(language_.source_task, task_visible && file_ready && (local || (!process_active_ && !dirty)));
+  shown(language_.server_actions, eligible);
   enabled(language_.toggle, ready || language_.enabled);
   label(language_.toggle, language_.enabled ? _("Disable clangd") : _("Enable clangd"));
   enabled(language_.diagnostics, active);
@@ -80,6 +174,26 @@ void Workbench::update_language_controls() {
   shown(language_.details_viewport, has_results && !language_.result->diagnostics.empty());
   shown(language_.choices, has_results && !language_.rows.empty());
   shown(language_.apply, has_results && !language_.rows.empty());
+}
+
+void Workbench::choose_source_mode() {
+  if (!document_ || opening_ || saving_) return;
+  const auto path = Path(plainroot_editor_document_path_v1(document_.get()));
+  const auto chosen = source_modes_.find(path);
+  const auto selected = chosen == source_modes_.end() ? 0U : 1U + static_cast<unsigned>(chosen->second);
+  (void)plainroot_ui_menu_radio_item_set_selected_v1(language_.mode_items[selected], 1);
+  (void)plainroot_ui_menu_set_open_v1(language_.mode_menu, 1);
+}
+
+void Workbench::change_source_mode(int32_t mode) {
+  if (!document_ || opening_ || saving_) return;
+  const auto path = Path(plainroot_editor_document_path_v1(document_.get()));
+  if (mode == -1) source_modes_.erase(path);
+  else source_modes_.insert_or_assign(path, static_cast<plainroot_source_language_v1>(mode));
+  size_t size = 0;
+  const auto* text = plainroot_editor_document_text_v1(document_.get(), &size);
+  refresh_source_analysis(std::string_view(text, size));
+  update();
 }
 
 void Workbench::set_language_message(std::string_view message) {
@@ -127,7 +241,7 @@ void Workbench::request_language(LanguageAction action) {
   const auto* text = plainroot_editor_document_text_v1(document_.get(), &size);
   language_worker_.submit({root_, root_ / profile.build_directory,
       Path(plainroot_editor_document_path_v1(document_.get())), std::string(text, size),
-      action, cursor_at(editor_)});
+      action, cursor_at(editor_), source_mode_});
   set_language_message(_("Waiting for clangd…"));
   update_language_controls();
 }

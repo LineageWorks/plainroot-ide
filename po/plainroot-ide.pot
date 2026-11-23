@@ -340,3 +340,75 @@ msgstr ""
 
 msgid "clangd is unavailable."
 msgstr ""
+
+msgid "Check JSON"
+msgstr ""
+
+msgid "Format JSON"
+msgstr ""
+
+msgid "Check Plainroot CSS"
+msgstr ""
+
+msgid "Check Lua Syntax"
+msgstr ""
+
+msgid "The Plainroot stylesheet is valid."
+msgstr ""
+
+msgid "The Plainroot stylesheet loader rejected this CSS."
+msgstr ""
+
+msgid "The Plainroot stylesheet loader is unavailable."
+msgstr ""
+
+msgid "The formatted JSON exceeds the editor limit."
+msgstr ""
+
+msgid "JSON formatted."
+msgstr ""
+
+msgid "Plain Text"
+msgstr ""
+
+msgid "Document Language"
+msgstr ""
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Python Interpreter"
+msgstr ""
+
+msgid "Just Recipe"
+msgstr ""
+
+msgid "Check Saved File"
+msgstr ""
+
+msgid "Run Just Recipe"
+msgstr ""
+
+msgid "Save changes before running a source tool."
+msgstr ""
+
+msgid "Running a recipe executes workspace code."
+msgstr ""
+
+msgid "Enter a Just recipe name."
+msgstr ""
+
+msgid "Enter a Python interpreter."
+msgstr ""
+
+msgid "Enter a single Just recipe name."
+msgstr ""
+
+msgid "Source check passed."
+msgstr ""
+
+msgid "Unable to start the source tool."
+msgstr ""
+
+msgid "Use a command name or an absolute path for the Python interpreter."
+msgstr ""

@@ -126,9 +126,12 @@ void Workbench::set_workspace(Path path, int lease) {
   ++generation_;
   ++open_generation_;
   language_.enabled = false;
+  (void)plainroot_ui_menu_set_open_v1(language_.mode_menu, 0);
   language_worker_.reset();
   clear_language_result();
   set_language_message("");
+  (void)plainroot_ui_widget_set_text_v1(language_.interpreter, "python3", 7);
+  (void)plainroot_ui_widget_set_text_v1(language_.recipe, "", 0);
   if (process_.joinable()) process_.request_stop();
   nodes_.clear();
   if (root_lease_ >= 0) close(root_lease_);
@@ -146,6 +149,8 @@ void Workbench::set_workspace(Path path, int lease) {
     return;
   }
   document_.reset();
+  project_source_hint_.reset();
+  source_modes_.clear();
   diagnostic_.reset();
   (void)plainroot_ui_widget_set_visible_v1(diagnostic_button_, false);
   const auto* placeholder = _("Select a file to edit");
@@ -213,6 +218,7 @@ void Workbench::open_file(Path path, std::size_t line, std::optional<ClangdDefin
   if (opening_ || saving_) return;
   const auto current = ++open_generation_;
   opening_ = true;
+  (void)plainroot_ui_menu_set_open_v1(language_.mode_menu, 0);
   if (language_.enabled) {
     language_worker_.submit({});
     clear_language_result();
@@ -236,7 +242,18 @@ void Workbench::open_file(Path path, std::size_t line, std::optional<ClangdDefin
         if (result == PLAINROOT_CORE_FS_OK)
           result = next ? plainroot_editor_document_open_v1(next.get(), path_string.c_str(), editor_byte_limit - 1)
                         : PLAINROOT_CORE_FS_OUT_OF_MEMORY;
-        post([this, next, result, current, line, path_string, root, target] {
+        std::optional<plainroot_source_language_v1> hint;
+        if (result == PLAINROOT_CORE_FS_OK && path.extension() == ".h") {
+          auto candidate = path;
+          std::error_code error;
+          if (fs::is_regular_file(candidate.replace_extension(".c"), error) &&
+              !fs::is_regular_file(candidate.replace_extension(".cpp"), error) &&
+              !fs::is_regular_file(candidate.replace_extension(".cc"), error) &&
+              !fs::is_regular_file(candidate.replace_extension(".cxx"), error) &&
+              !fs::is_regular_file(candidate.replace_extension(".C"), error))
+            hint = PLAINROOT_SOURCE_C;
+        }
+        post([this, next, result, current, line, path_string, root, target, hint] {
           if (current != open_generation_) return;
           opening_ = false;
           if (result == PLAINROOT_CORE_FS_TOO_LARGE) {
@@ -255,7 +272,10 @@ void Workbench::open_file(Path path, std::size_t line, std::optional<ClangdDefin
             status(_("Unable to open this text file."));
             if (language_.enabled) request_language(LanguageAction::diagnostics);
           } else {
+            if (!document_ || Path(plainroot_editor_document_path_v1(document_.get())) != Path(path_string))
+              (void)plainroot_ui_widget_set_text_v1(language_.recipe, "", 0);
             document_ = next;
+            project_source_hint_ = hint;
             sync_editor();
             update();
             show(Page::editor);
@@ -292,8 +312,14 @@ void Workbench::sync_editor() {
 void Workbench::refresh_source_analysis(std::string_view text) {
   const char* path = plainroot_editor_document_path_v1(document_.get());
   (void)plainroot_ui_text_area_set_color_ranges_v1(editor_, nullptr, 0);
-  source_mode_ = source_analysis_.submit(path ? path : "", text);
+  auto mode = project_source_hint_;
+  if (path) {
+    const auto chosen = source_modes_.find(Path(path));
+    if (chosen != source_modes_.end()) mode = chosen->second;
+  }
+  source_mode_ = source_analysis_.submit(path ? path : "", text, mode);
   clear_markdown_preview();
+  set_language_message("");
   if (language_.enabled) request_language(LanguageAction::diagnostics);
 }
 

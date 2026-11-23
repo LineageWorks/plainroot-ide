@@ -340,3 +340,75 @@ msgstr "في انتظار clangd…"
 
 msgid "clangd is unavailable."
 msgstr "clangd غير متاح."
+
+msgid "Check JSON"
+msgstr "فحص JSON"
+
+msgid "Format JSON"
+msgstr "تنسيق JSON"
+
+msgid "Check Plainroot CSS"
+msgstr "فحص CSS الخاص بـ Plainroot"
+
+msgid "Check Lua Syntax"
+msgstr "فحص بناء جملة Lua"
+
+msgid "The Plainroot stylesheet is valid."
+msgstr "ورقة أنماط Plainroot صالحة."
+
+msgid "The Plainroot stylesheet loader rejected this CSS."
+msgstr "رفض مُحمّل أنماط Plainroot ملف CSS هذا."
+
+msgid "The Plainroot stylesheet loader is unavailable."
+msgstr "مُحمّل أنماط Plainroot غير متاح."
+
+msgid "The formatted JSON exceeds the editor limit."
+msgstr "يتجاوز JSON بعد التنسيق الحد المسموح به في المحرّر."
+
+msgid "JSON formatted."
+msgstr "تم تنسيق JSON."
+
+msgid "Plain Text"
+msgstr "نص عادي"
+
+msgid "Document Language"
+msgstr "لغة المستند"
+
+msgid "Automatic"
+msgstr "تلقائي"
+
+msgid "Python Interpreter"
+msgstr "مفسّر Python"
+
+msgid "Just Recipe"
+msgstr "وصفة Just"
+
+msgid "Check Saved File"
+msgstr "فحص الملف المحفوظ"
+
+msgid "Run Just Recipe"
+msgstr "تشغيل وصفة Just"
+
+msgid "Save changes before running a source tool."
+msgstr "احفظ التغييرات قبل تشغيل أداة الملفات المصدرية."
+
+msgid "Running a recipe executes workspace code."
+msgstr "يؤدي تشغيل وصفة إلى تنفيذ شيفرة مساحة العمل."
+
+msgid "Enter a Just recipe name."
+msgstr "أدخل اسم وصفة Just."
+
+msgid "Enter a Python interpreter."
+msgstr "حدّد مفسّر Python."
+
+msgid "Enter a single Just recipe name."
+msgstr "أدخل اسم وصفة Just واحدة."
+
+msgid "Source check passed."
+msgstr "نجح فحص الملف المصدري."
+
+msgid "Unable to start the source tool."
+msgstr "تعذّر بدء تشغيل أداة الملفات المصدرية."
+
+msgid "Use a command name or an absolute path for the Python interpreter."
+msgstr "استخدم اسم أمر أو مسارًا مطلقًا لمفسّر Python."

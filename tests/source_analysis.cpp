@@ -81,17 +81,34 @@ int main() {
     check(found_expansion, "map a shell expansion after multibyte text to the property color");
     lock.unlock();
 
+    const auto before_large = analyzer.counts();
     const std::string oversized(PLAINROOT_SOURCE_MAX_HIGHLIGHT_BYTES + 1, 'x');
     analyzer.submit("large.cpp", oversized);
     check(!analyzer.current(shell_revision), "invalidate a queued result following a file change");
     lock.lock();
     check(!result.ready.wait_for(lock, 120ms, [&] { return result.revision != shell_revision; }),
           "oversized sources do not publish syntax ranges");
+    const auto after_large = analyzer.counts();
+    check(after_large.scans == before_large.scans && after_large.oversized == before_large.oversized + 1,
+          "oversized input bypasses the parser");
     lock.unlock();
     analyzer.submit("notes.txt", sample);
     lock.lock();
     check(!result.ready.wait_for(lock, 120ms, [&] { return result.revision != shell_revision; }),
           "unknown languages do not publish syntax ranges");
+    lock.unlock();
+    constexpr uint64_t override_revision = shell_revision + 3;
+    check(analyzer.submit("notes.txt", shell, PLAINROOT_SOURCE_BASH) == PLAINROOT_SOURCE_BASH,
+          "the explicit mode overrides filename detection");
+    lock.lock();
+    check(result.ready.wait_for(lock, 2s, [&] { return result.revision == override_revision; }),
+          "the explicit mode publishes shell colors");
+    lock.unlock();
+    check(analyzer.submit("known.sh", shell, PLAINROOT_SOURCE_TEXT) == PLAINROOT_SOURCE_TEXT,
+          "plain-text override suppresses filename highlighting");
+    lock.lock();
+    check(!result.ready.wait_for(lock, 120ms, [&] { return result.revision != override_revision; }),
+          "plain-text override never publishes color ranges");
     lock.unlock();
     analyzer.stop();
     std::cout << "256 source snapshots of " << edited.size() << " bytes, "

@@ -20,10 +20,13 @@ class SourceAnalysis {
  public:
   using Ranges = std::vector<plainroot_ui_text_color_range_v1>;
   using Publish = std::function<void(uint64_t, Ranges)>;
+  struct Counts { uint64_t scans; uint64_t oversized; };
 
   explicit SourceAnalysis(Publish publish);
-  plainroot_source_language_v1 submit(std::string_view path, std::string_view text);
+  plainroot_source_language_v1 submit(std::string_view path, std::string_view text,
+                                     std::optional<plainroot_source_language_v1> mode = {});
   bool current(uint64_t revision) const noexcept;
+  Counts counts() const noexcept { return {scans_.load(), oversized_.load()}; }
   void stop();
 
  private:
@@ -38,7 +41,7 @@ class SourceAnalysis {
   Ranges analyze(const Request& request, std::stop_token stop);
 
   Publish publish_;
-  std::atomic<uint64_t> revision_{0};
+  std::atomic<uint64_t> revision_{0}, scans_{0}, oversized_{0};
   std::mutex mutex_;
   std::condition_variable_any wake_;
   std::optional<Request> pending_;

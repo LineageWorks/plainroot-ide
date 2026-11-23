@@ -30,15 +30,21 @@ def send(message):
 
 
 case = os.getenv("PLAINROOT_TEST_LSP_CASE", "malformed")
+active = False
 while message := read_message():
     method = message["method"]
     params = message["params"]
     if method == "initialize":
         assert params["capabilities"]["general"]["positionEncodings"] == ["utf-8", "utf-16"]
         send({"id": message["id"], "result": {"capabilities": {"positionEncoding": "utf-16"}}})
+    if method == "textDocument/didClose":
+        active = False
     if method == "textDocument/didOpen":
         document = params["textDocument"]
-        for version, error in [(document["version"] - 1, "stale"), (document["version"], "current")]:
+        assert not active
+        active = True
+        current = document["languageId"] if case == "mode" else "current"
+        for version, error in [(document["version"] - 1, "stale"), (document["version"], current)]:
             send(
                 {"method": "textDocument/publishDiagnostics",
                  "params": {"uri": document["uri"], "version": version,

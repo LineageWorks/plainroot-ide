@@ -85,6 +85,18 @@ void test_peer(const fs::path& peer) {
   }
   expect(client.start(root, root, {}, peer), LspStatus::unavailable, "cap server starts");
 
+  ClangdClient selected_mode;
+  setenv("PLAINROOT_TEST_LSP_CASE", "mode", 1);
+  expect(selected_mode.start(root, root, {}, peer), LspStatus::ok, "start mode fixture");
+  expect(selected_mode.set_document(file, "😀x", {}, PLAINROOT_SOURCE_CPP), LspStatus::ok,
+         "open the selected C++ mode");
+  expect(selected_mode.diagnostics(diagnostics), LspStatus::ok, "receive C++ diagnostic marker");
+  check(diagnostics.size() == 1 && diagnostics.front().message == "cpp", "send C++ language ID");
+  expect(selected_mode.set_document(file, "😀x", {}, PLAINROOT_SOURCE_C), LspStatus::ok,
+         "reopen an unchanged file after a mode change");
+  expect(selected_mode.diagnostics(diagnostics), LspStatus::ok, "receive C diagnostic marker");
+  check(diagnostics.size() == 1 && diagnostics.front().message == "c", "send the updated C language ID");
+
   ClangdClient invalid_json;
   setenv("PLAINROOT_TEST_LSP_CASE", "invalid-json", 1);
   expect(invalid_json.start(root, root, {}, peer), LspStatus::ok, "start invalid JSON fixture");
