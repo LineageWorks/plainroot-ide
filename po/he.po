@@ -1,0 +1,258 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plainroot-ide 0.1.0\n"
+"Report-Msgid-Bugs-To:\n"
+"POT-Creation-Date: 2026-11-23 00:00+0000\n"
+"PO-Revision-Date: 2026-11-23 00:00+0000\n"
+"Last-Translator: Lineage Works\n"
+"Language-Team: Lineage Works\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: he\n"
+
+msgid "Build"
+msgstr "בנייה"
+
+msgid "Build output and Git changes appear here."
+msgstr "פלט הבנייה והשינויים ב־Git יופיעו כאן."
+
+msgid "Build profile"
+msgstr "פרופיל בנייה"
+
+msgid "Cancel"
+msgstr "ביטול"
+
+msgid "Cancel Task"
+msgstr "ביטול משימה"
+
+msgid "Choose Location"
+msgstr "בחירת מיקום"
+
+msgid "Choose an accessible local folder."
+msgstr "יש לבחור תיקייה מקומית נגישה."
+
+msgid "Choose the parent folder"
+msgstr "בחירת תיקיית האב"
+
+msgid "Compiler"
+msgstr "מהדר"
+
+msgid "Configure"
+msgstr "הגדרה"
+
+msgid "Creating project…"
+msgstr "המיזם נוצר…"
+
+msgid "Debug"
+msgstr "ניפוי שגיאות"
+
+msgid "Editor"
+msgstr "עורך"
+
+msgid "Executable"
+msgstr "קובץ הפעלה"
+
+msgid "File opened."
+msgstr "הקובץ נפתח."
+
+msgid "File saved."
+msgstr "הקובץ נשמר."
+
+msgid "Files"
+msgstr "קבצים"
+
+msgid "Git Diff"
+msgstr "שינויים ב־Git"
+
+msgid "Git diff is unavailable for this workspace."
+msgstr "שינויי Git אינם זמינים בסביבת העבודה הזאת."
+
+msgid "Git diff ready."
+msgstr "השינויים ב־Git נטענו."
+
+msgid "Git status"
+msgstr "מצב Git"
+
+msgid "Language"
+msgstr "שפה"
+
+msgid "Large file opened in Plainroot Editor."
+msgstr "הקובץ הגדול נפתח ב־Plainroot Editor."
+
+msgid "Meson and Ninja"
+msgstr "Meson ו־Ninja"
+
+msgid "New C or C++ Project"
+msgstr "מיזם C או C++ חדש"
+
+msgid "New Project"
+msgstr "מיזם חדש"
+
+msgid "No changes."
+msgstr "אין שינויים."
+
+msgid "No workspace open"
+msgstr "אין סביבת עבודה פתוחה"
+
+msgid "Open Diagnostic"
+msgstr "מעבר למיקום האבחון"
+
+msgid "Open Folder"
+msgstr "פתיחת תיקייה"
+
+msgid "Open a folder or create a project."
+msgstr "יש לפתוח תיקייה או ליצור מיזם."
+
+msgid "Output"
+msgstr "פלט"
+
+msgid "Output was truncated."
+msgstr "הפלט קוצר."
+
+msgid "Plainroot Editor is unavailable."
+msgstr "Plainroot Editor אינו זמין."
+
+msgid "Preview Files"
+msgstr "תצוגה מקדימה של קבצים"
+
+msgid "Project creation"
+msgstr "יצירת מיזם"
+
+msgid "Project creation failed."
+msgstr "יצירת המיזם נכשלה."
+
+msgid "Project files"
+msgstr "קובצי המיזם"
+
+msgid "Project name"
+msgstr "שם המיזם"
+
+msgid "Project task running…"
+msgstr "משימת המיזם פועלת…"
+
+msgid "Project tasks"
+msgstr "משימות המיזם"
+
+msgid "Redo"
+msgstr "ביצוע מחדש"
+
+msgid "Release"
+msgstr "הפצה"
+
+msgid "Revert Edits"
+msgstr "ביטול עריכות"
+
+msgid "Run"
+msgstr "הפעלה"
+
+msgid "Save"
+msgstr "שמירה"
+
+msgid "Save or revert your edits before leaving this file."
+msgstr "יש לשמור או לבטל את העריכות לפני עזיבת הקובץ."
+
+msgid "Saved, but disk durability could not be confirmed."
+msgstr "הקובץ נשמר, אך לא ניתן היה לאמת את הכתיבה לדיסק."
+
+msgid "Select a file to edit"
+msgstr "בחירת קובץ לעריכה"
+
+msgid "Shared library"
+msgstr "ספרייה משותפת"
+
+msgid "Source editor"
+msgstr "עורך קוד מקור"
+
+msgid "Stage Install"
+msgstr "התקנה בסביבת ביניים"
+
+msgid "Staged changes"
+msgstr "שינויים שנוספו לאינדקס"
+
+msgid "Static library"
+msgstr "ספרייה סטטית"
+
+msgid "System"
+msgstr "מערכת"
+
+msgid "Target"
+msgstr "יעד"
+
+msgid "Task canceled."
+msgstr "המשימה בוטלה."
+
+msgid "Task completed."
+msgstr "המשימה הושלמה."
+
+msgid "Task failed. See output."
+msgstr "המשימה נכשלה. יש לבדוק את הפלט."
+
+msgid "Test"
+msgstr "בדיקה"
+
+msgid "That project folder already exists."
+msgstr "תיקיית המיזם כבר קיימת."
+
+msgid "The edit could not be applied."
+msgstr "לא ניתן היה להחיל את העריכה."
+
+msgid "The file changed on disk. Your edits remain open."
+msgstr "הקובץ השתנה בדיסק. העריכות שלך נשארו פתוחות."
+
+msgid "The file queue is full. Try again."
+msgstr "תור פעולות הקבצים מלא. יש לנסות שוב."
+
+msgid "This build has multiple executables."
+msgstr "בבנייה הזו יש כמה קובצי הפעלה."
+
+msgid "Unable to display project files."
+msgstr "לא ניתן היה להציג את קובצי המיזם."
+
+msgid "Unable to open the folder chooser."
+msgstr "לא ניתן היה לפתוח את בוחר התיקיות."
+
+msgid "Unable to open the workspace."
+msgstr "לא ניתן היה לפתוח את סביבת העבודה."
+
+msgid "Unable to open this text file."
+msgstr "לא ניתן היה לפתוח את קובץ הטקסט הזה."
+
+msgid "Unable to read this folder."
+msgstr "לא ניתן היה לקרוא את התיקייה."
+
+msgid "Unable to save. Your edits remain open."
+msgstr "השמירה נכשלה. העריכות שלך נשארו פתוחות."
+
+msgid "Unable to start Plainroot IDE."
+msgstr "לא ניתן היה להפעיל את Plainroot IDE."
+
+msgid "Unable to start the project task."
+msgstr "לא ניתן היה להפעיל את משימת המיזם."
+
+msgid "Undo"
+msgstr "ביטול פעולה"
+
+msgid "Unstaged changes"
+msgstr "שינויים שטרם נוספו לאינדקס"
+
+msgid "Usage: plainroot-ide [FOLDER]"
+msgstr "שימוש: plainroot-ide [FOLDER]"
+
+msgid "Use a project name with lowercase letters, digits, and hyphens."
+msgstr "יש להשתמש באותיות לטיניות קטנות, ספרות ומקפים בשם המיזם."
+
+msgid "Wait for the current file operation."
+msgstr "יש להמתין לסיום פעולת הקובץ הנוכחית."
+
+msgid "Waiting for project output…"
+msgstr "ממתין לפלט המיזם…"
+
+msgid "Workbench panes"
+msgstr "חלוניות סביבת העבודה"
+
+msgid "Workspace actions"
+msgstr "פעולות סביבת העבודה"
+
+msgid "Workspace ready."
+msgstr "סביבת העבודה מוכנה."

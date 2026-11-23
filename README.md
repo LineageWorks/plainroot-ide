@@ -1,20 +1,87 @@
 # Plainroot IDE
 
-Plainroot IDE is an agent-assisted development environment for local projects.
-It is an optional Plainroot Toolkit consumer in the
-[Plainroot Dev Tools workspace](https://github.com/LineageWorks/plainroot-devtools).
+Plainroot IDE is a native Plainroot Toolkit application for local software
+projects in the optional [Plainroot Dev Tools workspace](https://github.com/LineageWorks/plainroot-devtools).
+The local workbench requires a compiler and build tools for generated projects
+and works without an account.
 
-The first milestone opens a project folder through the toolkit FileChooser,
-browses nested folders with the shared Tree widget, and edits and saves a file.
-The IDE owns workspace navigation, Git diff review, and agent sessions.
-The standalone `plainroot-editor` supplies the starting point for reusable
-editing behavior. See the
-[IDE roadmap](https://github.com/LineageWorks/plainroot-docs/blob/main/plainroot-ide-roadmap.md).
+## Build and run
 
-## Configure
+Install the companion desktop SDK, including Plainroot UI 0.34.14 with the
+toolbar API and the editor's `plainroot-editor-document` library. Make the SDK
+available through pkg-config alongside Jansson and GLib. Meson, Ninja, Git,
+and a C and C++ compiler are used by the project workflow test. The shell
+parity test also uses `plainroot-toolkit-lua`.
 
-Run `meson setup build` with `plainroot-toolkit` available through `pkg-config`.
-The initial checkout contains the Meson project and dependency check.
+```sh
+meson setup build
+meson compile -C build
+meson test -C build --print-errorlogs
+./build/plainroot-ide /path/to/project
+```
+
+The install target supplies the executable, desktop entry, and German, Russian,
+Arabic, and Hebrew catalogs. For a build-tree launch, set
+`PLAINROOT_I18N_LOCALE_DIR` to the absolute path of `build/po`.
+
+## Local workflow
+
+- **Open Folder** or Ctrl+O selects a workspace through the Toolkit FileChooser.
+  Navigate the tree with the arrow keys and press Enter to open a file. On
+  compact windows, use **Files**, **Editor**, and **Output** to switch panes.
+- **Save** or Ctrl+S writes the current UTF-8 document. Ctrl+Z undoes an edit and
+  Ctrl+Shift+Z redoes it. A competing change on disk keeps your draft open.
+  **Revert Edits** reloads the disk version. **Git Diff** shows the selected
+  document's status and its staged and unstaged changes.
+- Files from 8 MiB use the installed standalone Plainroot Editor. Its default
+  file-backed limit is 256 MiB. The IDE keeps the project tree and build
+  controls available during this handoff.
+- **New Project** or Ctrl+N creates a C or C++ executable, shared library, or
+  static library. Preview the files and choose a parent folder through the
+  FileChooser. The generator places the project in a new directory.
+- Choose **Debug** or **Release** and run **Configure** to set up Meson with
+  Ninja. The profiles use `build/` and `build-release/`. Selecting GCC or
+  Clang adds a compiler-specific suffix and configures a separate build. Use **Build**,
+  **Test**, **Run**, and **Stage Install** to work with that profile. The
+  output pane supplies **Open Diagnostic** after a recognized compiler error.
+  Staging uses the profile's `stage/` subdirectory.
+- **Run** opens the single installed executable or, when there are no installed
+  executables, the single built executable. **Test** runs the Meson test suite.
+  **Cancel Task** stops the current process group.
+
+## Designer workbench
+
+The installed app mounts native workbench controls in the slots defined by
+[the Designer application project](design/workbench.json). The application
+project also provides the window shortcuts. Regenerate after editing it with
+Plainroot Designer's application exporter.
+
+```sh
+plainroot-designer --export-application design/workbench.json /tmp/ide-export
+```
+
+Compare the C++ header and Lua files with [the checked-in exports](design/generated).
+The shell parity test loads both exports, mounts native controls, and checks
+keyboard focus and action dispatch.
+
+See the [implementation study](https://github.com/LineageWorks/plainroot-docs/blob/main/plainroot-ide-implementation-study.md)
+for the full release gates.
+
+## Acceptance checks
+
+- The shell test compares the generated C++ and Lua views at phone, tablet,
+  and laptop sizes in English, Arabic, and Hebrew. Both views mount native
+  controls and dispatch the same keyboard actions.
+- The project workflow test exercises bounded opens, UTF-8 with BOM and CRLF,
+  undo and redo, save conflicts, separate Git diffs, all six project variants,
+  two build profiles, compiler diagnostics, staged consumers, and cancellation
+  followed by another build.
+- The staged application was exercised in nested Wayland with a private
+  FileChooser portal fixture. The check opened a nested file by keyboard,
+  switched workspaces during a pending listing, preserved an external write,
+  and opened a large source in Plainroot Editor. It also created a project in
+  a path with spaces, fixed a compiler error from its source jump, then rebuilt,
+  tested, ran, and staged the project.
 
 ## License
 

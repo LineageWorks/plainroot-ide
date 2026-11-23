@@ -1,0 +1,258 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plainroot-ide 0.1.0\n"
+"Report-Msgid-Bugs-To:\n"
+"POT-Creation-Date: 2026-11-23 00:00+0000\n"
+"PO-Revision-Date: 2026-11-23 00:00+0000\n"
+"Last-Translator: Lineage Works\n"
+"Language-Team: Lineage Works\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ar\n"
+
+msgid "Build"
+msgstr "بناء"
+
+msgid "Build output and Git changes appear here."
+msgstr "يظهر هنا خرج البناء وتغييرات Git."
+
+msgid "Build profile"
+msgstr "ملف تعريف البناء"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Cancel Task"
+msgstr "إلغاء المهمة"
+
+msgid "Choose Location"
+msgstr "اختيار الموقع"
+
+msgid "Choose an accessible local folder."
+msgstr "اختر مجلدًا محليًا يمكن الوصول إليه."
+
+msgid "Choose the parent folder"
+msgstr "اختيار المجلد الأب"
+
+msgid "Compiler"
+msgstr "المصرّف"
+
+msgid "Configure"
+msgstr "تهيئة"
+
+msgid "Creating project…"
+msgstr "جارٍ إنشاء المشروع…"
+
+msgid "Debug"
+msgstr "تصحيح"
+
+msgid "Editor"
+msgstr "المحرر"
+
+msgid "Executable"
+msgstr "ملف تنفيذي"
+
+msgid "File opened."
+msgstr "فُتح الملف."
+
+msgid "File saved."
+msgstr "حُفظ الملف."
+
+msgid "Files"
+msgstr "الملفات"
+
+msgid "Git Diff"
+msgstr "فروق Git"
+
+msgid "Git diff is unavailable for this workspace."
+msgstr "لا تتوفر فروق Git لمساحة العمل هذه."
+
+msgid "Git diff ready."
+msgstr "فروق Git جاهزة."
+
+msgid "Git status"
+msgstr "حالة Git"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Large file opened in Plainroot Editor."
+msgstr "فُتح الملف الكبير في Plainroot Editor."
+
+msgid "Meson and Ninja"
+msgstr "Meson وNinja"
+
+msgid "New C or C++ Project"
+msgstr "مشروع C أو C++ جديد"
+
+msgid "New Project"
+msgstr "مشروع جديد"
+
+msgid "No changes."
+msgstr "لا تغييرات."
+
+msgid "No workspace open"
+msgstr "لا توجد مساحة عمل مفتوحة"
+
+msgid "Open Diagnostic"
+msgstr "فتح موضع التشخيص"
+
+msgid "Open Folder"
+msgstr "فتح مجلد"
+
+msgid "Open a folder or create a project."
+msgstr "افتح مجلدًا أو أنشئ مشروعًا."
+
+msgid "Output"
+msgstr "الخرج"
+
+msgid "Output was truncated."
+msgstr "اقتُطع جزء من الخرج."
+
+msgid "Plainroot Editor is unavailable."
+msgstr "Plainroot Editor غير متاح."
+
+msgid "Preview Files"
+msgstr "معاينة الملفات"
+
+msgid "Project creation"
+msgstr "إنشاء المشروع"
+
+msgid "Project creation failed."
+msgstr "تعذّر إنشاء المشروع."
+
+msgid "Project files"
+msgstr "ملفات المشروع"
+
+msgid "Project name"
+msgstr "اسم المشروع"
+
+msgid "Project task running…"
+msgstr "جارٍ تنفيذ مهمة المشروع…"
+
+msgid "Project tasks"
+msgstr "مهام المشروع"
+
+msgid "Redo"
+msgstr "إعادة"
+
+msgid "Release"
+msgstr "إصدار"
+
+msgid "Revert Edits"
+msgstr "التراجع عن التعديلات"
+
+msgid "Run"
+msgstr "تشغيل"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Save or revert your edits before leaving this file."
+msgstr "احفظ تعديلاتك أو تراجع عنها قبل مغادرة هذا الملف."
+
+msgid "Saved, but disk durability could not be confirmed."
+msgstr "حُفظ الملف، لكن تعذّر تأكيد ثباته على القرص."
+
+msgid "Select a file to edit"
+msgstr "اختر ملفًا لتحريره"
+
+msgid "Shared library"
+msgstr "مكتبة مشتركة"
+
+msgid "Source editor"
+msgstr "محرر الشيفرة المصدرية"
+
+msgid "Stage Install"
+msgstr "تثبيت مرحلي"
+
+msgid "Staged changes"
+msgstr "التغييرات المضافة إلى الفهرس"
+
+msgid "Static library"
+msgstr "مكتبة ساكنة"
+
+msgid "System"
+msgstr "النظام"
+
+msgid "Target"
+msgstr "الهدف"
+
+msgid "Task canceled."
+msgstr "أُلغيت المهمة."
+
+msgid "Task completed."
+msgstr "اكتملت المهمة."
+
+msgid "Task failed. See output."
+msgstr "فشلت المهمة. راجع الخرج."
+
+msgid "Test"
+msgstr "اختبار"
+
+msgid "That project folder already exists."
+msgstr "مجلد المشروع هذا موجود بالفعل."
+
+msgid "The edit could not be applied."
+msgstr "تعذّر تطبيق التعديل."
+
+msgid "The file changed on disk. Your edits remain open."
+msgstr "تغيّر الملف على القرص. لا تزال تعديلاتك مفتوحة."
+
+msgid "The file queue is full. Try again."
+msgstr "طابور عمليات الملفات ممتلئ. حاول مجددًا."
+
+msgid "This build has multiple executables."
+msgstr "يحتوي هذا البناء على عدة ملفات تنفيذية."
+
+msgid "Unable to display project files."
+msgstr "تعذّر عرض ملفات المشروع."
+
+msgid "Unable to open the folder chooser."
+msgstr "تعذّر فتح منتقي المجلدات."
+
+msgid "Unable to open the workspace."
+msgstr "تعذّر فتح مساحة العمل."
+
+msgid "Unable to open this text file."
+msgstr "تعذّر فتح هذا الملف النصي."
+
+msgid "Unable to read this folder."
+msgstr "تعذّرت قراءة هذا المجلد."
+
+msgid "Unable to save. Your edits remain open."
+msgstr "تعذّر الحفظ. لا تزال تعديلاتك مفتوحة."
+
+msgid "Unable to start Plainroot IDE."
+msgstr "تعذّر بدء Plainroot IDE."
+
+msgid "Unable to start the project task."
+msgstr "تعذّر بدء مهمة المشروع."
+
+msgid "Undo"
+msgstr "تراجع"
+
+msgid "Unstaged changes"
+msgstr "التغييرات غير المضافة إلى الفهرس"
+
+msgid "Usage: plainroot-ide [FOLDER]"
+msgstr "الاستخدام: plainroot-ide [FOLDER]"
+
+msgid "Use a project name with lowercase letters, digits, and hyphens."
+msgstr "استخدم أحرفًا لاتينية صغيرة وأرقامًا وواصلات في اسم المشروع."
+
+msgid "Wait for the current file operation."
+msgstr "انتظر اكتمال عملية الملف الحالية."
+
+msgid "Waiting for project output…"
+msgstr "في انتظار خرج المشروع…"
+
+msgid "Workbench panes"
+msgstr "أجزاء بيئة العمل"
+
+msgid "Workspace actions"
+msgstr "إجراءات مساحة العمل"
+
+msgid "Workspace ready."
+msgstr "مساحة العمل جاهزة."

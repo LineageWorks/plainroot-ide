@@ -1,0 +1,115 @@
+#pragma once
+
+#include "project.hpp"
+
+#include "design/generated/application.hpp"
+
+#include <plainroot/editor/document.h>
+#include <plainroot/toolkit/toolkit.h>
+#include <plainroot/ui/tree.h>
+
+#include <condition_variable>
+#include <deque>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <thread>
+#include <unordered_map>
+
+namespace plainroot::ide {
+
+#define _(message) plainroot_i18n_gettext_v1("plainroot-ide", message)
+
+class FileWorker {
+ public:
+  FileWorker();
+  ~FileWorker();
+  bool submit(std::function<void()> task);
+  void stop();
+
+ private:
+  std::mutex mutex_;
+  std::condition_variable_any wake_;
+  std::deque<std::function<void()>> tasks_;
+  std::jthread thread_;
+};
+
+class Workbench {
+ public:
+  explicit Workbench(plainroot_toolkit_application* application);
+  ~Workbench();
+  bool initialize(const char* language);
+  void attach(plainroot_toolkit_window* window);
+  void open_workspace(std::filesystem::path path);
+  plainroot_ui_context* context() const { return context_; }
+  static int close_requested(void*, plainroot_toolkit_window*);
+
+ private:
+  enum class Page { files, editor, output };
+  using Path = std::filesystem::path;
+  using Document = std::shared_ptr<plainroot_editor_document>;
+  struct Node { Path path; bool directory; };
+  struct Button { std::function<void()> action; plainroot_ui_widget* widget = nullptr; };
+
+  plainroot_ui_widget* box(uint32_t axis, float weight = 0);
+  plainroot_ui_widget* button(plainroot_ui_widget* parent, const char* label,
+                              std::function<void()> action);
+  void append(plainroot_ui_widget* parent, plainroot_ui_widget* child);
+  void post(std::function<void()> task);
+  void status(std::string_view message);
+  void update();
+  void show(Page page);
+  bool can_leave();
+  void focus_tree();
+  plainroot_ui_widget* make_tree();
+  void choose_folder(bool create);
+  void set_workspace(Path path, int lease);
+  void list_children(uint64_t node, uint64_t token);
+  void open_file(Path path, std::size_t line = 0);
+  void scroll_to_line(std::size_t line);
+  void sync_editor();
+  void save();
+  void history(bool redo);
+  void git_diff();
+  void new_project();
+  void preview_project();
+  void create_project();
+  void build(BuildAction action);
+  void finish_process(ProcessResult result, BuildAction action, const BuildProfile& profile);
+  void set_output(std::string_view output);
+
+  plainroot_toolkit_application* application_;
+  plainroot_toolkit_window* window_ = nullptr;
+  plainroot_ui_context* context_ = nullptr;
+  plainroot_generated_view::Host shell_host_;
+  plainroot_ui_widget *tree_panel_ = nullptr, *tree_ = nullptr, *editor_ = nullptr, *message_ = nullptr,
+      *filename_ = nullptr, *workspace_title_ = nullptr, *work_area_ = nullptr,
+      *document_panel_ = nullptr, *output_panel_ = nullptr, *output_scroll_ = nullptr,
+      *output_text_ = nullptr, *wizard_ = nullptr, *project_name_ = nullptr,
+      *project_language_ = nullptr, *project_kind_ = nullptr, *wizard_preview_ = nullptr,
+      *wizard_create_ = nullptr, *save_button_ = nullptr,
+      *undo_button_ = nullptr, *redo_button_ = nullptr, *discard_button_ = nullptr,
+      *diff_button_ = nullptr, *cancel_button_ = nullptr, *diagnostic_button_ = nullptr,
+      *profile_menu_ = nullptr, *compiler_menu_ = nullptr;
+  std::vector<plainroot_ui_widget*> build_buttons_;
+  std::deque<Button> buttons_;
+  std::unordered_map<uint64_t, Node> nodes_;
+  uint64_t next_node_ = 1, root_node_ = 0, generation_ = 0, open_generation_ = 0;
+  uint64_t chooser_generation_ = 0;
+  int root_lease_ = -1;
+  Path root_;
+  Document document_;
+  ProjectSpec reviewed_{};
+  ProjectFiles reviewed_files_;
+  std::optional<Diagnostic> diagnostic_;
+  Page page_ = Page::files;
+  bool compact_ = false, opening_ = false, saving_ = false, process_active_ = false,
+       choosing_ = false, creating_ = false, chooser_creates_ = false, syncing_ = false;
+  FileWorker files_;
+  FileWorker folders_;
+  std::jthread process_;
+};
+
+std::string display_text(std::string_view bytes);
+
+}  // namespace plainroot::ide

@@ -1,0 +1,361 @@
+#include "workbench.hpp"
+
+#include "shell.hpp"
+
+#include <plainroot/i18n/i18n.h>
+#include <plainroot/ui/style.h>
+#include <plainroot/ui/content.h>
+
+#include <glib.h>
+
+#include <algorithm>
+#include <cstring>
+#include <stdexcept>
+#include <utility>
+#include <unistd.h>
+
+namespace plainroot::ide {
+namespace {
+
+uint32_t length(std::string_view value) { return static_cast<uint32_t>(value.size()); }
+
+void enabled(plainroot_ui_widget* widget, bool state) {
+  if (widget) (void)plainroot_ui_widget_set_enabled_v1(widget, state);
+}
+
+void visible(plainroot_ui_widget* widget, bool state) {
+  (void)plainroot_ui_widget_set_visible_v1(widget, state);
+}
+
+void text(plainroot_ui_widget* widget, std::string_view value) {
+  (void)plainroot_ui_widget_set_text_v1(widget, value.data(), length(value));
+}
+
+}  // namespace
+
+std::string display_text(std::string_view bytes) {
+  std::string cleaned;
+  for (unsigned char c : bytes) {
+    if (c >= 32 || c == '\n' || c == '\t') cleaned.push_back(static_cast<char>(c));
+  }
+  auto* valid = g_utf8_make_valid(cleaned.data(), cleaned.size());
+  std::string result(valid);
+  g_free(valid);
+  return result;
+}
+
+FileWorker::FileWorker() : thread_([this](std::stop_token stop) {
+  while (true) {
+    std::function<void()> task;
+    {
+      std::unique_lock lock(mutex_);
+      wake_.wait(lock, stop, [this] { return !tasks_.empty(); });
+      if (stop.stop_requested()) return;
+      task = std::move(tasks_.front());
+      tasks_.pop_front();
+    }
+    task();
+  }
+}) {}
+
+FileWorker::~FileWorker() {
+  stop();
+}
+
+void FileWorker::stop() {
+  if (!thread_.joinable()) return;
+  thread_.request_stop();
+  wake_.notify_all();
+  thread_.join();
+}
+
+bool FileWorker::submit(std::function<void()> task) {
+  std::lock_guard lock(mutex_);
+  if (tasks_.size() >= 32) return false;
+  tasks_.push_back(std::move(task));
+  wake_.notify_one();
+  return true;
+}
+
+Workbench::Workbench(plainroot_toolkit_application* application) : application_(application) {}
+
+Workbench::~Workbench() {
+  folders_.stop();
+  files_.stop();
+  if (process_.joinable()) {
+    process_.request_stop();
+    process_.join();
+  }
+  if (root_lease_ != -1) close(root_lease_);
+  if (context_) plainroot_ui_context_destroy(context_);
+}
+
+plainroot_ui_widget* Workbench::box(uint32_t axis, float weight) {
+  return plainroot_ui_box_create_v1(context_, axis, 8, weight);
+}
+
+void Workbench::append(plainroot_ui_widget* parent, plainroot_ui_widget* child) {
+  if (!parent || !child || plainroot_ui_widget_add_child_v1(parent, child) != PLAINROOT_UI_RESULT_OK)
+    throw std::runtime_error("could not compose workbench");
+}
+
+plainroot_ui_widget* Workbench::button(plainroot_ui_widget* parent, const char* label,
+                                      std::function<void()> action) {
+  auto& binding = buttons_.emplace_back(Button{std::move(action)});
+  binding.widget = plainroot_ui_button_create_v1(context_, label, length(label), 0,
+      [](void* data, plainroot_ui_widget*) { static_cast<Button*>(data)->action(); }, &binding);
+  (void)plainroot_ui_button_set_style_v1(binding.widget, PLAINROOT_UI_BUTTON_STYLE_TEXT);
+  append(parent, binding.widget);
+  return binding.widget;
+}
+
+void Workbench::post(std::function<void()> task) {
+  auto* callback = new std::function<void()>(std::move(task));
+  if (plainroot_toolkit_application_post_v1(application_,
+      [](void* data) { (*static_cast<std::function<void()>*>(data))(); },
+      callback, [](void* data) { delete static_cast<std::function<void()>*>(data); }) != PLAINROOT_TOOLKIT_RESULT_OK)
+    delete callback;
+}
+
+plainroot_ui_widget* Workbench::make_tree() {
+  return plainroot_ui_tree_create_v1(context_, _("Project files"), length(_("Project files")), 1,
+      [](void* data, plainroot_ui_widget*, const plainroot_ui_tree_event_v1* event) {
+        auto& self = *static_cast<Workbench*>(data);
+        const auto found = self.nodes_.find(event->node_id);
+        if (found == self.nodes_.end()) return;
+        if (event->kind == PLAINROOT_UI_TREE_EVENT_CHILDREN_REQUESTED)
+          self.list_children(event->node_id, event->request_token);
+        if (event->kind == PLAINROOT_UI_TREE_EVENT_NODE_ACTIVATED) {
+          if (found->second.directory)
+            (void)plainroot_ui_tree_set_expanded_v1(self.tree_, event->node_id, 1);
+          else if (self.can_leave()) self.open_file(found->second.path);
+        }
+      }, this);
+}
+
+bool Workbench::initialize(const char* language) {
+  plainroot_toolkit_font_resolver_options_v1 font_options{};
+  font_options.struct_size = sizeof(font_options);
+  font_options.language = language;
+  auto* fonts = plainroot_toolkit_font_set_create_v1(&font_options);
+  if (!fonts) return false;
+  plainroot_ui_context_options_v5 options{};
+  options.struct_size = sizeof(options);
+  options.base.struct_size = sizeof(options.base);
+  options.base.base.struct_size = sizeof(options.base.base);
+  options.base.base.base.struct_size = sizeof(options.base.base.base);
+  auto& base = options.base.base.base.base;
+  base.struct_size = sizeof(base);
+  base.language = language;
+  base.text_direction = plainroot_i18n_get_layout_direction_for_tag_v1(language) ==
+      PLAINROOT_I18N_LAYOUT_DIRECTION_RTL ? PLAINROOT_UI_TEXT_RTL : PLAINROOT_UI_TEXT_LTR;
+  context_ = plainroot_toolkit_ui_context_create_with_fonts_v1(fonts, &options);
+  plainroot_toolkit_font_set_destroy(fonts);
+  if (!context_) return false;
+
+  auto* heading = plainroot_ui_toolbar_create_v1(context_, _("Workspace actions"), length(_("Workspace actions")), 0);
+  const auto label = [&](std::string_view value, uint32_t color) {
+    return plainroot_ui_label_create_v1(context_, value.data(), length(value), color, 0);
+  };
+  auto* padding = plainroot_ui_padding_create_v1(context_, 12, 8, 12, 8, 1);
+  button(heading, _("Open Folder"), [this] { choose_folder(false); });
+  button(heading, _("New Project"), [this] { new_project(); });
+  save_button_ = button(heading, _("Save"), [this] { save(); });
+  undo_button_ = button(heading, _("Undo"), [this] { history(false); });
+  redo_button_ = button(heading, _("Redo"), [this] { history(true); });
+  discard_button_ = button(heading, _("Revert Edits"), [this] {
+    if (document_ && !saving_) {
+      syncing_ = true;
+      (void)plainroot_ui_widget_set_enabled_v1(editor_, false);
+      syncing_ = false;
+      open_file(plainroot_editor_document_path_v1(document_.get()), 0);
+    }
+  });
+  diff_button_ = button(heading, _("Git Diff"), [this] { git_diff(); });
+
+  workspace_title_ = label(_("No workspace open"), PLAINROOT_UI_COLOR_PRIMARY_V3);
+  auto* navigation = plainroot_ui_toolbar_create_v1(context_, _("Workbench panes"), length(_("Workbench panes")), 0);
+  button(navigation, _("Files"), [this] { show(Page::files); focus_tree(); });
+  button(navigation, _("Editor"), [this] { show(Page::editor); });
+  button(navigation, _("Output"), [this] { show(Page::output); });
+
+  work_area_ = box(PLAINROOT_UI_AXIS_HORIZONTAL, 1);
+  tree_panel_ = box(PLAINROOT_UI_AXIS_VERTICAL, 0.28F);
+  append(work_area_, tree_panel_);
+  tree_ = make_tree();
+  append(tree_panel_, tree_);
+  document_panel_ = box(PLAINROOT_UI_AXIS_VERTICAL, 0.72F);
+  append(work_area_, document_panel_);
+  filename_ = label(_("Select a file to edit"), PLAINROOT_UI_COLOR_ON_SURFACE_V3);
+  append(document_panel_, filename_);
+  editor_ = plainroot_ui_text_area_create_v1(context_, "", 0, "", 0, 8 * 1024 * 1024, 14, 1,
+      [](void* data, plainroot_ui_widget* widget) {
+        auto& self = *static_cast<Workbench*>(data);
+        if (self.syncing_ || !self.document_ || self.opening_ || self.saving_) return;
+        const char* value = nullptr;
+        uint32_t size = 0;
+        size_t anchor = 0, cursor = 0;
+        (void)plainroot_ui_text_field_get_text_v1(widget, &value, &size);
+        (void)plainroot_ui_text_area_get_selection_v1(widget, &anchor, &cursor);
+        if (!plainroot_editor_document_edit_v1(self.document_.get(), value, size, anchor, cursor)) {
+          self.status(_("The edit could not be applied."));
+          self.sync_editor();
+        }
+        self.update();
+      }, this);
+  (void)plainroot_ui_widget_set_accessible_name_v1(editor_, _("Source editor"), length(_("Source editor")));
+  (void)plainroot_ui_text_area_set_line_numbers_v1(editor_, 1);
+  (void)plainroot_ui_widget_set_text_direction_v1(editor_, PLAINROOT_UI_TEXT_LTR);
+  append(document_panel_, editor_);
+
+  output_panel_ = box(PLAINROOT_UI_AXIS_VERTICAL, 0.72F);
+  append(work_area_, output_panel_);
+  diagnostic_button_ = button(output_panel_, _("Open Diagnostic"), [this] {
+    if (diagnostic_ && can_leave()) open_file(diagnostic_->path, diagnostic_->line);
+  });
+  visible(diagnostic_button_, false);
+  output_scroll_ = box(PLAINROOT_UI_AXIS_VERTICAL, 1);
+  append(output_panel_, output_scroll_);
+  set_output(_("Build output and Git changes appear here."));
+
+  auto* tasks = plainroot_ui_toolbar_create_v1(context_, _("Project tasks"), length(_("Project tasks")), 0);
+  const auto dropdown = [&](const char* label, std::initializer_list<const char*> items) {
+    auto* menu = plainroot_ui_dropdown_create_v1(context_, label, length(label), 0, nullptr, nullptr);
+    int32_t index = 0;
+    for (const auto* name : items)
+      append(menu, plainroot_ui_list_box_option_create_v1(context_, name, length(name), index++, 0));
+    (void)plainroot_ui_dropdown_set_value_v1(menu, 0);
+    append(tasks, menu);
+    return menu;
+  };
+  profile_menu_ = dropdown(_("Build profile"), {_("Debug"), _("Release")});
+  compiler_menu_ = dropdown(_("Compiler"), {_("System"), "GCC", "Clang"});
+  auto task = [&](const char* title, BuildAction action) {
+    build_buttons_.push_back(button(tasks, title, [this, action] { build(action); }));
+  };
+  task(_("Configure"), BuildAction::configure);
+  task(_("Build"), BuildAction::build);
+  task(_("Test"), BuildAction::test);
+  task(_("Run"), BuildAction::run);
+  task(_("Stage Install"), BuildAction::stage);
+  cancel_button_ = button(tasks, _("Cancel Task"), [this] {
+    if (process_active_) process_.request_stop();
+  });
+  message_ = label(_("Open a folder or create a project."), PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3);
+  struct Mount {
+    ShellRegions regions;
+    std::size_t filled = 0;
+  } mount{{{ {"workspace_actions", heading}, {"workspace_title", workspace_title_},
+             {"navigation", navigation}, {"work_area", work_area_},
+             {"project_tasks", tasks}, {"status", message_} }}};
+  shell_host_.data = &mount;
+  shell_host_.slot = [](void* data, std::string_view id, plainroot_ui_widget* slot) {
+    auto& mount = *static_cast<Mount*>(data);
+    const auto found = std::ranges::find(mount.regions, id, &ShellRegion::id);
+    if (found != mount.regions.end() && mount_shell_region(slot, *found)) ++mount.filled;
+  };
+  auto* root = plainroot_generated_view::create_workspace(context_, shell_host_);
+  shell_host_.data = nullptr;
+  shell_host_.slot = nullptr;
+  if (!root || mount.filled != mount.regions.size()) return false;
+  append(padding, root);
+  if (plainroot_ui_context_set_root_v1(context_, padding) != PLAINROOT_UI_RESULT_OK) return false;
+  update();
+  show(Page::files);
+  return true;
+}
+
+void Workbench::attach(plainroot_toolkit_window* window) {
+  window_ = window;
+  (void)plainroot_toolkit_window_set_resize_callback_v1(window_,
+      [](void* data, plainroot_toolkit_window*, const plainroot_toolkit_window_state_v1*,
+         const plainroot_ui_rect_v1* bounds) {
+        auto& self = *static_cast<Workbench*>(data);
+        self.compact_ = bounds && bounds->width < 660;
+        self.show(self.page_);
+      }, this);
+  const std::array<std::string_view, 5> commands{"open-folder", "new-project", "save", "undo", "redo"};
+  const auto& configured = plainroot_generated_view::shortcuts;
+  std::array<plainroot_toolkit_shortcut_v1, configured.size()> shortcuts{};
+  for (std::size_t i = 0; i < configured.size(); ++i) {
+    const auto& shortcut = configured[i];
+    const auto command = std::ranges::find(commands, shortcut.command);
+    if (shortcut.scope != "window" || command == commands.end())
+      throw std::runtime_error("unexpected shortcut in Designer workbench");
+    auto& entry = shortcuts[i];
+    entry.struct_size = sizeof(entry);
+    entry.action_id = shortcut.command.data();
+    entry.user_data = &buttons_[std::distance(commands.begin(), command)];
+    entry.callback = [](void* data, plainroot_toolkit_application*, plainroot_toolkit_window*, const char*) {
+      static_cast<Button*>(data)->action();
+    };
+    if (plainroot_toolkit_shortcut_parse_v1(shortcut.chord.data(), &entry.key, &entry.modifiers) !=
+        PLAINROOT_TOOLKIT_RESULT_OK)
+      throw std::runtime_error("could not parse workbench keyboard shortcuts");
+  }
+  if (plainroot_toolkit_window_set_shortcuts_v1(window_, shortcuts.data(), shortcuts.size()) !=
+      PLAINROOT_TOOLKIT_RESULT_OK)
+    throw std::runtime_error("could not register workbench keyboard shortcuts");
+}
+
+int Workbench::close_requested(void* data, plainroot_toolkit_window*) {
+  return static_cast<Workbench*>(data)->can_leave();
+}
+
+bool Workbench::can_leave() {
+  if (saving_ || opening_ || creating_) {
+    status(_("Wait for the current file operation."));
+    return false;
+  }
+  if (document_ && plainroot_editor_document_dirty_v1(document_.get())) {
+    status(_("Save or revert your edits before leaving this file."));
+    return false;
+  }
+  return true;
+}
+
+void Workbench::status(std::string_view message) {
+  if (message_) text(message_, message);
+  if (window_) (void)plainroot_toolkit_window_request_redraw(window_);
+}
+
+void Workbench::update() {
+  const bool file_ready = document_ && !opening_ && !saving_;
+  const bool dirty = file_ready && plainroot_editor_document_dirty_v1(document_.get());
+  enabled(editor_, file_ready);
+  enabled(save_button_, dirty);
+  enabled(discard_button_, dirty);
+  enabled(undo_button_, file_ready);
+  enabled(redo_button_, file_ready);
+  enabled(diff_button_, file_ready && !process_active_);
+  for (auto* button : build_buttons_) enabled(button, !root_.empty() && !process_active_);
+  enabled(profile_menu_, !root_.empty() && !process_active_);
+  enabled(compiler_menu_, !root_.empty() && !process_active_);
+  enabled(cancel_button_, process_active_);
+  if (file_ready) {
+    const Path path(plainroot_editor_document_path_v1(document_.get()));
+    text(filename_, display_text(path.filename().string()) + (dirty ? " *" : ""));
+  }
+  if (window_) (void)plainroot_toolkit_window_request_redraw(window_);
+}
+
+void Workbench::show(Page page) {
+  page_ = page;
+  visible(tree_panel_, !compact_ || page == Page::files);
+  visible(document_panel_, page == Page::editor || (!compact_ && page == Page::files));
+  visible(output_panel_, page == Page::output);
+  if (window_) (void)plainroot_toolkit_window_request_redraw(window_);
+}
+
+void Workbench::focus_tree() {
+  (void)plainroot_ui_tree_focus_node_v1(tree_, root_node_);
+}
+
+void Workbench::set_output(std::string_view output) {
+  if (output_text_) (void)plainroot_ui_widget_destroy_subtree_v1(output_text_);
+  const auto value = display_text(output);
+  output_text_ = plainroot_ui_code_block_create_v1(context_, value.data(), length(value), 0, 18, 1);
+  append(output_scroll_, output_text_);
+}
+
+}  // namespace plainroot::ide

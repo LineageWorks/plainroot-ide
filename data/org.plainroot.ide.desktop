@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Plainroot IDE
+Exec=plainroot-ide
+Terminal=false
+Categories=Development;IDE;
+StartupWMClass=org.plainroot.ide

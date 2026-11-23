@@ -1,0 +1,258 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plainroot-ide 0.1.0\n"
+"Report-Msgid-Bugs-To:\n"
+"POT-Creation-Date: 2026-11-23 00:00+0000\n"
+"PO-Revision-Date: 2026-11-23 00:00+0000\n"
+"Last-Translator: Lineage Works\n"
+"Language-Team: Lineage Works\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de\n"
+
+msgid "Build"
+msgstr "Bauen"
+
+msgid "Build output and Git changes appear here."
+msgstr "Build-Ausgaben und Git-Änderungen erscheinen hier."
+
+msgid "Build profile"
+msgstr "Buildprofil"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Cancel Task"
+msgstr "Aufgabe abbrechen"
+
+msgid "Choose Location"
+msgstr "Speicherort wählen"
+
+msgid "Choose an accessible local folder."
+msgstr "Wählen Sie einen zugänglichen lokalen Ordner."
+
+msgid "Choose the parent folder"
+msgstr "Übergeordneten Ordner wählen"
+
+msgid "Compiler"
+msgstr "Compiler"
+
+msgid "Configure"
+msgstr "Konfigurieren"
+
+msgid "Creating project…"
+msgstr "Projekt wird erstellt …"
+
+msgid "Debug"
+msgstr "Debug"
+
+msgid "Editor"
+msgstr "Editor"
+
+msgid "Executable"
+msgstr "Programm"
+
+msgid "File opened."
+msgstr "Datei geöffnet."
+
+msgid "File saved."
+msgstr "Datei gespeichert."
+
+msgid "Files"
+msgstr "Dateien"
+
+msgid "Git Diff"
+msgstr "Git-Änderungen"
+
+msgid "Git diff is unavailable for this workspace."
+msgstr "Für diesen Arbeitsbereich sind keine Git-Änderungen verfügbar."
+
+msgid "Git diff ready."
+msgstr "Git-Änderungen geladen."
+
+msgid "Git status"
+msgstr "Git-Status"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Large file opened in Plainroot Editor."
+msgstr "Große Datei in Plainroot Editor geöffnet."
+
+msgid "Meson and Ninja"
+msgstr "Meson und Ninja"
+
+msgid "New C or C++ Project"
+msgstr "Neues C- oder C++-Projekt"
+
+msgid "New Project"
+msgstr "Neues Projekt"
+
+msgid "No changes."
+msgstr "Keine Änderungen."
+
+msgid "No workspace open"
+msgstr "Kein Arbeitsbereich geöffnet"
+
+msgid "Open Diagnostic"
+msgstr "Diagnosestelle öffnen"
+
+msgid "Open Folder"
+msgstr "Ordner öffnen"
+
+msgid "Open a folder or create a project."
+msgstr "Öffnen Sie einen Ordner oder erstellen Sie ein Projekt."
+
+msgid "Output"
+msgstr "Ausgabe"
+
+msgid "Output was truncated."
+msgstr "Die Ausgabe wurde gekürzt."
+
+msgid "Plainroot Editor is unavailable."
+msgstr "Plainroot Editor ist nicht verfügbar."
+
+msgid "Preview Files"
+msgstr "Dateivorschau"
+
+msgid "Project creation"
+msgstr "Projekterstellung"
+
+msgid "Project creation failed."
+msgstr "Das Projekt konnte nicht erstellt werden."
+
+msgid "Project files"
+msgstr "Projektdateien"
+
+msgid "Project name"
+msgstr "Projektname"
+
+msgid "Project task running…"
+msgstr "Projektaufgabe läuft …"
+
+msgid "Project tasks"
+msgstr "Projektaufgaben"
+
+msgid "Redo"
+msgstr "Wiederholen"
+
+msgid "Release"
+msgstr "Release"
+
+msgid "Revert Edits"
+msgstr "Änderungen verwerfen"
+
+msgid "Run"
+msgstr "Ausführen"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Save or revert your edits before leaving this file."
+msgstr "Speichern oder verwerfen Sie Ihre Änderungen, bevor Sie diese Datei verlassen."
+
+msgid "Saved, but disk durability could not be confirmed."
+msgstr "Gespeichert, aber die dauerhafte Speicherung konnte nicht bestätigt werden."
+
+msgid "Select a file to edit"
+msgstr "Datei zum Bearbeiten wählen"
+
+msgid "Shared library"
+msgstr "Dynamische Bibliothek"
+
+msgid "Source editor"
+msgstr "Quelltexteditor"
+
+msgid "Stage Install"
+msgstr "In Staging-Verzeichnis installieren"
+
+msgid "Staged changes"
+msgstr "Vorgemerkte Änderungen"
+
+msgid "Static library"
+msgstr "Statische Bibliothek"
+
+msgid "System"
+msgstr "System"
+
+msgid "Target"
+msgstr "Ziel"
+
+msgid "Task canceled."
+msgstr "Aufgabe abgebrochen."
+
+msgid "Task completed."
+msgstr "Aufgabe abgeschlossen."
+
+msgid "Task failed. See output."
+msgstr "Aufgabe fehlgeschlagen. Prüfen Sie die Ausgabe."
+
+msgid "Test"
+msgstr "Testen"
+
+msgid "That project folder already exists."
+msgstr "Dieser Projektordner ist bereits vorhanden."
+
+msgid "The edit could not be applied."
+msgstr "Die Änderung konnte nicht übernommen werden."
+
+msgid "The file changed on disk. Your edits remain open."
+msgstr "Die Datei wurde auf dem Datenträger geändert. Ihre Änderungen bleiben geöffnet."
+
+msgid "The file queue is full. Try again."
+msgstr "Die Datei-Warteschlange ist voll. Versuchen Sie es erneut."
+
+msgid "This build has multiple executables."
+msgstr "Dieser Build enthält mehrere Programme."
+
+msgid "Unable to display project files."
+msgstr "Projektdateien können nicht angezeigt werden."
+
+msgid "Unable to open the folder chooser."
+msgstr "Die Ordnerauswahl konnte nicht geöffnet werden."
+
+msgid "Unable to open the workspace."
+msgstr "Der Arbeitsbereich konnte nicht geöffnet werden."
+
+msgid "Unable to open this text file."
+msgstr "Diese Textdatei konnte nicht geöffnet werden."
+
+msgid "Unable to read this folder."
+msgstr "Dieser Ordner konnte nicht gelesen werden."
+
+msgid "Unable to save. Your edits remain open."
+msgstr "Speichern fehlgeschlagen. Ihre Änderungen bleiben geöffnet."
+
+msgid "Unable to start Plainroot IDE."
+msgstr "Plainroot IDE konnte nicht gestartet werden."
+
+msgid "Unable to start the project task."
+msgstr "Die Projektaufgabe konnte nicht gestartet werden."
+
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgid "Unstaged changes"
+msgstr "Nicht vorgemerkte Änderungen"
+
+msgid "Usage: plainroot-ide [FOLDER]"
+msgstr "Aufruf: plainroot-ide [FOLDER]"
+
+msgid "Use a project name with lowercase letters, digits, and hyphens."
+msgstr "Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche im Projektnamen."
+
+msgid "Wait for the current file operation."
+msgstr "Warten Sie auf den Abschluss des Dateivorgangs."
+
+msgid "Waiting for project output…"
+msgstr "Warte auf Projektausgabe …"
+
+msgid "Workbench panes"
+msgstr "Arbeitsbereiche"
+
+msgid "Workspace actions"
+msgstr "Arbeitsbereichsaktionen"
+
+msgid "Workspace ready."
+msgstr "Arbeitsbereich bereit."

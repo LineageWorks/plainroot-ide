@@ -1,0 +1,258 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plainroot-ide 0.1.0\n"
+"Report-Msgid-Bugs-To:\n"
+"POT-Creation-Date: 2026-11-23 00:00+0000\n"
+"PO-Revision-Date: 2026-11-23 00:00+0000\n"
+"Last-Translator: Lineage Works\n"
+"Language-Team: Lineage Works\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: \n"
+
+msgid "Build"
+msgstr ""
+
+msgid "Build output and Git changes appear here."
+msgstr ""
+
+msgid "Build profile"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Cancel Task"
+msgstr ""
+
+msgid "Choose Location"
+msgstr ""
+
+msgid "Choose an accessible local folder."
+msgstr ""
+
+msgid "Choose the parent folder"
+msgstr ""
+
+msgid "Compiler"
+msgstr ""
+
+msgid "Configure"
+msgstr ""
+
+msgid "Creating project…"
+msgstr ""
+
+msgid "Debug"
+msgstr ""
+
+msgid "Editor"
+msgstr ""
+
+msgid "Executable"
+msgstr ""
+
+msgid "File opened."
+msgstr ""
+
+msgid "File saved."
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+msgid "Git Diff"
+msgstr ""
+
+msgid "Git diff is unavailable for this workspace."
+msgstr ""
+
+msgid "Git diff ready."
+msgstr ""
+
+msgid "Git status"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Large file opened in Plainroot Editor."
+msgstr ""
+
+msgid "Meson and Ninja"
+msgstr ""
+
+msgid "New C or C++ Project"
+msgstr ""
+
+msgid "New Project"
+msgstr ""
+
+msgid "No changes."
+msgstr ""
+
+msgid "No workspace open"
+msgstr ""
+
+msgid "Open Diagnostic"
+msgstr ""
+
+msgid "Open Folder"
+msgstr ""
+
+msgid "Open a folder or create a project."
+msgstr ""
+
+msgid "Output"
+msgstr ""
+
+msgid "Output was truncated."
+msgstr ""
+
+msgid "Plainroot Editor is unavailable."
+msgstr ""
+
+msgid "Preview Files"
+msgstr ""
+
+msgid "Project creation"
+msgstr ""
+
+msgid "Project creation failed."
+msgstr ""
+
+msgid "Project files"
+msgstr ""
+
+msgid "Project name"
+msgstr ""
+
+msgid "Project task running…"
+msgstr ""
+
+msgid "Project tasks"
+msgstr ""
+
+msgid "Redo"
+msgstr ""
+
+msgid "Release"
+msgstr ""
+
+msgid "Revert Edits"
+msgstr ""
+
+msgid "Run"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Save or revert your edits before leaving this file."
+msgstr ""
+
+msgid "Saved, but disk durability could not be confirmed."
+msgstr ""
+
+msgid "Select a file to edit"
+msgstr ""
+
+msgid "Shared library"
+msgstr ""
+
+msgid "Source editor"
+msgstr ""
+
+msgid "Stage Install"
+msgstr ""
+
+msgid "Staged changes"
+msgstr ""
+
+msgid "Static library"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Target"
+msgstr ""
+
+msgid "Task canceled."
+msgstr ""
+
+msgid "Task completed."
+msgstr ""
+
+msgid "Task failed. See output."
+msgstr ""
+
+msgid "Test"
+msgstr ""
+
+msgid "That project folder already exists."
+msgstr ""
+
+msgid "The edit could not be applied."
+msgstr ""
+
+msgid "The file changed on disk. Your edits remain open."
+msgstr ""
+
+msgid "The file queue is full. Try again."
+msgstr ""
+
+msgid "This build has multiple executables."
+msgstr ""
+
+msgid "Unable to display project files."
+msgstr ""
+
+msgid "Unable to open the folder chooser."
+msgstr ""
+
+msgid "Unable to open the workspace."
+msgstr ""
+
+msgid "Unable to open this text file."
+msgstr ""
+
+msgid "Unable to read this folder."
+msgstr ""
+
+msgid "Unable to save. Your edits remain open."
+msgstr ""
+
+msgid "Unable to start Plainroot IDE."
+msgstr ""
+
+msgid "Unable to start the project task."
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Unstaged changes"
+msgstr ""
+
+msgid "Usage: plainroot-ide [FOLDER]"
+msgstr ""
+
+msgid "Use a project name with lowercase letters, digits, and hyphens."
+msgstr ""
+
+msgid "Wait for the current file operation."
+msgstr ""
+
+msgid "Waiting for project output…"
+msgstr ""
+
+msgid "Workbench panes"
+msgstr ""
+
+msgid "Workspace actions"
+msgstr ""
+
+msgid "Workspace ready."
+msgstr ""

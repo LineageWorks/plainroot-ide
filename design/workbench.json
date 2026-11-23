@@ -1,0 +1,114 @@
+{
+  "application_version": 1,
+  "id": "org.plainroot.ide",
+  "name": "Plainroot IDE",
+  "version": "0.1.0",
+  "summary": "A local development workbench.",
+  "initial_route": "workspace",
+  "views": [
+    {
+      "id": "workspace",
+      "title": "Workspace",
+      "role": "page",
+      "document": {
+        "version": 2,
+        "next_id": 7,
+        "root": {
+          "kind": "column",
+          "spacing": 8
+        },
+        "nodes": [
+          {
+            "id": 1,
+            "kind": "slot",
+            "label": "Workspace actions",
+            "value": "workspace_actions",
+            "action": "",
+            "checked": false,
+            "parent": 0,
+            "properties": {}
+          },
+          {
+            "id": 2,
+            "kind": "slot",
+            "label": "Workspace title",
+            "value": "workspace_title",
+            "action": "",
+            "checked": false,
+            "parent": 0,
+            "properties": {}
+          },
+          {
+            "id": 3,
+            "kind": "slot",
+            "label": "Workbench panes",
+            "value": "navigation",
+            "action": "",
+            "checked": false,
+            "parent": 0,
+            "properties": {}
+          },
+          {
+            "id": 4,
+            "kind": "slot",
+            "label": "Workspace content",
+            "value": "work_area",
+            "action": "",
+            "checked": false,
+            "parent": 0,
+            "properties": {}
+          },
+          {
+            "id": 5,
+            "kind": "slot",
+            "label": "Project tasks",
+            "value": "project_tasks",
+            "action": "",
+            "checked": false,
+            "parent": 0,
+            "properties": {}
+          },
+          {
+            "id": 6,
+            "kind": "slot",
+            "label": "Workspace status",
+            "value": "status",
+            "action": "",
+            "checked": false,
+            "parent": 0,
+            "properties": {}
+          }
+        ]
+      },
+      "instances": [],
+      "parameters": []
+    }
+  ],
+  "shortcuts": [
+    {
+      "scope": "window",
+      "command": "open-folder",
+      "chord": "Ctrl+O"
+    },
+    {
+      "scope": "window",
+      "command": "new-project",
+      "chord": "Ctrl+N"
+    },
+    {
+      "scope": "window",
+      "command": "save",
+      "chord": "Ctrl+S"
+    },
+    {
+      "scope": "window",
+      "command": "undo",
+      "chord": "Ctrl+Z"
+    },
+    {
+      "scope": "window",
+      "command": "redo",
+      "chord": "Ctrl+Shift+Z"
+    }
+  ]
+}

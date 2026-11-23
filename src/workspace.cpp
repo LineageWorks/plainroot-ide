@@ -1,0 +1,327 @@
+#include "workbench.hpp"
+
+#include <plainroot/core/filesystem.hpp>
+#include <plainroot/i18n/i18n.h>
+
+#include <glib.h>
+
+#include <algorithm>
+#include <fcntl.h>
+#include <unistd.h>
+#include <utility>
+
+namespace plainroot::ide {
+namespace fs = std::filesystem;
+namespace {
+
+constexpr std::uint64_t large_threshold = 8 * 1024 * 1024;
+
+plainroot_ui_tree_node_v1 tree_node(uint64_t id, uint64_t parent, uint64_t order,
+                                    const std::string& name, bool directory) {
+  plainroot_ui_tree_node_v1 node{};
+  node.struct_size = sizeof(node);
+  node.id = id;
+  node.parent_id = parent;
+  node.sibling_order = order;
+  node.label_utf8 = name.data();
+  node.label_length = name.size();
+  node.icon = directory ? PLAINROOT_UI_ICON_FOLDER : PLAINROOT_UI_ICON_INSERT_DRIVE_FILE;
+  node.enabled = node.visible = node.selectable = true;
+  node.can_have_children = directory;
+  node.children_state = directory ? PLAINROOT_UI_TREE_CHILDREN_UNLOADED
+                                  : PLAINROOT_UI_TREE_CHILDREN_LOADED;
+  return node;
+}
+
+}  // namespace
+
+void Workbench::choose_folder(bool create) {
+  if (!window_ || choosing_ || (create && !can_leave())) return;
+  const char* title = create ? _("Choose the parent folder") : _("Open Folder");
+  plainroot_toolkit_file_chooser_options_v1 options{};
+  options.struct_size = sizeof(options);
+  options.mode = PLAINROOT_TOOLKIT_FILE_CHOOSER_SELECT_FOLDER;
+  options.title_utf8 = title;
+  options.title_length = std::char_traits<char>::length(title);
+  if (!root_.empty()) {
+    options.initial_folder_bytes = root_.c_str();
+    options.initial_folder_length = root_.native().size();
+  }
+  chooser_creates_ = create;
+  choosing_ = plainroot_toolkit_window_show_file_chooser_v1(
+      window_, &options,
+      [](void* data, plainroot_toolkit_window*, plainroot_toolkit_file_chooser_result_v1 result,
+         const plainroot_toolkit_file_selection_v1* selection, uint32_t count, const char*) {
+        auto& self = *static_cast<Workbench*>(data);
+        self.choosing_ = false;
+        if (result == PLAINROOT_TOOLKIT_FILE_CHOOSER_CANCELLED) return;
+        if (result != PLAINROOT_TOOLKIT_FILE_CHOOSER_ACCEPTED || !count ||
+            !selection[0].local_path_bytes || !selection[0].local_path_length) {
+          self.status(_("Choose an accessible local folder."));
+          return;
+        }
+        if (!self.can_leave()) return;
+        Path path(std::string(selection[0].local_path_bytes, selection[0].local_path_length));
+        if (!self.chooser_creates_) {
+          self.open_workspace(std::move(path));
+          return;
+        }
+        self.creating_ = true;
+        self.status(_("Creating project…"));
+        const auto reviewed = self.reviewed_;
+        const auto files = self.reviewed_files_;
+        if (!self.files_.submit([&self, path, reviewed, files] {
+              const auto error = generate_project(path, reviewed.name, files);
+              self.post([&self, path, reviewed, error] {
+                self.creating_ = false;
+                if (error) {
+                  self.status(error == std::errc::file_exists
+                      ? _("That project folder already exists.")
+                      : _("Project creation failed."));
+                  return;
+                }
+                self.open_workspace(path / reviewed.name);
+              });
+            })) {
+          self.creating_ = false;
+          self.status(_("The file queue is full. Try again."));
+        }
+      }, this) == PLAINROOT_TOOLKIT_RESULT_OK;
+  if (!choosing_) status(_("Unable to open the folder chooser."));
+}
+
+void Workbench::open_workspace(Path path) {
+  if (!can_leave()) return;
+  const auto request = ++chooser_generation_;
+  auto fd = std::shared_ptr<int>(new int(-1), [](int* descriptor) {
+    if (*descriptor >= 0) close(*descriptor);
+    delete descriptor;
+  });
+  if (!folders_.submit([this, path = std::move(path), request, fd] {
+        std::error_code error;
+        const auto absolute = fs::canonical(path, error);
+        if (!error) *fd = open(absolute.c_str(), O_PATH | O_DIRECTORY | O_CLOEXEC);
+        post([this, absolute, request, fd] {
+          if (request != chooser_generation_ || !can_leave()) return;
+          if (*fd < 0) {
+            status(_("Unable to open the workspace."));
+            return;
+          }
+          set_workspace(absolute, std::exchange(*fd, -1));
+        });
+      })) status(_("The file queue is full. Try again."));
+}
+
+void Workbench::set_workspace(Path path, int lease) {
+  if (root_node_) {
+    auto* replacement = make_tree();
+    if (!replacement || plainroot_ui_widget_add_child_v1(tree_panel_, replacement) != PLAINROOT_UI_RESULT_OK) {
+      if (replacement) (void)plainroot_ui_widget_destroy_subtree_v1(replacement);
+      close(lease);
+      status(_("Unable to display project files."));
+      return;
+    }
+    (void)plainroot_ui_widget_destroy_subtree_v1(tree_);
+    tree_ = replacement;
+  }
+  ++generation_;
+  ++open_generation_;
+  if (process_.joinable()) process_.request_stop();
+  nodes_.clear();
+  if (root_lease_ >= 0) close(root_lease_);
+  root_lease_ = lease;
+  root_ = std::move(path);
+  root_node_ = next_node_++;
+  nodes_.emplace(root_node_, Node{root_, true});
+  const auto label = display_text(root_.filename().empty() ? root_.string() : root_.filename().string());
+  const auto title = display_text(root_.string());
+  (void)plainroot_ui_widget_set_text_direction_v1(workspace_title_, PLAINROOT_UI_TEXT_LTR);
+  (void)plainroot_ui_widget_set_text_v1(workspace_title_, title.data(), title.size());
+  auto root = tree_node(root_node_, 0, 0, label, true);
+  if (plainroot_ui_tree_apply_nodes_v1(tree_, &root, 1) != PLAINROOT_UI_RESULT_OK) {
+    status(_("Unable to display project files."));
+    return;
+  }
+  document_.reset();
+  diagnostic_.reset();
+  (void)plainroot_ui_widget_set_visible_v1(diagnostic_button_, false);
+  const auto* placeholder = _("Select a file to edit");
+  (void)plainroot_ui_widget_set_text_v1(filename_, placeholder, std::char_traits<char>::length(placeholder));
+  set_output(_("Build output and Git changes appear here."));
+  sync_editor();
+  show(Page::files);
+  focus_tree();
+  (void)plainroot_ui_tree_set_expanded_v1(tree_, root_node_, 1);
+  status(_("Workspace ready."));
+  update();
+}
+
+void Workbench::list_children(uint64_t node, uint64_t token) {
+  const auto current = generation_;
+  const auto path = nodes_.at(node).path;
+  if (!files_.submit([this, current, node, token, path] {
+        plainroot::core::filesystem::DirectoryListing entries;
+        const bool ok = plainroot::core::filesystem::list_directory(path.string(), entries) == PLAINROOT_CORE_FS_OK;
+        std::vector<std::pair<std::string, bool>> children;
+        for (size_t i = 0; ok && i < entries.size(); ++i) {
+          plainroot::core::filesystem::Entry entry;
+          if (entries.get(i, entry) == PLAINROOT_CORE_FS_OK &&
+              (entry.kind == PLAINROOT_CORE_FS_ENTRY_DIRECTORY ||
+               entry.kind == PLAINROOT_CORE_FS_ENTRY_REGULAR_FILE) &&
+              entry.name != ".git") {
+            children.emplace_back(entry.name, entry.kind == PLAINROOT_CORE_FS_ENTRY_DIRECTORY);
+          }
+        }
+        std::sort(children.begin(), children.end(), [](const auto& left, const auto& right) {
+          if (left.second != right.second) return left.second;
+          return left.first < right.first;
+        });
+        post([this, current, node, token, path, ok, children = std::move(children)] {
+          if (current != generation_ || !nodes_.contains(node)) return;
+          std::vector<std::string> labels;
+          std::vector<plainroot_ui_tree_node_v1> rows;
+          labels.reserve(children.size());
+          rows.reserve(children.size());
+          for (const auto& [name, directory] : children) {
+            const auto id = next_node_++;
+            labels.push_back(display_text(name));
+            rows.push_back(tree_node(id, node, rows.size(), labels.back(), directory));
+            nodes_.emplace(id, Node{path / name, directory});
+          }
+          const char* error = ok ? "" : _("Unable to read this folder.");
+          uint8_t accepted = false;
+          const auto result = plainroot_ui_tree_complete_children_v1(
+              tree_, node, token, rows.data(), rows.size(),
+              ok ? PLAINROOT_UI_TREE_CHILDREN_LOADED : PLAINROOT_UI_TREE_CHILDREN_ERROR,
+              error, std::char_traits<char>::length(error), &accepted);
+          if (!accepted || result != PLAINROOT_UI_RESULT_OK)
+            for (const auto& row : rows) nodes_.erase(row.id);
+          if (window_) (void)plainroot_toolkit_window_request_redraw(window_);
+        });
+      })) {
+    uint8_t accepted = false;
+    const char* error = _("The file queue is full. Try again.");
+    (void)plainroot_ui_tree_complete_children_v1(tree_, node, token, nullptr, 0,
+        PLAINROOT_UI_TREE_CHILDREN_ERROR, error, std::char_traits<char>::length(error), &accepted);
+  }
+}
+
+void Workbench::open_file(Path path, std::size_t line) {
+  if (opening_ || saving_) return;
+  const auto current = ++open_generation_;
+  opening_ = true;
+  update();
+  if (!files_.submit([this, path = std::move(path), line, current, root = root_] {
+        const std::string path_string = path.string();
+        plainroot::core::filesystem::Metadata info;
+        auto result = plainroot::core::filesystem::stat(path_string, info);
+        if (result == PLAINROOT_CORE_FS_OK && info.kind != PLAINROOT_CORE_FS_ENTRY_REGULAR_FILE)
+          result = PLAINROOT_CORE_FS_INVALID_ARGUMENT;
+        if (result == PLAINROOT_CORE_FS_OK && info.size_bytes >= large_threshold)
+          result = PLAINROOT_CORE_FS_TOO_LARGE;
+        auto next = std::shared_ptr<plainroot_editor_document>(
+            plainroot_editor_document_create_v1(), plainroot_editor_document_release_v1);
+        if (result == PLAINROOT_CORE_FS_OK)
+          result = next ? plainroot_editor_document_open_v1(next.get(), path_string.c_str(), large_threshold - 1)
+                        : PLAINROOT_CORE_FS_OUT_OF_MEMORY;
+        post([this, next, result, current, line, path_string, root] {
+          if (current != open_generation_) return;
+          opening_ = false;
+          if (result == PLAINROOT_CORE_FS_TOO_LARGE) {
+            char* argv[] = {const_cast<char*>("plainroot-editor"),
+                            const_cast<char*>(path_string.c_str()), nullptr};
+            GError* error = nullptr;
+            const auto flags = static_cast<GSpawnFlags>(
+                G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL);
+            if (g_spawn_async(root.c_str(), argv, nullptr, flags, nullptr, nullptr, nullptr, &error))
+              status(_("Large file opened in Plainroot Editor."));
+            else {
+              status(_("Plainroot Editor is unavailable."));
+              g_clear_error(&error);
+            }
+          } else if (result != PLAINROOT_CORE_FS_OK) {
+            status(_("Unable to open this text file."));
+          } else {
+            document_ = next;
+            sync_editor();
+            update();
+            show(Page::editor);
+            (void)plainroot_ui_widget_accessibility_perform_action_v1(
+                editor_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
+            scroll_to_line(line ? line : 1);
+            status(_("File opened."));
+          }
+          update();
+        });
+      })) {
+    opening_ = false;
+    status(_("The file queue is full. Try again."));
+    update();
+  }
+}
+
+void Workbench::sync_editor() {
+  std::size_t size = 0;
+  const char* value = plainroot_editor_document_text_v1(document_.get(), &size);
+  syncing_ = true;
+  (void)plainroot_ui_widget_set_text_v1(editor_, value ? value : "", size);
+  syncing_ = false;
+}
+
+void Workbench::scroll_to_line(std::size_t line) {
+  size_t size = 0;
+  auto* value = plainroot_editor_document_text_v1(document_.get(), &size);
+  std::string_view text(value, size);
+  std::size_t offset = 0;
+  while (line > 1) {
+    const auto next = text.find('\n', offset);
+    if (next == text.npos) return;
+    offset = next + 1;
+    --line;
+  }
+  plainroot_editor_document_selection_v1(document_.get(), offset, offset);
+  (void)plainroot_ui_text_area_set_selection_v1(editor_, offset, offset);
+}
+
+void Workbench::save() {
+  if (!document_ || saving_ || opening_ || !plainroot_editor_document_dirty_v1(document_.get())) return;
+  plainroot_ui_accessibility_info_v1 info{};
+  info.struct_size = sizeof(info);
+  const bool restore_focus = plainroot_ui_widget_accessibility_v1(editor_, &info) == PLAINROOT_UI_RESULT_OK &&
+                             (info.state & PLAINROOT_UI_WIDGET_STATE_FOCUSED);
+  saving_ = true;
+  update();
+  if (!files_.submit([this, document = document_, restore_focus] {
+        const auto result = plainroot_editor_document_save_v1(document.get());
+        post([this, result, restore_focus] {
+          saving_ = false;
+          if (result == PLAINROOT_CORE_FS_BUSY)
+            status(_("The file changed on disk. Your edits remain open."));
+          else if (result == PLAINROOT_CORE_FS_COMMITTED_NOT_DURABLE)
+            status(_("Saved, but disk durability could not be confirmed."));
+          else if (result != PLAINROOT_CORE_FS_OK)
+            status(_("Unable to save. Your edits remain open."));
+          else status(_("File saved."));
+          update();
+          if (restore_focus && (page_ == Page::editor || (!compact_ && page_ == Page::files)))
+            (void)plainroot_ui_widget_accessibility_perform_action_v1(
+                editor_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
+        });
+      })) {
+    saving_ = false;
+    status(_("The file queue is full. Try again."));
+    update();
+  }
+}
+
+void Workbench::history(bool redo) {
+  if (!document_ || saving_ || opening_) return;
+  size_t anchor = 0, cursor = 0;
+  if (plainroot_editor_document_history_v1(document_.get(), redo, &anchor, &cursor)) {
+    sync_editor();
+    (void)plainroot_ui_text_area_set_selection_v1(editor_, anchor, cursor);
+    update();
+  }
+}
+
+}  // namespace plainroot::ide

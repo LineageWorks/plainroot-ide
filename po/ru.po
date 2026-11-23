@@ -1,0 +1,258 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plainroot-ide 0.1.0\n"
+"Report-Msgid-Bugs-To:\n"
+"POT-Creation-Date: 2026-11-23 00:00+0000\n"
+"PO-Revision-Date: 2026-11-23 00:00+0000\n"
+"Last-Translator: Lineage Works\n"
+"Language-Team: Lineage Works\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ru\n"
+
+msgid "Build"
+msgstr "Сборка"
+
+msgid "Build output and Git changes appear here."
+msgstr "Здесь отображаются вывод сборки и изменения Git."
+
+msgid "Build profile"
+msgstr "Профиль сборки"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Cancel Task"
+msgstr "Отменить задачу"
+
+msgid "Choose Location"
+msgstr "Выбрать расположение"
+
+msgid "Choose an accessible local folder."
+msgstr "Выберите доступную локальную папку."
+
+msgid "Choose the parent folder"
+msgstr "Выберите родительскую папку"
+
+msgid "Compiler"
+msgstr "Компилятор"
+
+msgid "Configure"
+msgstr "Настроить"
+
+msgid "Creating project…"
+msgstr "Создание проекта…"
+
+msgid "Debug"
+msgstr "Отладка"
+
+msgid "Editor"
+msgstr "Редактор"
+
+msgid "Executable"
+msgstr "Исполняемый файл"
+
+msgid "File opened."
+msgstr "Файл открыт."
+
+msgid "File saved."
+msgstr "Файл сохранён."
+
+msgid "Files"
+msgstr "Файлы"
+
+msgid "Git Diff"
+msgstr "Изменения Git"
+
+msgid "Git diff is unavailable for this workspace."
+msgstr "Просмотр изменений Git недоступен для этой рабочей области."
+
+msgid "Git diff ready."
+msgstr "Изменения Git загружены."
+
+msgid "Git status"
+msgstr "Состояние Git"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "Large file opened in Plainroot Editor."
+msgstr "Большой файл открыт в Plainroot Editor."
+
+msgid "Meson and Ninja"
+msgstr "Meson и Ninja"
+
+msgid "New C or C++ Project"
+msgstr "Новый проект на C или C++"
+
+msgid "New Project"
+msgstr "Новый проект"
+
+msgid "No changes."
+msgstr "Изменений нет."
+
+msgid "No workspace open"
+msgstr "Рабочая область не открыта"
+
+msgid "Open Diagnostic"
+msgstr "Перейти к диагностике"
+
+msgid "Open Folder"
+msgstr "Открыть папку"
+
+msgid "Open a folder or create a project."
+msgstr "Откройте папку или создайте проект."
+
+msgid "Output"
+msgstr "Вывод"
+
+msgid "Output was truncated."
+msgstr "Вывод был усечён."
+
+msgid "Plainroot Editor is unavailable."
+msgstr "Plainroot Editor недоступен."
+
+msgid "Preview Files"
+msgstr "Предпросмотр файлов"
+
+msgid "Project creation"
+msgstr "Создание проекта"
+
+msgid "Project creation failed."
+msgstr "Не удалось создать проект."
+
+msgid "Project files"
+msgstr "Файлы проекта"
+
+msgid "Project name"
+msgstr "Имя проекта"
+
+msgid "Project task running…"
+msgstr "Выполняется задача проекта…"
+
+msgid "Project tasks"
+msgstr "Задачи проекта"
+
+msgid "Redo"
+msgstr "Повторить"
+
+msgid "Release"
+msgstr "Выпуск"
+
+msgid "Revert Edits"
+msgstr "Отменить правки"
+
+msgid "Run"
+msgstr "Запустить"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Save or revert your edits before leaving this file."
+msgstr "Сохраните или отмените правки, прежде чем закрыть этот файл."
+
+msgid "Saved, but disk durability could not be confirmed."
+msgstr "Файл сохранён, но запись на диск не удалось подтвердить."
+
+msgid "Select a file to edit"
+msgstr "Выберите файл для редактирования"
+
+msgid "Shared library"
+msgstr "Динамическая библиотека"
+
+msgid "Source editor"
+msgstr "Редактор исходного кода"
+
+msgid "Stage Install"
+msgstr "Установить в промежуточный каталог"
+
+msgid "Staged changes"
+msgstr "Подготовленные изменения"
+
+msgid "Static library"
+msgstr "Статическая библиотека"
+
+msgid "System"
+msgstr "Системный"
+
+msgid "Target"
+msgstr "Цель"
+
+msgid "Task canceled."
+msgstr "Задача отменена."
+
+msgid "Task completed."
+msgstr "Задача завершена."
+
+msgid "Task failed. See output."
+msgstr "Задача завершилась ошибкой. См. вывод."
+
+msgid "Test"
+msgstr "Тестировать"
+
+msgid "That project folder already exists."
+msgstr "Такая папка проекта уже существует."
+
+msgid "The edit could not be applied."
+msgstr "Не удалось применить правку."
+
+msgid "The file changed on disk. Your edits remain open."
+msgstr "Файл изменился на диске. Ваши правки остаются открытыми."
+
+msgid "The file queue is full. Try again."
+msgstr "Очередь файловых операций заполнена. Повторите попытку."
+
+msgid "This build has multiple executables."
+msgstr "У этой сборки несколько исполняемых файлов."
+
+msgid "Unable to display project files."
+msgstr "Не удалось показать файлы проекта."
+
+msgid "Unable to open the folder chooser."
+msgstr "Не удалось открыть окно выбора папки."
+
+msgid "Unable to open the workspace."
+msgstr "Не удалось открыть рабочую область."
+
+msgid "Unable to open this text file."
+msgstr "Не удалось открыть этот текстовый файл."
+
+msgid "Unable to read this folder."
+msgstr "Не удалось прочитать эту папку."
+
+msgid "Unable to save. Your edits remain open."
+msgstr "Не удалось сохранить файл. Ваши правки остаются открытыми."
+
+msgid "Unable to start Plainroot IDE."
+msgstr "Не удалось запустить Plainroot IDE."
+
+msgid "Unable to start the project task."
+msgstr "Не удалось запустить задачу проекта."
+
+msgid "Undo"
+msgstr "Отменить"
+
+msgid "Unstaged changes"
+msgstr "Неподготовленные изменения"
+
+msgid "Usage: plainroot-ide [FOLDER]"
+msgstr "Использование: plainroot-ide [FOLDER]"
+
+msgid "Use a project name with lowercase letters, digits, and hyphens."
+msgstr "Используйте в имени проекта строчные латинские буквы, цифры и дефисы."
+
+msgid "Wait for the current file operation."
+msgstr "Дождитесь завершения текущей операции с файлом."
+
+msgid "Waiting for project output…"
+msgstr "Ожидание вывода проекта…"
+
+msgid "Workbench panes"
+msgstr "Панели рабочей области"
+
+msgid "Workspace actions"
+msgstr "Действия рабочей области"
+
+msgid "Workspace ready."
+msgstr "Рабочая область готова."
