@@ -264,8 +264,15 @@ void Workbench::sync_editor() {
   std::size_t size = 0;
   const char* value = plainroot_editor_document_text_v1(document_.get(), &size);
   syncing_ = true;
-  (void)plainroot_ui_widget_set_text_v1(editor_, value ? value : "", size);
+  const auto result = plainroot_ui_widget_set_text_v1(editor_, value ? value : "", size);
   syncing_ = false;
+  if (result == PLAINROOT_UI_RESULT_OK) refresh_source_analysis(std::string_view(value ? value : "", size));
+}
+
+void Workbench::refresh_source_analysis(std::string_view text) {
+  const char* path = plainroot_editor_document_path_v1(document_.get());
+  (void)plainroot_ui_text_area_set_color_ranges_v1(editor_, nullptr, 0);
+  source_analysis_.submit(path ? path : "", text);
 }
 
 void Workbench::scroll_to_line(std::size_t line) {

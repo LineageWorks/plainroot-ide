@@ -7,9 +7,9 @@ and works without an account.
 
 ## Build and run
 
-Install the companion desktop SDK, including Plainroot UI 0.34.14 with the
-toolbar API and the editor's `plainroot-editor-document` library. Make the SDK
-available through pkg-config alongside Jansson and GLib. Meson, Ninja, Git,
+Install the companion desktop SDK, including Plainroot UI 0.34.15,
+`plainroot-source`, and the editor's `plainroot-editor-document` library.
+Make the SDK available through pkg-config alongside Jansson and GLib. Meson, Ninja, Git,
 and a C and C++ compiler are used by the project workflow test. The shell
 parity test also uses `plainroot-toolkit-lua`.
 
@@ -36,6 +36,11 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
 - Files from 8 MiB use the installed standalone Plainroot Editor. Its default
   file-backed limit is 256 MiB. The IDE keeps the project tree and build
   controls available during this handoff.
+- The editor colors C, C++, and Meson syntax with the shared analyzer used by
+  Plainroot's Markdown viewer. The worker analyzes the latest edit after a
+  40 ms pause. Sources larger than 1 MiB, files with unsupported syntax modes,
+  and results that exceed 65,536 color ranges use the default text color.
+  Theme changes repaint the current ranges.
 - **New Project** or Ctrl+N creates a C or C++ executable, shared library, or
   static library, a **Plainroot application (C++)**, or a **Plainroot clock
   widget (Lua)**. Preview the files and
@@ -125,6 +130,16 @@ for the full release gates.
   and opened a large source in Plainroot Editor. It also created a project in
   a path with spaces, fixed a compiler error from its source jump, then rebuilt,
   tested, ran, and staged the project.
+- `Source analysis revision and typing burst` submits 256 edits to a 250 KiB
+  C++ fixture, checks the final UTF-8 ranges against the Markdown test's
+  shared snippet, and checks revision invalidation, oversized input, and
+  unknown modes. The SDK widget check verifies color-only paint, selection,
+  tab expansion, and light/dark theme updates.
+- The staged IDE opened that C++ fixture in nested Wayland at 390×844,
+  768×1024, and 1366×768. Typing before the multibyte identifier shifted all
+  four ranges by one byte. Undo restored the original positions and colors.
+  Opening an 8 MiB C++ fixture launched standalone Plainroot Editor with
+  the selected path and recorded zero IDE syntax-analysis calls.
 
 ## License
 

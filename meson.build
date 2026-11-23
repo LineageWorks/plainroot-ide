@@ -9,8 +9,9 @@ project(
 )
 
 toolkit = dependency('plainroot-toolkit', method: 'pkg-config')
-ui = dependency('plainroot-ui', version: '>= 0.34.14', method: 'pkg-config')
+ui = dependency('plainroot-ui', version: '>= 0.34.15', method: 'pkg-config')
 core = dependency('plainroot-core', method: 'pkg-config')
+source = dependency('plainroot-source', version: '>= 0.1.0', method: 'pkg-config')
 i18n = dependency('plainroot-i18n', method: 'pkg-config')
 document = dependency('plainroot-editor-document', method: 'pkg-config')
 threads = dependency('threads')
@@ -52,8 +53,8 @@ project_dependencies = [core, json, glib, threads]
 executable(
   'plainroot-ide',
   project_sources + files('src/main.cpp', 'src/workbench.cpp', 'src/workspace.cpp', 'src/actions.cpp',
-                         'src/project_wizard.cpp'),
-  dependencies: project_dependencies + [toolkit, ui, i18n, document],
+                         'src/project_wizard.cpp', 'src/source_analysis.cpp'),
+  dependencies: project_dependencies + [toolkit, ui, i18n, document, source],
   install: true,
 )
 
@@ -67,6 +68,15 @@ workflow_test = executable(
   dependencies: project_dependencies + [document],
 )
 test('local project workflow', workflow_test, timeout: 180)
+
+source_test = executable(
+  'plainroot-ide-source-test',
+  'src/source_analysis.cpp',
+  'tests/source_analysis.cpp',
+  include_directories: include_directories('src'),
+  dependencies: [source, ui, threads],
+)
+test('Source analysis revision and typing burst', source_test)
 
 toolkit_lua = dependency('plainroot-toolkit-lua', required: false)
 if toolkit_lua.found()

@@ -77,9 +77,18 @@ bool FileWorker::submit(std::function<void()> task) {
   return true;
 }
 
-Workbench::Workbench(plainroot_toolkit_application* application) : application_(application) {}
+Workbench::Workbench(plainroot_toolkit_application* application)
+    : application_(application), source_analysis_([this](uint64_t revision, SourceAnalysis::Ranges ranges) {
+        post([this, revision, ranges = std::move(ranges)] {
+          if (!source_analysis_.current(revision)) return;
+          if (plainroot_ui_text_area_set_color_ranges_v1(editor_, ranges.data(), ranges.size()) ==
+                  PLAINROOT_UI_RESULT_OK && window_)
+            (void)plainroot_toolkit_window_request_redraw(window_);
+        });
+      }) {}
 
 Workbench::~Workbench() {
+  source_analysis_.stop();
   folders_.stop();
   files_.stop();
   if (process_.joinable()) {
@@ -197,7 +206,9 @@ bool Workbench::initialize(const char* language) {
         size_t anchor = 0, cursor = 0;
         (void)plainroot_ui_text_field_get_text_v1(widget, &value, &size);
         (void)plainroot_ui_text_area_get_selection_v1(widget, &anchor, &cursor);
-        if (!plainroot_editor_document_edit_v1(self.document_.get(), value, size, anchor, cursor)) {
+        if (plainroot_editor_document_edit_v1(self.document_.get(), value, size, anchor, cursor)) {
+          self.refresh_source_analysis(std::string_view(value, size));
+        } else {
           self.status(_("The edit could not be applied."));
           self.sync_editor();
         }

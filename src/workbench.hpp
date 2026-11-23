@@ -1,6 +1,7 @@
 #pragma once
 
 #include "project.hpp"
+#include "source_analysis.hpp"
 
 #include "design/generated/application.hpp"
 
@@ -68,6 +69,7 @@ class Workbench {
   void open_file(Path path, std::size_t line = 0);
   void scroll_to_line(std::size_t line);
   void sync_editor();
+  void refresh_source_analysis(std::string_view text);
   void save();
   void history(bool redo);
   void git_diff();
@@ -112,6 +114,7 @@ class Workbench {
   FileWorker files_;
   FileWorker folders_;
   std::jthread process_;
+  SourceAnalysis source_analysis_;
 };
 
 std::string display_text(std::string_view bytes);
