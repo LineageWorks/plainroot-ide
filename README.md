@@ -8,7 +8,7 @@ and works without an account.
 ## Build and run
 
 Install the companion desktop SDK, including Plainroot UI 0.34.15,
-`plainroot-source` 0.1.1, `plainroot-ui-mdviewer` 0.1.1, and the editor's
+`plainroot-source` 0.1.2, `plainroot-ui-mdviewer` 0.1.1, and the editor's
 `plainroot-editor-document` library.
 Make the SDK available through pkg-config alongside Jansson and GLib. Meson, Ninja, Git,
 and a C and C++ compiler are used by the project workflow test. The shell
@@ -37,16 +37,16 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
 - Files from 8 MiB use the installed standalone Plainroot Editor. Its default
   file-backed limit is 256 MiB. The IDE keeps the project tree and build
   controls available during this handoff.
-- The editor colors C, C++, and Meson syntax with the shared analyzer used by
-  Plainroot's Markdown viewer. The worker analyzes the latest edit after a
-  40 ms pause. Sources larger than 1 MiB, files with unsupported syntax modes,
-  and results that exceed 65,536 color ranges use the default text color.
-  Theme changes repaint the current ranges.
-- In C, C++, and Meson, Enter keeps the current line's leading whitespace
-  and indents after an opening block or delimiter. An extra level uses a
-  tab when the current indentation uses tabs, two spaces for Meson, or four
-  spaces for C and C++. Shift+Enter inserts a plain newline. Undo reverses
-  the newline and its indentation together.
+- The editor highlights the [supported language modes](source-language-matrix.md)
+  with the shared analyzer used by Plainroot's Markdown viewer. The worker
+  analyzes the latest edit after a 40 ms pause. Sources larger than 1 MiB,
+  unknown modes, and results beyond 65,536 color ranges use the default text
+  color. Theme changes repaint the current ranges.
+- Enter preserves the current line's leading whitespace in modes with
+  indentation support. It can add a level after a block opener or delimiter.
+  An extra level uses a tab when the current line uses tabs, two spaces for
+  Meson, or four spaces otherwise. Shift+Enter inserts a plain newline. Undo
+  reverses the newline and its indentation together.
 - For Markdown files up to 64 KiB, **Markdown Preview** renders the current
   buffer, including unsaved edits. **Editor** returns to the source and its
   selection. Preview uses the shared viewer for headings, tables, lists,

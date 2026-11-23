@@ -63,18 +63,34 @@ int main() {
               expected[i].first && range.color_role == expected[i].second,
             "match the shared UTF-8 token and semantic color");
     }
+    const auto burst_deliveries = result.deliveries;
+    lock.unlock();
+
+    constexpr std::string_view shell = "# café\ncd \"${PWD}\"\n";
+    constexpr uint64_t shell_revision = last + 1;
+    check(analyzer.submit("prepare.sh", shell) == PLAINROOT_SOURCE_BASH,
+          "select the Bash mode from the source filename");
+    lock.lock();
+    check(result.ready.wait_for(lock, 2s, [&] { return result.revision == shell_revision; }),
+          "publish Bash ranges from the installed source analyzer");
+    bool found_expansion = false;
+    for (const auto& range : result.ranges) {
+      if (shell.substr(range.begin_utf8_byte, range.end_utf8_byte - range.begin_utf8_byte) == "${PWD}")
+        found_expansion = range.color_role == PLAINROOT_UI_COLOR_TERTIARY_V3;
+    }
+    check(found_expansion, "map a shell expansion after multibyte text to the property color");
     lock.unlock();
 
     const std::string oversized(PLAINROOT_SOURCE_MAX_HIGHLIGHT_BYTES + 1, 'x');
     analyzer.submit("large.cpp", oversized);
-    check(!analyzer.current(last), "invalidate a queued result following a file change");
+    check(!analyzer.current(shell_revision), "invalidate a queued result following a file change");
     lock.lock();
-    check(!result.ready.wait_for(lock, 120ms, [&] { return result.revision != last; }),
+    check(!result.ready.wait_for(lock, 120ms, [&] { return result.revision != shell_revision; }),
           "oversized sources do not publish syntax ranges");
     lock.unlock();
     analyzer.submit("notes.txt", sample);
     lock.lock();
-    check(!result.ready.wait_for(lock, 120ms, [&] { return result.revision != last; }),
+    check(!result.ready.wait_for(lock, 120ms, [&] { return result.revision != shell_revision; }),
           "unknown languages do not publish syntax ranges");
     lock.unlock();
     analyzer.stop();
@@ -82,7 +98,7 @@ int main() {
               << std::chrono::duration<double, std::milli>(submitted - started).count()
               << " ms total submission time, "
               << std::chrono::duration<double, std::milli>(finished - submitted).count()
-              << " ms to the final result, " << result.deliveries << " result(s) published\n";
+              << " ms to the final result, " << burst_deliveries << " result(s) published\n";
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;
