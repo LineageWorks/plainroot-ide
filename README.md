@@ -157,6 +157,26 @@ for the full release gates.
   Hebrew. The shared viewer test verifies the positions of a C++ keyword,
   literal, and semicolon in an Arabic context.
 
+### Local language server fixtures
+
+The local clangd client has standalone acceptance tests. Workbench controls
+for opting into a session and using the results are still pending. The client
+requires a compilation database inside the selected project, synchronizes one
+C or C++ document at a time, and negotiates UTF-8 or UTF-16 positions. It
+caps protocol frames at 2 MiB, permits one request at a time, and allows two
+server starts per client instance.
+
+```sh
+meson test -C build --print-errorlogs 'Local LSP framing, positions and interruption'
+meson test -C build --print-errorlogs 'Real clangd unsaved diagnostics, completion and definition'
+```
+
+The real test is registered when Meson finds `clangd`. It configures two-file
+C and C++ fixtures and verifies a diagnostic after non-ASCII text, its removal
+after an unsaved fix, completion, and a definition in the header. The synthetic
+peer tests UTF-16, stale diagnostic versions, oversized frames, invalid JSON,
+server exit, and request cancellation.
+
 ## License
 
 GNU General Public License version 3 or later. See [LICENSE](LICENSE).

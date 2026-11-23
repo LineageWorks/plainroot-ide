@@ -79,6 +79,20 @@ source_test = executable(
 )
 test('Source analysis revision and typing burst', source_test)
 
+clangd_sources = files('src/clangd_client.cpp', 'src/lsp_positions.cpp', 'src/lsp_transport.cpp')
+clangd_test = executable(
+  'plainroot-ide-clangd-test', clangd_sources + files('src/process.cpp', 'tests/clangd_client.cpp'),
+  include_directories: include_directories('src'),
+  dependencies: [source, glib, json, threads],
+)
+test('Local LSP framing, positions and interruption', clangd_test,
+  args: ['fake', files('tests/lsp_fixture.py')])
+clangd = find_program('clangd', required: false)
+if clangd.found()
+  test('Real clangd unsaved diagnostics, completion and definition', clangd_test,
+    args: ['real', clangd.full_path()], timeout: 30)
+endif
+
 toolkit_lua = dependency('plainroot-toolkit-lua', required: false)
 if toolkit_lua.found()
   shell_test = executable(
