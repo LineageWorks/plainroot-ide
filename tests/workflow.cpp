@@ -2,6 +2,7 @@
 
 #include <plainroot/editor/document.h>
 
+#include <array>
 #include <chrono>
 #include <cstdlib>
 #include <fstream>
@@ -155,6 +156,73 @@ void project_checks(const fs::path& root) {
   }
 }
 
+void sdk_app_checks(const fs::path& root) {
+  const ProjectSpec spec{"sdk-greeting", Language::cpp, TargetKind::plainroot_app,
+                         "Greeting \"Lab\" \\ Demo", "com.example.Greeting_Lab"};
+  auto invalid = spec;
+  invalid.application_id = "org..greeting";
+  check(!plan_project(invalid), "reject an invalid application ID");
+  invalid = spec;
+  invalid.display_name = "Heading\nExec=invalid";
+  check(!plan_project(invalid), "reject a multi-line display name");
+  invalid = spec;
+  invalid.language = Language::c;
+  check(!plan_project(invalid), "reject a C SDK application");
+  const auto files = plan_project(spec);
+  check(files.has_value(), "preview the native application template");
+  check(!generate_project(root, spec.name, *files), "generate the native application");
+  const BuildProfile profile{root / spec.name};
+  const auto empty_packages = root / "empty-pkgconfig";
+  fs::create_directory(empty_packages);
+  const auto source = profile.root / "src/main.cpp";
+  const auto source_bytes = bytes(source);
+  check(!source_bytes.empty(), "generated source exists");
+  check(fs::is_regular_file(profile.root / "po" / (spec.name + ".pot")),
+        "match the gettext template to the application domain");
+  const auto missing = run_process(profile.root, {"env", "-u", "PKG_CONFIG_PATH",
+      "PKG_CONFIG_LIBDIR=" + empty_packages.string(), "meson", "setup", "--backend=ninja",
+      (profile.root / profile.build_directory).string(), profile.root.string()});
+  check(!missing.ok() && missing.output.find("plainroot-toolkit") != std::string::npos &&
+        bytes(source) == source_bytes, "report missing SDK and preserve the generated source");
+  expect(build_project(profile, BuildAction::configure), "retry configure with the SDK available");
+  expect(build_project(profile, BuildAction::build), "build the generated application");
+  expect(build_project(profile, BuildAction::test), "exercise the generated keyboard action");
+  expect(build_project(profile, BuildAction::stage), "stage the generated application");
+
+  const auto prefix = profile.root / "build/stage/usr/local";
+  const auto desktop = prefix / "share/applications" / (spec.application_id + ".desktop");
+  const auto launcher = bytes(desktop);
+  check(launcher.find("Name=Greeting \"Lab\" \\\\ Demo\n") != std::string::npos &&
+        launcher.find("Exec=" + spec.name + "\n") != std::string::npos,
+        "match the staged desktop entry to the generated program");
+  const auto catalog_root = prefix / "share/locale";
+  for (const auto language : {"de", "ru", "ar", "he"})
+    check(fs::is_regular_file(catalog_root / language / "LC_MESSAGES" / (spec.name + ".mo")),
+          "install every generated message catalog");
+
+  const std::array locales{
+      std::pair{"C.utf8", "Hello from Plainroot!"},
+      std::pair{"de_DE.utf8", "Hallo von Plainroot!"},
+      std::pair{"ru_RU.utf8", "Привет от Plainroot!"},
+      std::pair{"ar_SA.utf8", "مرحبًا من Plainroot!"},
+      std::pair{"he_IL.utf8", "שלום מ־Plainroot!"},
+  };
+  const auto available = run_process(root, {"locale", "-a"});
+  const auto executable = prefix / "bin" / spec.name;
+  const auto empty_cwd = root / "staged-launch";
+  fs::create_directory(empty_cwd);
+  for (const auto& [locale, greeting] : locales) {
+    if (locale != locales.front().first && available.output.find(locale) == std::string::npos) {
+      std::cout << "Locale unavailable: " << locale << '\n';
+      continue;
+    }
+    const auto launched = run_process(empty_cwd, {"env", "-u", "LANGUAGE", "LC_ALL=" + std::string(locale),
+        "PLAINROOT_I18N_LOCALE_DIR=" + catalog_root.string(), executable.string(), "--test-view"});
+    expect(launched, "launch the staged keyboard action outside the project directory");
+    check(launched.output == std::string(greeting) + "\n", "verify the resolved greeting catalog");
+  }
+}
+
 void cancellation_checks(const fs::path& root) {
   ProcessResult result;
   std::jthread running([&](std::stop_token stop) {
@@ -177,17 +245,22 @@ void cancellation_checks(const fs::path& root) {
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+  const bool sdk_app = argc == 2 && std::string_view(argv[1]) == "--sdk-app";
   std::string temporary = (fs::temp_directory_path() / "plainroot ide gates-XXXXXX").string();
   if (!mkdtemp(temporary.data())) return 1;
   int result = 0;
   try {
-    document_checks(temporary);
-    check(!inspect_diff(temporary, fs::path(temporary) / "notes.txt").available,
-          "Git diff is unavailable outside a repository");
-    git_checks(temporary);
-    project_checks(temporary);
-    cancellation_checks(temporary);
+    if (sdk_app) {
+      sdk_app_checks(temporary);
+    } else {
+      document_checks(temporary);
+      check(!inspect_diff(temporary, fs::path(temporary) / "notes.txt").available,
+            "Git diff is unavailable outside a repository");
+      git_checks(temporary);
+      project_checks(temporary);
+      cancellation_checks(temporary);
+    }
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     result = 1;

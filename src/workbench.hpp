@@ -72,6 +72,7 @@ class Workbench {
   void history(bool redo);
   void git_diff();
   void new_project();
+  void update_project_form();
   void preview_project();
   void create_project();
   void build(BuildAction action);
@@ -87,6 +88,8 @@ class Workbench {
       *document_panel_ = nullptr, *output_panel_ = nullptr, *output_scroll_ = nullptr,
       *output_text_ = nullptr, *wizard_ = nullptr, *project_name_ = nullptr,
       *project_language_ = nullptr, *project_kind_ = nullptr, *wizard_preview_ = nullptr,
+      *project_language_group_ = nullptr, *project_app_fields_ = nullptr,
+      *project_display_name_ = nullptr, *project_app_id_ = nullptr,
       *wizard_create_ = nullptr, *save_button_ = nullptr,
       *undo_button_ = nullptr, *redo_button_ = nullptr, *discard_button_ = nullptr,
       *diff_button_ = nullptr, *cancel_button_ = nullptr, *diagnostic_button_ = nullptr,

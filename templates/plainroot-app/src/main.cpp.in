@@ -1,0 +1,148 @@
+#include "app_config.h"
+
+#include <plainroot/i18n/i18n.h>
+#include <plainroot/toolkit/toolkit.h>
+#include <plainroot/ui/style.h>
+
+#include <array>
+#include <cstdio>
+#include <cstdlib>
+#include <memory>
+#include <string_view>
+
+namespace {
+
+#define _(message) plainroot_i18n_gettext_v1("@PROJECT_NAME@", message)
+
+using Context = std::unique_ptr<plainroot_ui_context, decltype(&plainroot_ui_context_destroy)>;
+
+struct Greeting {
+  plainroot_ui_widget* status = nullptr;
+  plainroot_ui_widget* action = nullptr;
+};
+
+Context create_context() {
+  const auto* language = plainroot_i18n_language_tag_v1();
+  plainroot_toolkit_font_resolver_options_v1 fonts_options{};
+  fonts_options.struct_size = sizeof(fonts_options);
+  fonts_options.language = language;
+  const std::unique_ptr<plainroot_toolkit_font_set, decltype(&plainroot_toolkit_font_set_destroy)>
+      fonts(plainroot_toolkit_font_set_create_v1(&fonts_options), plainroot_toolkit_font_set_destroy);
+
+  plainroot_ui_context_options_v5 options{};
+  options.struct_size = sizeof(options);
+  options.base.struct_size = sizeof(options.base);
+  options.base.base.struct_size = sizeof(options.base.base);
+  options.base.base.base.struct_size = sizeof(options.base.base.base);
+  auto& base = options.base.base.base.base;
+  base.struct_size = sizeof(base);
+  base.language = language;
+  base.text_direction = plainroot_i18n_get_layout_direction_v1() == PLAINROOT_I18N_LAYOUT_DIRECTION_RTL
+      ? PLAINROOT_UI_TEXT_RTL : PLAINROOT_UI_TEXT_LTR;
+  return {fonts ? plainroot_toolkit_ui_context_create_with_fonts_v1(fonts.get(), &options) : nullptr,
+          plainroot_ui_context_destroy};
+}
+
+bool create_view(plainroot_ui_context* context, Greeting& view) {
+  auto* padding = plainroot_ui_padding_create_v1(context, 24, 24, 24, 24, 1);
+  auto* body = plainroot_ui_box_create_v1(context, PLAINROOT_UI_AXIS_VERTICAL, 16, 1);
+  auto* actions = plainroot_ui_wrap_create_v1(context, 0, 0, 0);
+  const std::string_view initial = _("Ready to show a greeting.");
+  view.status = plainroot_ui_label_create_v1(context, initial.data(), initial.size(),
+                                            PLAINROOT_UI_COLOR_ON_SURFACE_V3, 0);
+  const std::string_view title = _("Show Greeting");
+  view.action = plainroot_ui_button_create_v1(context, title.data(), title.size(), 0,
+      [](void* data, plainroot_ui_widget*) {
+        auto& view = *static_cast<Greeting*>(data);
+        const std::string_view greeting = _("Hello from Plainroot!");
+        (void)plainroot_ui_widget_set_text_v1(view.status, greeting.data(), greeting.size());
+      }, &view);
+  return padding && body && actions && view.status && view.action &&
+      plainroot_ui_button_set_style_v1(view.action, PLAINROOT_UI_BUTTON_STYLE_FILLED) == PLAINROOT_UI_RESULT_OK &&
+      plainroot_ui_widget_add_child_v1(padding, body) == PLAINROOT_UI_RESULT_OK &&
+      plainroot_ui_widget_add_child_v1(body, view.status) == PLAINROOT_UI_RESULT_OK &&
+      plainroot_ui_widget_add_child_v1(body, actions) == PLAINROOT_UI_RESULT_OK &&
+      plainroot_ui_widget_add_child_v1(actions, view.action) == PLAINROOT_UI_RESULT_OK &&
+      plainroot_ui_context_set_root_v1(context, padding) == PLAINROOT_UI_RESULT_OK;
+}
+
+bool press(plainroot_ui_context* context, uint32_t key) {
+  plainroot_ui_event_v1 event{};
+  event.struct_size = sizeof(event);
+  event.type = PLAINROOT_UI_EVENT_KEY_DOWN;
+  event.key = key;
+  if (plainroot_ui_context_handle_event_v1(context, &event) != PLAINROOT_UI_RESULT_OK) return false;
+  event.type = PLAINROOT_UI_EVENT_KEY_UP;
+  return plainroot_ui_context_handle_event_v1(context, &event) == PLAINROOT_UI_RESULT_OK;
+}
+
+int test_view(plainroot_ui_context* context, const Greeting& view) {
+  const plainroot_ui_rect_v1 bounds{sizeof(bounds), 0, 0, 390, 844};
+  if (plainroot_ui_context_layout_v1(context, &bounds) != PLAINROOT_UI_RESULT_OK ||
+      !press(context, PLAINROOT_UI_KEY_TAB)) return 1;
+  plainroot_ui_accessibility_info_v1 info{};
+  info.struct_size = sizeof(info);
+  if (plainroot_ui_widget_accessibility_v1(view.action, &info) != PLAINROOT_UI_RESULT_OK ||
+      !(info.state & PLAINROOT_UI_WIDGET_STATE_FOCUSED) ||
+      !press(context, PLAINROOT_UI_KEY_ENTER) ||
+      plainroot_ui_widget_accessibility_v1(view.status, &info) != PLAINROOT_UI_RESULT_OK) return 1;
+  const std::string_view text(info.name_utf8, info.name_length);
+  if (text != _("Hello from Plainroot!")) return 1;
+  std::fwrite(text.data(), 1, text.size(), stdout);
+  std::putchar('\n');
+  return 0;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  std::array<char, 512> error{};
+  plainroot_i18n_options_v1 locale{};
+  locale.struct_size = sizeof(locale);
+  const char* locale_dir = std::getenv("PLAINROOT_I18N_LOCALE_DIR");
+  if (plainroot_i18n_initialize_v1(&locale, error.data(), error.size()) != PLAINROOT_I18N_RESULT_OK ||
+      plainroot_i18n_bind_domain_v1("@PROJECT_NAME@", locale_dir && *locale_dir ? locale_dir : APP_LOCALE_DIR,
+                                  error.data(), error.size()) != PLAINROOT_I18N_RESULT_OK) {
+    std::fprintf(stderr, "%s\n", error.data());
+    return 1;
+  }
+
+  Greeting view;
+  const auto context = create_context();
+  if (!context || !create_view(context.get(), view)) {
+    std::fputs(_("Unable to create the application view.\n"), stderr);
+    return 1;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--test-view")
+    return test_view(context.get(), view);
+
+  plainroot_toolkit_application_options_v1 app_options{};
+  app_options.struct_size = sizeof(app_options);
+  const std::unique_ptr<plainroot_toolkit_application, decltype(&plainroot_toolkit_application_destroy)>
+      app(plainroot_toolkit_application_create_v1(&app_options, error.data(), error.size()),
+          plainroot_toolkit_application_destroy);
+  if (!app) {
+    std::fprintf(stderr, "%s\n", error.data());
+    return 1;
+  }
+
+  plainroot_toolkit_window_options_v1 window_options{};
+  window_options.struct_size = sizeof(window_options);
+  window_options.title = "@DISPLAY_NAME_CPP@";
+  window_options.app_id = "@APP_ID@";
+  window_options.initial_width = 520;
+  window_options.initial_height = 350;
+  window_options.minimum_width = 320;
+  window_options.minimum_height = 220;
+  window_options.ui_context = context.get();
+  plainroot_toolkit_window* window = nullptr;
+  if (plainroot_toolkit_window_create_v1(app.get(), &window_options, nullptr, nullptr,
+      &window, error.data(), error.size()) != PLAINROOT_TOOLKIT_RESULT_OK) {
+    std::fprintf(stderr, "%s\n", error.data());
+    return 1;
+  }
+  const auto result = plainroot_toolkit_application_run_v1(app.get(), error.data(), error.size());
+  (void)plainroot_toolkit_window_destroy(window);
+  if (result != PLAINROOT_TOOLKIT_RESULT_OK) std::fprintf(stderr, "%s\n", error.data());
+  return result == PLAINROOT_TOOLKIT_RESULT_OK ? 0 : 1;
+}

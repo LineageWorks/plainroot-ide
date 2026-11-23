@@ -1,110 +1,11 @@
 #include "workbench.hpp"
 
 #include <plainroot/i18n/i18n.h>
-#include <plainroot/ui/content.h>
-#include <plainroot/ui/style.h>
 
 #include <cerrno>
-#include <cstring>
 #include <utility>
 
 namespace plainroot::ide {
-namespace {
-
-void set_text(plainroot_ui_widget* widget, std::string_view value) {
-  (void)plainroot_ui_widget_set_text_v1(widget, value.data(), value.size());
-}
-
-}  // namespace
-
-void Workbench::new_project() {
-  if (choosing_ || !can_leave()) return;
-  if (!wizard_) {
-    wizard_ = box(PLAINROOT_UI_AXIS_VERTICAL, 1);
-    auto* form = plainroot_ui_padding_create_v1(context_, 20, 16, 20, 16, 1);
-    auto* body = box(PLAINROOT_UI_AXIS_VERTICAL, 1);
-    append(wizard_, form);
-    append(form, body);
-    const auto label = [&](const char* value) {
-      append(body, plainroot_ui_label_create_v1(context_, value, std::strlen(value),
-                                                PLAINROOT_UI_COLOR_PRIMARY_V3, 0));
-    };
-    label(_("New C or C++ Project"));
-    label(_("Project name"));
-    auto invalidate = [](void* data, plainroot_ui_widget*) {
-      auto& self = *static_cast<Workbench*>(data);
-      self.reviewed_files_.clear();
-      if (self.wizard_create_)
-        (void)plainroot_ui_widget_set_enabled_v1(self.wizard_create_, false);
-      if (self.wizard_preview_) set_text(self.wizard_preview_, "");
-    };
-    project_name_ = plainroot_ui_text_field_create_v1(context_, "sample-project", 14, "", 0, 48, 0,
-                                                     invalidate, this);
-    (void)plainroot_ui_widget_set_accessible_name_v1(project_name_, _("Project name"),
-                                                    std::strlen(_("Project name")));
-    append(body, project_name_);
-    const auto dropdown = [&](const char* name, std::initializer_list<const char*> items) {
-      label(name);
-      auto* field = plainroot_ui_dropdown_create_v1(context_, name, std::strlen(name), 0, invalidate, this);
-      int32_t value = 0;
-      for (auto* item : items)
-        append(field, plainroot_ui_list_box_option_create_v1(context_, item, std::strlen(item), value++, 0));
-      (void)plainroot_ui_dropdown_set_value_v1(field, 0);
-      append(body, field);
-      return field;
-    };
-    project_language_ = dropdown(_("Language"), {"C", "C++"});
-    project_kind_ = dropdown(_("Target"), {_("Executable"), _("Shared library"), _("Static library")});
-    label(_("Meson and Ninja"));
-    wizard_preview_ = plainroot_ui_code_block_create_v1(context_, "", 0, 0, 7, 1);
-    append(body, wizard_preview_);
-    auto* actions = plainroot_ui_toolbar_create_v1(context_, _("Project creation"),
-                                                  std::strlen(_("Project creation")), 0);
-    append(body, actions);
-    button(actions, _("Preview Files"), [this] { preview_project(); });
-    wizard_create_ = button(actions, _("Choose Location"), [this] { create_project(); });
-    button(actions, _("Cancel"), [this] { (void)plainroot_ui_context_dismiss_modal_v1(context_); });
-  }
-  reviewed_files_.clear();
-  set_text(wizard_preview_, "");
-  (void)plainroot_ui_widget_set_enabled_v1(wizard_create_, false);
-  plainroot_ui_modal_options_v1 options{};
-  options.struct_size = sizeof(options);
-  options.dismiss_on_escape = true;
-  options.width = 520;
-  options.height = 530;
-  (void)plainroot_ui_context_show_modal_v1(context_, wizard_, &options, nullptr, nullptr);
-}
-
-void Workbench::preview_project() {
-  const char* name = nullptr;
-  uint32_t length = 0, selected = 0;
-  int32_t language = 0, kind = 0;
-  if (plainroot_ui_text_field_get_text_v1(project_name_, &name, &length) != PLAINROOT_UI_RESULT_OK)
-    return;
-  (void)plainroot_ui_dropdown_get_value_v1(project_language_, &language, &selected);
-  (void)plainroot_ui_dropdown_get_value_v1(project_kind_, &kind, &selected);
-  reviewed_ = {std::string(name, length), static_cast<Language>(language), static_cast<TargetKind>(kind)};
-  auto plan = plan_project(reviewed_);
-  if (!plan) {
-    reviewed_files_.clear();
-    set_text(wizard_preview_, _("Use a project name with lowercase letters, digits, and hyphens."));
-    (void)plainroot_ui_widget_set_enabled_v1(wizard_create_, false);
-    return;
-  }
-  reviewed_files_ = std::move(*plan);
-  std::string preview = reviewed_.name + "/";
-  for (const auto& file : reviewed_files_) preview += "\n  " + file.path;
-  set_text(wizard_preview_, preview);
-  (void)plainroot_ui_widget_set_enabled_v1(wizard_create_, true);
-}
-
-void Workbench::create_project() {
-  if (reviewed_files_.empty() || choosing_) return;
-  (void)plainroot_ui_context_dismiss_modal_immediately_v1(context_);
-  choose_folder(true);
-}
-
 void Workbench::git_diff() {
   if (!document_ || saving_ || opening_ || process_active_) return;
   process_active_ = true;

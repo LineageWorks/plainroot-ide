@@ -1,0 +1,27 @@
+project(
+  '@PROJECT_NAME@', 'cpp',
+  version: '0.1.0',
+  meson_version: '>= 1.3.0',
+  default_options: ['cpp_std=c++23', 'warning_level=3'],
+)
+
+toolkit = dependency('plainroot-toolkit', version: '>= 0.22.15', method: 'pkg-config')
+ui = dependency('plainroot-ui', version: '>= 0.34.14', method: 'pkg-config')
+i18n = dependency('plainroot-i18n', version: '>= 0.1.0', method: 'pkg-config')
+find_program('msgfmt')
+
+config = configuration_data()
+config.set_quoted('APP_LOCALE_DIR', get_option('prefix') / get_option('localedir'))
+configure_file(output: 'app_config.h', configuration: config)
+subdir('po')
+
+app = executable(
+  '@PROJECT_NAME@', 'src/main.cpp',
+  dependencies: [toolkit, ui, i18n],
+  install: true,
+)
+install_data('data/@APP_ID@.desktop', install_dir: get_option('datadir') / 'applications')
+test('keyboard greeting', app,
+  args: ['--test-view'],
+  env: {'PLAINROOT_I18N_LOCALE_DIR': meson.current_build_dir() / 'po'},
+)

@@ -11,6 +11,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language: de\n"
 
+msgid "Application ID"
+msgstr "Anwendungs-ID"
+
+msgid "Application display name"
+msgstr "Anzeigename der Anwendung"
+
 msgid "Build"
 msgstr "Bauen"
 
@@ -25,6 +31,9 @@ msgstr "Abbrechen"
 
 msgid "Cancel Task"
 msgstr "Aufgabe abbrechen"
+
+msgid "Check the project name, display name, and reverse-DNS ID."
+msgstr "Prüfen Sie den Projektnamen, den Anzeigenamen und die Reverse-DNS-ID."
 
 msgid "Choose Location"
 msgstr "Speicherort wählen"
@@ -83,9 +92,6 @@ msgstr "Große Datei in Plainroot Editor geöffnet."
 msgid "Meson and Ninja"
 msgstr "Meson und Ninja"
 
-msgid "New C or C++ Project"
-msgstr "Neues C- oder C++-Projekt"
-
 msgid "New Project"
 msgstr "Neues Projekt"
 
@@ -113,6 +119,9 @@ msgstr "Die Ausgabe wurde gekürzt."
 msgid "Plainroot Editor is unavailable."
 msgstr "Plainroot Editor ist nicht verfügbar."
 
+msgid "Plainroot application (C++)"
+msgstr "Plainroot-Anwendung (C++)"
+
 msgid "Preview Files"
 msgstr "Dateivorschau"
 
@@ -139,6 +148,9 @@ msgstr "Wiederholen"
 
 msgid "Release"
 msgstr "Release"
+
+msgid "Required SDK packages and tools"
+msgstr "Erforderliche SDK-Pakete und Werkzeuge"
 
 msgid "Revert Edits"
 msgstr "Änderungen verwerfen"

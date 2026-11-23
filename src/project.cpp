@@ -15,6 +15,9 @@
 
 namespace plainroot::ide {
 namespace fs = std::filesystem;
+
+bool append_plainroot_app_files(const ProjectSpec& spec, ProjectFiles& files);
+
 namespace {
 
 bool valid_project_name(std::string_view name) {
@@ -49,6 +52,14 @@ ProcessResult invalid(int code) {
 
 std::optional<ProjectFiles> plan_project(const ProjectSpec& spec) {
   if (!valid_project_name(spec.name)) return std::nullopt;
+  ProjectFiles files{
+      {".gitignore", "/build/\n/build-release/\n/build-gcc/\n/build-clang/\n/build-release-gcc/\n/build-release-clang/\n"},
+  };
+  if (spec.kind == TargetKind::plainroot_app) {
+    if (!append_plainroot_app_files(spec, files)) return std::nullopt;
+    return files;
+  }
+
   const bool cpp = spec.language == Language::cpp;
   const std::string suffix = cpp ? ".cpp" : ".c";
   const std::string header = cpp ? "sample.hpp" : "sample.h";
@@ -58,12 +69,9 @@ std::optional<ProjectFiles> plan_project(const ProjectSpec& spec) {
   meson += "headers = include_directories('include')\n";
   const auto program = "main" + suffix;
   const auto test_source = "tests/check" + suffix;
-  ProjectFiles files{
-      {".gitignore", "/build/\n/build-release/\n/build-gcc/\n/build-clang/\n/build-release-gcc/\n/build-release-clang/\n"},
-      {"include/" + header, "#pragma once\n\nint sample_answer(void);\n"},
-      {source, "#include \"" + header + "\"\n\nint sample_answer(void) { return 42; }\n"},
-      {test_source, "#include \"" + header + "\"\n\nint main(void) { return sample_answer() != 42; }\n"},
-  };
+  files.push_back({"include/" + header, "#pragma once\n\nint sample_answer(void);\n"});
+  files.push_back({source, "#include \"" + header + "\"\n\nint sample_answer(void) { return 42; }\n"});
+  files.push_back({test_source, "#include \"" + header + "\"\n\nint main(void) { return sample_answer() != 42; }\n"});
   if (spec.kind == TargetKind::executable) {
     files.push_back({"src/" + program, "#include \"" + header +
         "\"\n#include <stdio.h>\n\nint main(void) { printf(\"%d\\n\", sample_answer()); return 0; }\n"});
@@ -173,6 +181,10 @@ ProcessResult build_project(const BuildProfile& profile, BuildAction action,
   const auto& candidates = installed.empty() ? local : installed;
   if (candidates.size() > 1) return invalid(ENOTUNIQ);
   if (candidates.empty()) return invalid(ENOENT);
+  const auto catalogs = abs_build / "po";
+  if (fs::is_directory(catalogs, error))
+    return run_process(root, {"env", "PLAINROOT_I18N_LOCALE_DIR=" + catalogs.string(),
+                             candidates.front().string()}, stop);
   return run_process(root, {candidates.front().string()}, stop);
 }
 

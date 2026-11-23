@@ -11,6 +11,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language: \n"
 
+msgid "Application ID"
+msgstr ""
+
+msgid "Application display name"
+msgstr ""
+
 msgid "Build"
 msgstr ""
 
@@ -24,6 +30,9 @@ msgid "Cancel"
 msgstr ""
 
 msgid "Cancel Task"
+msgstr ""
+
+msgid "Check the project name, display name, and reverse-DNS ID."
 msgstr ""
 
 msgid "Choose Location"
@@ -83,9 +92,6 @@ msgstr ""
 msgid "Meson and Ninja"
 msgstr ""
 
-msgid "New C or C++ Project"
-msgstr ""
-
 msgid "New Project"
 msgstr ""
 
@@ -113,6 +119,9 @@ msgstr ""
 msgid "Plainroot Editor is unavailable."
 msgstr ""
 
+msgid "Plainroot application (C++)"
+msgstr ""
+
 msgid "Preview Files"
 msgstr ""
 
@@ -138,6 +147,9 @@ msgid "Redo"
 msgstr ""
 
 msgid "Release"
+msgstr ""
+
+msgid "Required SDK packages and tools"
 msgstr ""
 
 msgid "Revert Edits"

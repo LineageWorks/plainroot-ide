@@ -1,0 +1,19 @@
+# @PROJECT_NAME@
+
+This C++23 application uses the Plainroot Toolkit SDK and gettext. Install
+Plainroot Toolkit, UI, and i18n development packages, a C++ compiler, Meson,
+Ninja, and gettext tools. Set `PKG_CONFIG_PATH` for a custom SDK prefix.
+
+```sh
+meson setup build
+meson compile -C build
+meson test -C build --print-errorlogs
+PLAINROOT_I18N_LOCALE_DIR="$PWD/build/po" ./build/@PROJECT_NAME@
+```
+
+Press Tab to focus **Show Greeting**, then press Enter to activate it.
+
+Stage the executable, desktop entry, and gettext catalogs with
+`meson install -C build --destdir "$PWD/build/stage"`. Use the locale directory
+inside that stage for a staged launch and keep the Plainroot SDK libraries on
+the loader path if the SDK uses a custom prefix.

@@ -37,8 +37,9 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
   file-backed limit is 256 MiB. The IDE keeps the project tree and build
   controls available during this handoff.
 - **New Project** or Ctrl+N creates a C or C++ executable, shared library, or
-  static library. Preview the files and choose a parent folder through the
-  FileChooser. The generator places the project in a new directory.
+  static library, or a **Plainroot application (C++)**. Preview the files and
+  choose a parent folder through the FileChooser. The generator places the
+  project in a new directory.
 - Choose **Debug** or **Release** and run **Configure** to set up Meson with
   Ninja. The profiles use `build/` and `build-release/`. Selecting GCC or
   Clang adds a compiler-specific suffix and configures a separate build. Use **Build**,
@@ -48,6 +49,19 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
 - **Run** opens the single installed executable or, when there are no installed
   executables, the single built executable. **Test** runs the Meson test suite.
   **Cancel Task** stops the current process group.
+
+## Plainroot application projects
+
+Select **Plainroot application (C++)** and enter a project name, a display
+name, and an application ID such as `com.example.notes` for a namespace you own.
+The preview lists the required Toolkit, UI, i18n, and gettext packages. Expose
+the SDK through pkg-config before configuring. If Meson reports a missing SDK
+dependency, fix package discovery and retry **Configure** in the same workspace.
+
+The template installs a native executable, a desktop entry using the application
+ID, and app-owned German, Russian, Arabic, and Hebrew catalogs. Use **Run** to
+try the built application, or **Stage Install** to produce its install tree.
+Press Tab to focus **Show Greeting**, then Enter to activate it.
 
 ## Designer workbench
 
@@ -76,6 +90,12 @@ for the full release gates.
   undo and redo, save conflicts, separate Git diffs, all six project variants,
   two build profiles, compiler diagnostics, staged consumers, and cancellation
   followed by another build.
+- The application template test checks configure failure without the SDK and
+  retry with it, generated desktop identity, installed catalogs, and keyboard
+  activation from a separate working directory. The installed IDE was also
+  used to generate and stage the app with Toolkit 0.22.15 and UI 0.34.14.
+  The staged app responded to Tab and Enter in Arabic at phone size, Hebrew
+  at tablet size, and English at laptop size in nested Wayland sessions.
 - The staged application was exercised in nested Wayland with a private
   FileChooser portal fixture. The check opened a nested file by keyboard,
   switched workspaces during a pending listing, preserved an external write,

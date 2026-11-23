@@ -1,0 +1,1 @@
+import('i18n').gettext('@PROJECT_NAME@', args: ['--keyword=_', '--from-code=UTF-8'])

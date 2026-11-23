@@ -2,3 +2,4 @@ src/main.cpp
 src/workbench.cpp
 src/workspace.cpp
 src/actions.cpp
+src/project_wizard.cpp

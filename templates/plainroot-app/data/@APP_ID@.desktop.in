@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=@DISPLAY_NAME_DESKTOP@
+Exec=@PROJECT_NAME@
+Terminal=false
+Categories=Utility;
+StartupWMClass=@APP_ID@
