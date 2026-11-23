@@ -32,6 +32,9 @@ msgstr "إلغاء"
 msgid "Cancel Task"
 msgstr "إلغاء المهمة"
 
+msgid "Check the project name and reverse-DNS package ID."
+msgstr "تحقّق من اسم المشروع ومعرّف الحزمة بصيغة DNS المعكوسة."
+
 msgid "Check the project name, display name, and reverse-DNS ID."
 msgstr "تحقّق من اسم المشروع واسم العرض والمعرّف بصيغة DNS المعكوسة."
 
@@ -116,11 +119,17 @@ msgstr "الخرج"
 msgid "Output was truncated."
 msgstr "اقتُطع جزء من الخرج."
 
+msgid "Package ID"
+msgstr "معرّف الحزمة"
+
 msgid "Plainroot Editor is unavailable."
 msgstr "Plainroot Editor غير متاح."
 
 msgid "Plainroot application (C++)"
 msgstr "تطبيق Plainroot (C++)"
+
+msgid "Plainroot clock widget (Lua)"
+msgstr "أداة ساعة Plainroot (Lua)"
 
 msgid "Preview Files"
 msgstr "معاينة الملفات"

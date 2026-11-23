@@ -32,6 +32,9 @@ msgstr ""
 msgid "Cancel Task"
 msgstr ""
 
+msgid "Check the project name and reverse-DNS package ID."
+msgstr ""
+
 msgid "Check the project name, display name, and reverse-DNS ID."
 msgstr ""
 
@@ -116,10 +119,16 @@ msgstr ""
 msgid "Output was truncated."
 msgstr ""
 
+msgid "Package ID"
+msgstr ""
+
 msgid "Plainroot Editor is unavailable."
 msgstr ""
 
 msgid "Plainroot application (C++)"
+msgstr ""
+
+msgid "Plainroot clock widget (Lua)"
 msgstr ""
 
 msgid "Preview Files"

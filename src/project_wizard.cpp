@@ -73,7 +73,8 @@ void Workbench::new_project() {
     label(body, _("New Project"));
     project_name_ = field(body, _("Project name"), "sample-project", "", 48);
     project_kind_ = dropdown(body, _("Target"),
-        {_("Executable"), _("Shared library"), _("Static library"), _("Plainroot application (C++)")});
+        {_("Executable"), _("Shared library"), _("Static library"), _("Plainroot application (C++)"),
+         _("Plainroot clock widget (Lua)")});
     project_language_group_ = box(PLAINROOT_UI_AXIS_VERTICAL);
     append(body, project_language_group_);
     project_language_ = dropdown(project_language_group_, _("Language"), {"C", "C++"});
@@ -82,6 +83,9 @@ void Workbench::new_project() {
     append(body, project_app_fields_);
     project_display_name_ = field(project_app_fields_, _("Application display name"), "", "", 120);
     project_app_id_ = field(project_app_fields_, _("Application ID"), "", "com.example.app", 127);
+    project_widget_fields_ = box(PLAINROOT_UI_AXIS_VERTICAL);
+    append(body, project_widget_fields_);
+    project_package_id_ = field(project_widget_fields_, _("Package ID"), "", "com.example.clock", 127);
     label(body, _("Meson and Ninja"));
     auto* preview = plainroot_ui_code_block_create_v1(context_, "", 0, 260, 7, 1);
     append(body, preview);
@@ -110,8 +114,10 @@ void Workbench::update_project_form() {
   if (!wizard_create_) return;
   const auto kind = static_cast<TargetKind>(selected_value(project_kind_));
   const bool app = kind == TargetKind::plainroot_app;
+  const bool widget = kind == TargetKind::plainroot_widget;
   (void)plainroot_ui_widget_set_visible_v1(project_app_fields_, app);
-  (void)plainroot_ui_widget_set_visible_v1(project_language_group_, !app);
+  (void)plainroot_ui_widget_set_visible_v1(project_widget_fields_, widget);
+  (void)plainroot_ui_widget_set_visible_v1(project_language_group_, !app && !widget);
   (void)plainroot_ui_widget_set_enabled_v1(wizard_create_, false);
   (void)set_preview(wizard_preview_, "");
 }
@@ -121,23 +127,32 @@ void Workbench::preview_project() {
   (void)plainroot_ui_widget_set_enabled_v1(wizard_create_, false);
   const auto kind = static_cast<TargetKind>(selected_value(project_kind_));
   const bool app = kind == TargetKind::plainroot_app;
-  const auto language = app ? Language::cpp : static_cast<Language>(selected_value(project_language_));
+  const bool widget = kind == TargetKind::plainroot_widget;
+  auto language = static_cast<Language>(selected_value(project_language_));
+  if (app) language = Language::cpp;
+  if (widget) language = Language::lua;
   reviewed_ = {field_text(project_name_), language, kind};
   if (app) {
     reviewed_.display_name = field_text(project_display_name_);
-    reviewed_.application_id = field_text(project_app_id_);
+    reviewed_.identity = field_text(project_app_id_);
   }
+  if (widget) reviewed_.identity = field_text(project_package_id_);
   auto plan = plan_project(reviewed_);
   if (!plan) {
-    (void)set_preview(wizard_preview_, app
-        ? _("Check the project name, display name, and reverse-DNS ID.")
-        : _("Use a project name with lowercase letters, digits, and hyphens."));
+    const char* message = _("Use a project name with lowercase letters, digits, and hyphens.");
+    if (app) message = _("Check the project name, display name, and reverse-DNS ID.");
+    if (widget) message = _("Check the project name and reverse-DNS package ID.");
+    (void)set_preview(wizard_preview_, message);
     return;
   }
   std::string preview;
   if (app) {
     preview = _("Required SDK packages and tools");
     preview += "\n  plainroot-toolkit, plainroot-ui\n  plainroot-i18n, gettext\n\n";
+  }
+  if (widget) {
+    preview = _("Required SDK packages and tools");
+    preview += "\n  plainroot-pluginsd\n\n";
   }
   preview += reviewed_.name + "/";
   for (const auto& file : *plan) preview += "\n  " + file.path;

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "widgets": [
+    {
+      "id": "@PROJECT_NAME@",
+      "plugin": "@PACKAGE_ID@",
+      "widget": "clock",
+      "output": "default",
+      "bounds_percent": { "x": 4, "y": 12, "width": 24, "height": 14 },
+      "settings": { "time_format": "24h" }
+    }
+  ]
+}

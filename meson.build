@@ -17,28 +17,36 @@ threads = dependency('threads')
 json = dependency('jansson')
 glib = dependency('glib-2.0')
 python = import('python').find_installation()
-template_root = 'templates/plainroot-app'
-app_template = custom_target(
-  'embed Plainroot application template',
+app_root = 'templates/plainroot-app'
+widget_root = 'templates/plainroot-widget'
+widget_package = widget_root / 'data/plainroot-plugins/packages/@PACKAGE_ID@'
+project_templates = custom_target(
+  'embed Plainroot project templates',
   input: [
-    template_root / 'meson.build.in',
-    template_root / 'README.md.in',
-    template_root / 'src/main.cpp.in',
-    template_root / 'data/@APP_ID@.desktop.in',
-    template_root / 'po/meson.build.in',
-    template_root / 'po/LINGUAS.in',
-    template_root / 'po/POTFILES.in',
-    template_root / 'po/@PROJECT_NAME@.pot.in',
-    template_root / 'po/de.po.in',
-    template_root / 'po/ru.po.in',
-    template_root / 'po/ar.po.in',
-    template_root / 'po/he.po.in',
+    app_root / 'meson.build.in',
+    app_root / 'README.md.in',
+    app_root / 'src/main.cpp.in',
+    app_root / 'data/@APP_ID@.desktop.in',
+    app_root / 'po/meson.build.in',
+    app_root / 'po/LINGUAS.in',
+    app_root / 'po/POTFILES.in',
+    app_root / 'po/@PROJECT_NAME@.pot.in',
+    app_root / 'po/de.po.in',
+    app_root / 'po/ru.po.in',
+    app_root / 'po/ar.po.in',
+    app_root / 'po/he.po.in',
+    widget_root / 'meson.build.in',
+    widget_root / 'README.md.in',
+    widget_root / 'layout.json.in',
+    widget_package / 'plugin.lua.in',
+    widget_package / 'clock.service.lua.in',
+    widget_package / 'clock.widget.lua.in',
   ],
-  output: 'app_template_files.hpp',
-  command: [python, files('tools/embed-app-template.py'), '@OUTPUT@',
-            meson.current_source_dir() / template_root, '@INPUT@'],
+  output: 'project_template_files.hpp',
+  command: [python, files('tools/embed-project-templates.py'), '@OUTPUT@',
+            meson.current_source_dir() / 'templates', '@INPUT@'],
 )
-project_sources = files('src/project.cpp', 'src/process.cpp', 'src/plainroot_app.cpp') + [app_template]
+project_sources = files('src/project.cpp', 'src/process.cpp', 'src/plainroot_templates.cpp') + [project_templates]
 project_dependencies = [core, json, glib, threads]
 
 executable(
@@ -89,3 +97,12 @@ test('Plainroot application template', workflow_test,
   env: sdk_test_env,
   timeout: 120,
 )
+
+widget_host = find_program('plainroot-pluginsd', required: false)
+if widget_host.found()
+  test('Plainroot widget template', workflow_test,
+    args: ['--sdk-widget', widget_host.full_path()],
+    env: sdk_test_env,
+    timeout: 120,
+  )
+endif

@@ -17,6 +17,7 @@ namespace plainroot::ide {
 namespace fs = std::filesystem;
 
 bool append_plainroot_app_files(const ProjectSpec& spec, ProjectFiles& files);
+bool append_plainroot_widget_files(const ProjectSpec& spec, ProjectFiles& files);
 
 namespace {
 
@@ -60,6 +61,12 @@ std::optional<ProjectFiles> plan_project(const ProjectSpec& spec) {
     return files;
   }
 
+  if (spec.kind == TargetKind::plainroot_widget) {
+    if (!append_plainroot_widget_files(spec, files)) return std::nullopt;
+    return files;
+  }
+
+  if (spec.language == Language::lua) return std::nullopt;
   const bool cpp = spec.language == Language::cpp;
   const std::string suffix = cpp ? ".cpp" : ".c";
   const std::string header = cpp ? "sample.hpp" : "sample.h";

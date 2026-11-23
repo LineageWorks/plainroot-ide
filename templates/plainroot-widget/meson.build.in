@@ -1,0 +1,14 @@
+project('@PROJECT_NAME@', version: '0.1.0', meson_version: '>= 1.3.0')
+
+host = find_program('plainroot-pluginsd')
+data = get_option('datadir') / 'plainroot-plugins'
+install_subdir('data/plainroot-plugins/packages/@PACKAGE_ID@', install_dir: data / 'packages')
+install_data('layout.json', install_dir: data / 'examples' / '@PACKAGE_ID@')
+
+test('clock widget package', host,
+  args: ['--config', files('layout.json'), '--check'],
+  env: {
+    'XDG_DATA_HOME': meson.current_build_dir() / 'isolated-data',
+    'XDG_DATA_DIRS': meson.current_source_dir() / 'data',
+  },
+)

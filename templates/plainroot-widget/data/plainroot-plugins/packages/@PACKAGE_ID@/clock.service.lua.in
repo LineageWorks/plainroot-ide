@@ -1,0 +1,9 @@
+return function(input)
+  local hour = input.hour
+  local suffix = ""
+  if input.time_format == "12h" then
+    suffix = " " .. (hour < 12 and input.am or input.pm)
+    hour = (hour + 11) % 12 + 1
+  end
+  return { time = string.format("%02d:%02d", hour, input.minute) .. suffix }
+end

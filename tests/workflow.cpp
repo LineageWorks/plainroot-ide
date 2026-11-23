@@ -160,7 +160,7 @@ void sdk_app_checks(const fs::path& root) {
   const ProjectSpec spec{"sdk-greeting", Language::cpp, TargetKind::plainroot_app,
                          "Greeting \"Lab\" \\ Demo", "com.example.Greeting_Lab"};
   auto invalid = spec;
-  invalid.application_id = "org..greeting";
+  invalid.identity = "org..greeting";
   check(!plan_project(invalid), "reject an invalid application ID");
   invalid = spec;
   invalid.display_name = "Heading\nExec=invalid";
@@ -190,7 +190,7 @@ void sdk_app_checks(const fs::path& root) {
   expect(build_project(profile, BuildAction::stage), "stage the generated application");
 
   const auto prefix = profile.root / "build/stage/usr/local";
-  const auto desktop = prefix / "share/applications" / (spec.application_id + ".desktop");
+  const auto desktop = prefix / "share/applications" / (spec.identity + ".desktop");
   const auto launcher = bytes(desktop);
   check(launcher.find("Name=Greeting \"Lab\" \\\\ Demo\n") != std::string::npos &&
         launcher.find("Exec=" + spec.name + "\n") != std::string::npos,
@@ -223,6 +223,51 @@ void sdk_app_checks(const fs::path& root) {
   }
 }
 
+void sdk_widget_checks(const fs::path& root, const char* host) {
+  const ProjectSpec spec{"sdk-clock", Language::lua, TargetKind::plainroot_widget,
+                         {}, "com.example.ClockFixture"};
+  auto invalid = spec;
+  invalid.identity = "com.example/../clock";
+  check(!plan_project(invalid), "reject a package ID containing a path");
+  invalid = spec;
+  invalid.language = Language::cpp;
+  check(!plan_project(invalid), "reject a compiled widget package");
+  const auto files = plan_project(spec);
+  check(files.has_value(), "preview the Lua widget package");
+  check(!generate_project(root, spec.name, *files), "generate the Lua widget package");
+  const BuildProfile profile{root / spec.name};
+  expect(build_project(profile, BuildAction::configure), "configure the widget package");
+  expect(build_project(profile, BuildAction::test), "validate the source package");
+  expect(build_project(profile, BuildAction::stage), "stage the generated package");
+
+  const auto data = profile.root / "build/stage/usr/local/share";
+  const auto layout = data / "plainroot-plugins/examples" / spec.identity / "layout.json";
+  const auto manifest = data / "plainroot-plugins/packages" / spec.identity / "plugin.lua";
+  const auto original_manifest = bytes(manifest);
+  check(!original_manifest.empty() && fs::is_regular_file(layout), "stage the manifest and example layout");
+  const auto isolated_data = root / "user-data";
+  const auto validate = [&] {
+    return run_process(root, {"env", "XDG_DATA_HOME=" + isolated_data.string(),
+        "XDG_DATA_DIRS=" + data.string(), host, "--config", layout.string(), "--check"});
+  };
+  const auto loaded = validate();
+  expect(loaded, "load the staged clock package from its installed example");
+  check(loaded.output.starts_with(spec.name + " "), "select the generated desktop instance");
+
+  write(manifest, "return { api_version = 2 }\n");
+  const auto malformed = validate();
+  check(!malformed.ok() && malformed.output.find("invalid plugin manifest") != std::string::npos,
+        "reject the malformed staged manifest");
+  auto unknown_service = original_manifest;
+  const auto registration = unknown_service.find("service = \"clock\"");
+  check(registration != std::string::npos, "locate the generated service reference");
+  unknown_service.replace(registration, std::string_view("service = \"clock\"").size(), "service = \"absent\"");
+  write(manifest, unknown_service);
+  const auto unresolved = validate();
+  check(!unresolved.ok() && unresolved.output.find("unknown plugin service") != std::string::npos,
+        "reject the unresolved staged service");
+}
+
 void cancellation_checks(const fs::path& root) {
   ProcessResult result;
   std::jthread running([&](std::stop_token stop) {
@@ -251,7 +296,9 @@ int main(int argc, char** argv) {
   if (!mkdtemp(temporary.data())) return 1;
   int result = 0;
   try {
-    if (sdk_app) {
+    if (argc == 3 && std::string_view(argv[1]) == "--sdk-widget") {
+      sdk_widget_checks(temporary, argv[2]);
+    } else if (sdk_app) {
       sdk_app_checks(temporary);
     } else {
       document_checks(temporary);

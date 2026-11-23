@@ -90,6 +90,7 @@ class Workbench {
       *project_language_ = nullptr, *project_kind_ = nullptr, *wizard_preview_ = nullptr,
       *project_language_group_ = nullptr, *project_app_fields_ = nullptr,
       *project_display_name_ = nullptr, *project_app_id_ = nullptr,
+      *project_widget_fields_ = nullptr, *project_package_id_ = nullptr,
       *wizard_create_ = nullptr, *save_button_ = nullptr,
       *undo_button_ = nullptr, *redo_button_ = nullptr, *discard_button_ = nullptr,
       *diff_button_ = nullptr, *cancel_button_ = nullptr, *diagnostic_button_ = nullptr,

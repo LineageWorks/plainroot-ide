@@ -1,0 +1,25 @@
+# @PROJECT_NAME@
+
+This Lua package registers a clock widget with the Plainroot desktop widget
+host. The host supplies time inputs and updates the view at minute boundaries.
+Install Meson, Ninja, and a `plainroot-pluginsd` that supports independent
+clock packages, then check and stage the package.
+
+```sh
+meson setup build
+meson test -C build --print-errorlogs
+meson install -C build --destdir "$PWD/build/stage"
+```
+
+To preview the staged package in a private Wayland session, give the host
+the stage's data directory and the installed example layout. These paths
+use the default Meson prefix.
+
+```sh
+stage="$PWD/build/stage/usr/local/share"
+XDG_DATA_DIRS="$stage:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" \
+  plainroot-pluginsd --config "$stage/plainroot-plugins/examples/@PACKAGE_ID@/layout.json" --run
+```
+
+The package ID is `@PACKAGE_ID@`. The example layout uses its `clock` widget
+and a 24-hour display.

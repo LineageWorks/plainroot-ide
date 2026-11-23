@@ -37,7 +37,8 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
   file-backed limit is 256 MiB. The IDE keeps the project tree and build
   controls available during this handoff.
 - **New Project** or Ctrl+N creates a C or C++ executable, shared library, or
-  static library, or a **Plainroot application (C++)**. Preview the files and
+  static library, a **Plainroot application (C++)**, or a **Plainroot clock
+  widget (Lua)**. Preview the files and
   choose a parent folder through the FileChooser. The generator places the
   project in a new directory.
 - Choose **Debug** or **Release** and run **Configure** to set up Meson with
@@ -62,6 +63,23 @@ The template installs a native executable, a desktop entry using the application
 ID, and app-owned German, Russian, Arabic, and Hebrew catalogs. Use **Run** to
 try the built application, or **Stage Install** to produce its install tree.
 Press Tab to focus **Show Greeting**, then Enter to activate it.
+
+## Plainroot clock widget packages
+
+Select **Plainroot clock widget (Lua)** and enter a project name and a package
+ID in a namespace you own. The template creates a Lua service, a Toolkit Lua
+view, and an example desktop layout. **Configure** finds a
+`plainroot-pluginsd` with external clock package support. **Test** checks
+the generated package, and **Stage Install** writes the package and layout
+under the selected build profile's stage. The generated README shows how to
+start the host with that installed layout in a private Wayland session.
+
+When `plainroot-pluginsd` is on the path at IDE configure time, the
+`Plainroot widget template` test exercises the generated install tree
+and the host's malformed manifest and unresolved service checks. The
+`tests/staged_widget_live.py` probe takes the host executable, staged data
+directory, package ID, and output directory inside a Plainroot debug session.
+It captures the widget before and after a minute boundary.
 
 ## Designer workbench
 
@@ -96,6 +114,11 @@ for the full release gates.
   used to generate and stage the app with Toolkit 0.22.15 and UI 0.34.14.
   The staged app responded to Tab and Enter in Arabic at phone size, Hebrew
   at tablet size, and English at laptop size in nested Wayland sessions.
+- The installed IDE generated and staged a Lua clock through a private
+  FileChooser portal fixture. With the desktop host at `f7d1c8f`, the
+  independently installed package rendered and advanced from 21:52 to
+  21:53 UTC in nested Wayland. The staged template test also rejected the
+  malformed manifest and unresolved service fixtures.
 - The staged application was exercised in nested Wayland with a private
   FileChooser portal fixture. The check opened a nested file by keyboard,
   switched workspaces during a pending listing, preserved an external write,

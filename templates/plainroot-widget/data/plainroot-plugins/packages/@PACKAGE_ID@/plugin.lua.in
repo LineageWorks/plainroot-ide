@@ -1,0 +1,7 @@
+return {
+  api_version = 1,
+  id = "@PACKAGE_ID@",
+  runtime = "clock",
+  services = { clock = { script = "clock.service.lua" } },
+  widgets = { clock = { script = "clock.widget.lua", service = "clock" } },
+}

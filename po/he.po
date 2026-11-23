@@ -32,6 +32,9 @@ msgstr "ביטול"
 msgid "Cancel Task"
 msgstr "ביטול משימה"
 
+msgid "Check the project name and reverse-DNS package ID."
+msgstr "יש לבדוק את שם המיזם ואת מזהה החבילה בתבנית DNS הפוכה."
+
 msgid "Check the project name, display name, and reverse-DNS ID."
 msgstr "יש לבדוק את שם המיזם, את השם לתצוגה ואת המזהה בתבנית DNS הפוכה."
 
@@ -116,11 +119,17 @@ msgstr "פלט"
 msgid "Output was truncated."
 msgstr "הפלט קוצר."
 
+msgid "Package ID"
+msgstr "מזהה חבילה"
+
 msgid "Plainroot Editor is unavailable."
 msgstr "Plainroot Editor אינו זמין."
 
 msgid "Plainroot application (C++)"
 msgstr "יישום Plainroot (C++)"
+
+msgid "Plainroot clock widget (Lua)"
+msgstr "יישומון שעון Plainroot (Lua)"
 
 msgid "Preview Files"
 msgstr "תצוגה מקדימה של קבצים"

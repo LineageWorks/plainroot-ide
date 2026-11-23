@@ -9,8 +9,8 @@
 
 namespace plainroot::ide {
 
-enum class Language { c, cpp };
-enum class TargetKind { executable, shared_library, static_library, plainroot_app };
+enum class Language { c, cpp, lua };
+enum class TargetKind { executable, shared_library, static_library, plainroot_app, plainroot_widget };
 enum class Compiler { system, gcc, clang };
 enum class BuildAction { configure, build, test, run, stage };
 
@@ -19,7 +19,7 @@ struct ProjectSpec {
   Language language;
   TargetKind kind;
   std::string display_name{};
-  std::string application_id{};
+  std::string identity{};
 };
 
 struct GeneratedFile {

@@ -32,6 +32,9 @@ msgstr "Отмена"
 msgid "Cancel Task"
 msgstr "Отменить задачу"
 
+msgid "Check the project name and reverse-DNS package ID."
+msgstr "Проверьте имя проекта и идентификатор пакета в формате обратного DNS."
+
 msgid "Check the project name, display name, and reverse-DNS ID."
 msgstr "Проверьте имя проекта, отображаемое имя и идентификатор в формате обратного DNS."
 
@@ -116,11 +119,17 @@ msgstr "Вывод"
 msgid "Output was truncated."
 msgstr "Вывод был усечён."
 
+msgid "Package ID"
+msgstr "Идентификатор пакета"
+
 msgid "Plainroot Editor is unavailable."
 msgstr "Plainroot Editor недоступен."
 
 msgid "Plainroot application (C++)"
 msgstr "Приложение Plainroot (C++)"
+
+msgid "Plainroot clock widget (Lua)"
+msgstr "Виджет часов Plainroot (Lua)"
 
 msgid "Preview Files"
 msgstr "Предпросмотр файлов"

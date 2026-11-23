@@ -1,0 +1,9 @@
+return {
+  api_version = 1,
+  root = {
+    type = "padding", padding = 16,
+    children = {
+      { type = "label", text = "", binding = "time", typography = "headline_large" },
+    },
+  },
+}
