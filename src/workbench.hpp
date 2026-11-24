@@ -91,9 +91,12 @@ class Workbench {
   void history(bool redo);
   void git_diff();
   void new_project();
+  void show_project_wizard(std::string_view message = {});
+  void set_project_message(std::string_view message);
   void update_project_form();
-  void preview_project();
+  bool preview_project();
   void create_project();
+  void create_project_at(Path parent);
 #ifdef PLAINROOT_IDE_CONNECTIONS
   void make_connections(plainroot_ui_widget* navigation);
   void update_connections();
@@ -184,7 +187,7 @@ class Workbench {
       *project_build_system_ = nullptr, *sdk_build_label_ = nullptr,
       *project_display_name_ = nullptr, *project_app_id_ = nullptr,
       *project_widget_fields_ = nullptr, *project_package_id_ = nullptr,
-      *wizard_create_ = nullptr, *save_button_ = nullptr,
+      *project_parent_ = nullptr, *wizard_message_ = nullptr, *save_button_ = nullptr,
       *undo_button_ = nullptr, *redo_button_ = nullptr, *discard_button_ = nullptr,
       *diff_button_ = nullptr, *cancel_button_ = nullptr, *diagnostic_button_ = nullptr,
       *profile_menu_ = nullptr, *compiler_menu_ = nullptr, *project_tasks_ = nullptr;

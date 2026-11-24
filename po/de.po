@@ -38,9 +38,6 @@ msgstr "Prüfen Sie den Projektnamen und die Reverse-DNS-Paket-ID."
 msgid "Check the project name, display name, and reverse-DNS ID."
 msgstr "Prüfen Sie den Projektnamen, den Anzeigenamen und die Reverse-DNS-ID."
 
-msgid "Choose Location"
-msgstr "Speicherort wählen"
-
 msgid "Choose an accessible local folder."
 msgstr "Wählen Sie einen zugänglichen lokalen Ordner."
 
@@ -1039,3 +1036,27 @@ msgstr "Dieses Codex-Profil erfordert die Anmeldung mit ChatGPT."
 
 msgid "Codex is signed out."
 msgstr "Bei Codex ist kein Konto angemeldet."
+
+msgid "Create Project"
+msgstr "Projekt erstellen"
+
+msgid "Parent folder"
+msgstr "Übergeordneter Ordner"
+
+msgid "Leave blank to browse"
+msgstr "Leer lassen zur Ordnerauswahl"
+
+msgid "Enter an absolute path to the parent folder."
+msgstr "Geben Sie den absoluten Pfad zum übergeordneten Ordner ein."
+
+msgid "The folder picker could not select a local folder. Enter its path instead."
+msgstr "Die Ordnerauswahl konnte keinen lokalen Ordner auswählen. Geben Sie den Pfad ein."
+
+msgid "The parent folder does not exist or is not a directory."
+msgstr "Der übergeordnete Ordner fehlt oder der Pfad verweist auf eine Datei."
+
+msgid "The parent folder is not writable."
+msgstr "Der übergeordnete Ordner ist schreibgeschützt."
+
+msgid "There is not enough space to create the project."
+msgstr "Es ist nicht genug Speicherplatz für das Projekt vorhanden."

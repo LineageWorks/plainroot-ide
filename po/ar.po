@@ -38,9 +38,6 @@ msgstr "تحقّق من اسم المشروع ومعرّف الحزمة بصيغ
 msgid "Check the project name, display name, and reverse-DNS ID."
 msgstr "تحقّق من اسم المشروع واسم العرض والمعرّف بصيغة DNS المعكوسة."
 
-msgid "Choose Location"
-msgstr "اختيار الموقع"
-
 msgid "Choose an accessible local folder."
 msgstr "اختر مجلدًا محليًا يمكن الوصول إليه."
 
@@ -1039,3 +1036,27 @@ msgstr "يتطلّب ملف Codex هذا تسجيل الدخول عبر ChatGPT.
 
 msgid "Codex is signed out."
 msgstr "لم يتم تسجيل الدخول إلى Codex."
+
+msgid "Create Project"
+msgstr "إنشاء مشروع"
+
+msgid "Parent folder"
+msgstr "المجلد الأب"
+
+msgid "Leave blank to browse"
+msgstr "اتركه فارغًا لاختيار مجلد"
+
+msgid "Enter an absolute path to the parent folder."
+msgstr "أدخِل المسار المطلق للمجلد الأب."
+
+msgid "The folder picker could not select a local folder. Enter its path instead."
+msgstr "تعذّر اختيار مجلد محلي. أدخِل مسار المجلد."
+
+msgid "The parent folder does not exist or is not a directory."
+msgstr "المجلد الأب غير موجود أو أن المسار لا يشير إلى مجلد."
+
+msgid "The parent folder is not writable."
+msgstr "لا يمكن الكتابة في المجلد الأب."
+
+msgid "There is not enough space to create the project."
+msgstr "لا توجد مساحة كافية لإنشاء المشروع."

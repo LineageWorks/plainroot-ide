@@ -47,46 +47,73 @@ void Workbench::choose_folder(bool create) {
     options.initial_folder_length = root_.native().size();
   }
   chooser_creates_ = create;
-  choosing_ = plainroot_toolkit_window_show_file_chooser_v1(
+  choosing_ = true;
+  const auto started = plainroot_toolkit_window_show_file_chooser_v1(
       window_, &options,
       [](void* data, plainroot_toolkit_window*, plainroot_toolkit_file_chooser_result_v1 result,
          const plainroot_toolkit_file_selection_v1* selection, uint32_t count, const char*) {
         auto& self = *static_cast<Workbench*>(data);
         self.choosing_ = false;
-        if (result == PLAINROOT_TOOLKIT_FILE_CHOOSER_CANCELLED) return;
-        if (result != PLAINROOT_TOOLKIT_FILE_CHOOSER_ACCEPTED || !count ||
+        if (result == PLAINROOT_TOOLKIT_FILE_CHOOSER_CANCELLED) {
+          if (self.chooser_creates_) self.show_project_wizard();
+          return;
+        }
+        if (result != PLAINROOT_TOOLKIT_FILE_CHOOSER_ACCEPTED || !count || !selection ||
             !selection[0].local_path_bytes || !selection[0].local_path_length) {
-          self.status(_("Choose an accessible local folder."));
+          if (self.chooser_creates_)
+            self.show_project_wizard(_("The folder picker could not select a local folder. Enter its path instead."));
+          else
+            self.status(_("Choose an accessible local folder."));
           return;
         }
-        if (!self.can_leave()) return;
         Path path(std::string(selection[0].local_path_bytes, selection[0].local_path_length));
-        if (!self.chooser_creates_) {
-          self.open_workspace(std::move(path));
-          return;
-        }
-        self.creating_ = true;
-        self.status(_("Creating project…"));
-        const auto reviewed = self.reviewed_;
-        const auto files = self.reviewed_files_;
-        if (!self.files_.submit([&self, path, reviewed, files] {
-              const auto error = generate_project(path, reviewed.name, files);
-              self.post([&self, path, reviewed, error] {
-                self.creating_ = false;
-                if (error) {
-                  self.status(error == std::errc::file_exists
-                      ? _("That project folder already exists.")
-                      : _("Project creation failed."));
-                  return;
-                }
-                self.open_workspace(path / reviewed.name, reviewed.build_system);
-              });
-            })) {
-          self.creating_ = false;
-          self.status(_("The file queue is full. Try again."));
-        }
-      }, this) == PLAINROOT_TOOLKIT_RESULT_OK;
-  if (!choosing_) status(_("Unable to open the folder chooser."));
+        if (self.chooser_creates_) self.create_project_at(std::move(path));
+        else self.open_workspace(std::move(path));
+      }, this);
+  if (started != PLAINROOT_TOOLKIT_RESULT_OK) {
+    choosing_ = false;
+    if (create) show_project_wizard(_("The folder picker could not select a local folder. Enter its path instead."));
+    else status(_("Unable to open the folder chooser."));
+  }
+}
+
+void Workbench::create_project_at(Path parent) {
+  if (!can_leave()) {
+    show_project_wizard();
+    return;
+  }
+  if (reviewed_files_.empty()) {
+    show_project_wizard(_("Project creation failed."));
+    return;
+  }
+  creating_ = true;
+  status(_("Creating project…"));
+  if (!files_.submit([this, parent = std::move(parent), spec = reviewed_, files = reviewed_files_] {
+        const auto error = generate_project(parent, spec.name, files);
+        post([this, destination = parent / spec.name, backend = spec.build_system, error] {
+          creating_ = false;
+          if (!error) {
+            open_workspace(std::move(destination), backend);
+            return;
+          }
+          const char* message = _("Project creation failed.");
+          if (error == std::errc::file_exists)
+            message = _("That project folder already exists.");
+          else if (error == std::errc::no_such_file_or_directory || error == std::errc::not_a_directory)
+            message = _("The parent folder does not exist or is not a directory.");
+          else if (error == std::errc::permission_denied || error == std::errc::operation_not_permitted ||
+                   error == std::errc::read_only_file_system)
+            message = _("The parent folder is not writable.");
+          else if (error == std::errc::no_space_on_device)
+            message = _("There is not enough space to create the project.");
+          status("");
+          show_project_wizard(message);
+        });
+      })) {
+    creating_ = false;
+    status("");
+    show_project_wizard(_("The file queue is full. Try again."));
+  }
 }
 
 void Workbench::open_workspace(Path path, BuildSystem initial) {

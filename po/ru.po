@@ -38,9 +38,6 @@ msgstr "Проверьте имя проекта и идентификатор �
 msgid "Check the project name, display name, and reverse-DNS ID."
 msgstr "Проверьте имя проекта, отображаемое имя и идентификатор в формате обратного DNS."
 
-msgid "Choose Location"
-msgstr "Выбрать расположение"
-
 msgid "Choose an accessible local folder."
 msgstr "Выберите доступную локальную папку."
 
@@ -1039,3 +1036,27 @@ msgstr "Для этого профиля Codex требуется вход че�
 
 msgid "Codex is signed out."
 msgstr "Вход в Codex не выполнен."
+
+msgid "Create Project"
+msgstr "Создать проект"
+
+msgid "Parent folder"
+msgstr "Родительская папка"
+
+msgid "Leave blank to browse"
+msgstr "Оставьте пустым для выбора"
+
+msgid "Enter an absolute path to the parent folder."
+msgstr "Введите абсолютный путь к родительской папке."
+
+msgid "The folder picker could not select a local folder. Enter its path instead."
+msgstr "Не удалось выбрать локальную папку. Введите путь к ней."
+
+msgid "The parent folder does not exist or is not a directory."
+msgstr "Родительская папка не существует или по этому пути находится файл."
+
+msgid "The parent folder is not writable."
+msgstr "Запись в родительскую папку недоступна."
+
+msgid "There is not enough space to create the project."
+msgstr "Недостаточно места для создания проекта."

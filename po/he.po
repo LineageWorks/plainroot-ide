@@ -38,9 +38,6 @@ msgstr "יש לבדוק את שם המיזם ואת מזהה החבילה בתב
 msgid "Check the project name, display name, and reverse-DNS ID."
 msgstr "יש לבדוק את שם המיזם, את השם לתצוגה ואת המזהה בתבנית DNS הפוכה."
 
-msgid "Choose Location"
-msgstr "בחירת מיקום"
-
 msgid "Choose an accessible local folder."
 msgstr "יש לבחור תיקייה מקומית נגישה."
 
@@ -1039,3 +1036,27 @@ msgstr "פרופיל Codex זה דורש כניסה עם ChatGPT."
 
 msgid "Codex is signed out."
 msgstr "כרגע אין חשבון מחובר ל־Codex."
+
+msgid "Create Project"
+msgstr "יצירת פרויקט"
+
+msgid "Parent folder"
+msgstr "תיקיית האב"
+
+msgid "Leave blank to browse"
+msgstr "להשאיר ריק לבחירת תיקייה"
+
+msgid "Enter an absolute path to the parent folder."
+msgstr "יש להזין נתיב מוחלט לתיקיית האב."
+
+msgid "The folder picker could not select a local folder. Enter its path instead."
+msgstr "לא ניתן לבחור תיקייה מקומית. יש להזין את הנתיב שלה."
+
+msgid "The parent folder does not exist or is not a directory."
+msgstr "תיקיית האב חסרה או שהנתיב מצביע על קובץ."
+
+msgid "The parent folder is not writable."
+msgstr "אין הרשאת כתיבה בתיקיית האב."
+
+msgid "There is not enough space to create the project."
+msgstr "אין מספיק מקום ליצירת הפרויקט."

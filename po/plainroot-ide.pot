@@ -38,9 +38,6 @@ msgstr ""
 msgid "Check the project name, display name, and reverse-DNS ID."
 msgstr ""
 
-msgid "Choose Location"
-msgstr ""
-
 msgid "Choose an accessible local folder."
 msgstr ""
 
@@ -1038,4 +1035,28 @@ msgid "This Codex profile requires ChatGPT sign-in."
 msgstr ""
 
 msgid "Codex is signed out."
+msgstr ""
+
+msgid "Create Project"
+msgstr ""
+
+msgid "Parent folder"
+msgstr ""
+
+msgid "Leave blank to browse"
+msgstr ""
+
+msgid "Enter an absolute path to the parent folder."
+msgstr ""
+
+msgid "The folder picker could not select a local folder. Enter its path instead."
+msgstr ""
+
+msgid "The parent folder does not exist or is not a directory."
+msgstr ""
+
+msgid "The parent folder is not writable."
+msgstr ""
+
+msgid "There is not enough space to create the project."
 msgstr ""

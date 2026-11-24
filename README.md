@@ -71,9 +71,10 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
 - **New Project** or Ctrl+N creates a C or C++ executable, shared library, or
   static library using Meson and Ninja, GNU Make, or CMake and Ninja. It also
   creates a **Plainroot application (C++)** or a **Plainroot clock widget
-  (Lua)** using Meson and Ninja. Preview the files and choose a parent folder
-  through the FileChooser. The generator creates the new directory and opens
-  it with the selected build system.
+  (Lua)** using Meson and Ninja. Enter the absolute path to an existing
+  parent folder, then choose **Create Project**. Leave **Parent folder**
+  blank to use the folder picker. **Preview Files** shows the file list.
+  The generator creates a subfolder and opens it with the selected build system.
 - Choose **Debug** or **Release** and run **Configure** to set up Meson with
   Ninja. The profiles use `build/` and `build-release/`. Selecting GCC or
   Clang adds a compiler-specific suffix and configures a separate build. Use **Build**,
@@ -163,7 +164,7 @@ at 1366×768. The Hebrew run turned off database export and verified its absence
 ## Generate C and C++ projects with Make or CMake
 
 In **New Project**, choose a language, target type and build system, then
-use **Preview Files** and **Choose Location**. The generated Make workspace
+use **Create Project**. The generated Make workspace
 opens with the `all` build target and `make check` test command. To stage
 its installation, run `make DESTDIR="$PWD/build/stage" install` from the
 project root. In a generated CMake workspace, use **Configure**, **Build**,
