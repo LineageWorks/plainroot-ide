@@ -315,7 +315,7 @@ void Workbench::jump_to_diagnostic() {
 }
 
 void Workbench::apply_completion() {
-  if (!language_.result || !document_ || saving_ || opening_) return;
+  if (!language_.result || !document_ || saving_ || opening_ || review_.applying) return;
   if (cursor_at(editor_) != language_.result->offset) {
     set_language_message(_("The source selection changed. Try again."));
     return;

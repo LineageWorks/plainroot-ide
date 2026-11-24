@@ -478,3 +478,96 @@ msgstr "اضبط نقطة توقف في ملف C أو C++ محفوظ."
 
 msgid "No local variables."
 msgstr "لا توجد متغيرات محلية."
+
+msgid "Open in Designer"
+msgstr "فتح في Designer"
+
+msgid "Open in Modeler"
+msgstr "فتح في Modeler"
+
+msgid "Opened in the document's application."
+msgstr "فُتح في التطبيق الخاص بالمستند."
+
+msgid "Plainroot Designer is unavailable."
+msgstr "Plainroot Designer غير متاح."
+
+msgid "Plainroot Modeler is unavailable."
+msgstr "Plainroot Modeler غير متاح."
+
+msgid "Review Edits"
+msgstr "مراجعة التعديلات"
+
+msgid "Import Proposal"
+msgstr "استيراد مقترح"
+
+msgid "Previous Hunk"
+msgstr "المقطع السابق"
+
+msgid "Next Hunk"
+msgstr "المقطع التالي"
+
+msgid "Accept Hunk"
+msgstr "قبول المقطع"
+
+msgid "Reject Hunk"
+msgstr "رفض المقطع"
+
+msgid "Apply Approved Edits"
+msgstr "تطبيق التعديلات المعتمدة"
+
+msgid "Cancel Proposal"
+msgstr "إلغاء المقترح"
+
+msgid "Review each proposed change."
+msgstr "راجع كل تعديل مقترح."
+
+msgid "This proposal contains an unsupported edit."
+msgstr "يتضمن هذا المقترح تعديلًا غير مدعوم."
+
+msgid "A source file changed. Request a new proposal."
+msgstr "تغيّر أحد الملفات المصدرية. اطلب مقترحًا جديدًا."
+
+msgid "The proposal could not be applied."
+msgstr "تعذّر تطبيق المقترح."
+
+msgid "Approved edits were applied."
+msgstr "طُبّقت التعديلات المعتمدة."
+
+msgid "Proposal canceled."
+msgstr "أُلغي المقترح."
+
+msgid "Some edits need manual recovery. Original backups were kept."
+msgstr "تتطلب بعض التعديلات استعادة يدوية. حُفظت نسخ احتياطية من الملفات الأصلية."
+
+msgid "Choose an accessible local proposal file."
+msgstr "اختر ملف مقترح محليًا يمكن الوصول إليه."
+
+msgid "Unable to open the file chooser."
+msgstr "تعذّر فتح أداة اختيار الملفات."
+
+msgid "Hunk accepted."
+msgstr "قُبل المقطع."
+
+msgid "Hunk rejected."
+msgstr "رُفض المقطع."
+
+msgid "Hunk awaiting review."
+msgstr "المقطع بانتظار المراجعة."
+
+msgid "All hunks were rejected."
+msgstr "رُفضت جميع المقاطع."
+
+msgid "Applying approved edits…"
+msgstr "جارٍ تطبيق التعديلات المعتمدة…"
+
+msgid "Checking proposal…"
+msgstr "جارٍ التحقق من المقترح…"
+
+msgid "Import a local edit proposal to review changes."
+msgstr "استورد مقترح تعديلات محليًا لمراجعة التغييرات."
+
+msgid "Before"
+msgstr "قبل التعديل"
+
+msgid "After"
+msgstr "بعد التعديل"

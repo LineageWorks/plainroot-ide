@@ -126,6 +126,9 @@ void Workbench::set_workspace(Path path, int lease) {
   ++generation_;
   ++open_generation_;
   clear_debug_workspace();
+  review_.proposal.reset();
+  review_.result.reset();
+  review_.decisions.clear();
   language_.enabled = false;
   (void)plainroot_ui_menu_set_open_v1(language_.mode_menu, 0);
   language_worker_.reset();
@@ -150,6 +153,7 @@ void Workbench::set_workspace(Path path, int lease) {
     return;
   }
   document_.reset();
+  document_owner_ = DocumentOwner::none;
   project_source_hint_.reset();
   source_modes_.clear();
   diagnostic_.reset();
@@ -162,7 +166,7 @@ void Workbench::set_workspace(Path path, int lease) {
   focus_tree();
   (void)plainroot_ui_tree_set_expanded_v1(tree_, root_node_, 1);
   status(_("Workspace ready."));
-  update();
+  refresh_review();
 }
 
 void Workbench::list_children(uint64_t node, uint64_t token) {
@@ -217,7 +221,7 @@ void Workbench::list_children(uint64_t node, uint64_t token) {
 
 void Workbench::open_file(Path path, std::size_t line, std::optional<ClangdDefinition> target,
                           bool verify_local) {
-  if (opening_ || saving_) return;
+  if (opening_ || saving_ || review_.applying) return;
   const auto current = ++open_generation_;
   opening_ = true;
   (void)plainroot_ui_menu_set_open_v1(language_.mode_menu, 0);
@@ -256,7 +260,13 @@ void Workbench::open_file(Path path, std::size_t line, std::optional<ClangdDefin
               !fs::is_regular_file(candidate.replace_extension(".C"), error))
             hint = PLAINROOT_SOURCE_C;
         }
-        post([this, next, result, current, line, path_string, root, target, hint] {
+        auto owner = DocumentOwner::none;
+        if (result == PLAINROOT_CORE_FS_OK) {
+          size_t size = 0;
+          const auto* text = plainroot_editor_document_text_v1(next.get(), &size);
+          owner = document_owner(path_string, std::string_view(text ? text : "", size));
+        }
+        post([this, next, result, current, line, path_string, root, target, hint, owner] {
           if (current != open_generation_) return;
           opening_ = false;
           if (result == PLAINROOT_CORE_FS_TOO_LARGE) {
@@ -278,6 +288,7 @@ void Workbench::open_file(Path path, std::size_t line, std::optional<ClangdDefin
             if (!document_ || Path(plainroot_editor_document_path_v1(document_.get())) != Path(path_string))
               (void)plainroot_ui_widget_set_text_v1(language_.recipe, "", 0);
             document_ = next;
+            document_owner_ = owner;
             project_source_hint_ = hint;
             sync_editor();
             update();
@@ -381,7 +392,7 @@ void Workbench::place_cursor(std::size_t offset) {
 }
 
 void Workbench::save() {
-  if (!document_ || saving_ || opening_ || !plainroot_editor_document_dirty_v1(document_.get())) return;
+  if (!document_ || saving_ || opening_ || review_.applying || !plainroot_editor_document_dirty_v1(document_.get())) return;
   plainroot_ui_accessibility_info_v1 info{};
   info.struct_size = sizeof(info);
   const bool restore_focus = plainroot_ui_widget_accessibility_v1(editor_, &info) == PLAINROOT_UI_RESULT_OK &&
@@ -412,7 +423,7 @@ void Workbench::save() {
 }
 
 void Workbench::history(bool redo) {
-  if (!document_ || saving_ || opening_) return;
+  if (!document_ || saving_ || opening_ || review_.applying) return;
   size_t anchor = 0, cursor = 0;
   if (plainroot_editor_document_history_v1(document_.get(), redo, &anchor, &cursor)) {
     sync_editor();

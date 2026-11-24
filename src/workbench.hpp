@@ -1,6 +1,8 @@
 #pragma once
 
 #include "project.hpp"
+#include "patch_review.hpp"
+#include "document_owner.hpp"
 #include "debug_worker.hpp"
 #include "language_worker.hpp"
 #include "source_analysis.hpp"
@@ -48,7 +50,7 @@ class Workbench {
   static int close_requested(void*, plainroot_toolkit_window*);
 
  private:
-  enum class Page { files, editor, preview, output, language, debugger };
+  enum class Page { files, editor, preview, output, language, debugger, review };
   static constexpr uint32_t editor_byte_limit = 8 * 1024 * 1024;
   using Path = std::filesystem::path;
   using Document = std::shared_ptr<plainroot_editor_document>;
@@ -89,6 +91,14 @@ class Workbench {
   BuildProfile active_profile() const;
   void finish_process(ProcessResult result, BuildAction action, const BuildProfile& profile);
   void set_output(std::string_view output);
+  void make_review_panel(plainroot_ui_widget* navigation);
+  void choose_patch_proposal();
+  void open_in_document_owner();
+  void load_patch_proposal(Path path);
+  void decide_patch_hunk(int decision);
+  void apply_review();
+  void update_review_controls();
+  void refresh_review();
   void make_debug_panel(plainroot_ui_widget* navigation);
   void set_debug_breakpoint();
   void start_debugging();
@@ -156,6 +166,17 @@ class Workbench {
     DebugSnapshot snapshot;
     bool active = false, waiting = false;
   } debug_;
+  struct {
+    plainroot_ui_widget *panel = nullptr, *open = nullptr, *import = nullptr, *previous = nullptr,
+        *next = nullptr, *accept = nullptr, *reject = nullptr, *apply = nullptr, *cancel = nullptr,
+        *message = nullptr, *path = nullptr, *decision = nullptr, *content = nullptr, *text = nullptr, *owner = nullptr;
+    std::optional<PatchProposal> proposal;
+    std::optional<PatchResult> result;
+    std::vector<int> decisions;
+    size_t current = 0;
+    uint64_t chooser_workspace = 0;
+    bool busy = false, applying = false;
+  } review_;
   std::deque<Button> buttons_;
   std::unordered_map<uint64_t, Node> nodes_;
   uint64_t next_node_ = 1, root_node_ = 0, generation_ = 0, open_generation_ = 0;
@@ -163,6 +184,7 @@ class Workbench {
   int root_lease_ = -1;
   Path root_;
   Document document_;
+  DocumentOwner document_owner_ = DocumentOwner::none;
   ProjectSpec reviewed_{};
   ProjectFiles reviewed_files_;
   std::optional<Diagnostic> diagnostic_;

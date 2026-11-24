@@ -123,6 +123,50 @@ exercised the breakpoint, step, locals, continue, and termination controls
 at 390×844 in English, 768×1024 in German and Russian, and 1366×768 in Arabic
 and Hebrew.
 
+
+## Review local edit proposals
+
+Open **Review Edits** in a workspace and choose **Import Proposal**. Review
+each hunk's before and after bytes, then accept or reject it. **Apply Approved
+Edits** is available after every hunk has a decision. **Cancel Proposal**
+discards the draft or requests cancellation of the active operation.
+
+A proposal is a versioned JSON file. Paths are relative to the selected
+workspace. Each file carries a SHA-256 of its complete saved bytes. Hunk
+offsets count UTF-8 bytes from the start of that base, and hunks are sorted
+by offset. For a saved `one.txt` containing `old` and a line feed, this
+replaces the first three bytes.
+
+```json
+{
+  "version": 1,
+  "files": [{
+    "path": "one.txt",
+    "sha256": "01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239dee",
+    "hunks": [{"offset": 0, "before": "old", "after": "new"}]
+  }]
+}
+```
+
+The reviewer accepts existing, regular UTF-8 text files under the workspace.
+It checks each selected base again, prepares all replacements first, then
+exchanges each destination with its replacement. If a later exchange fails,
+the IDE restores earlier files where their replacements are still current.
+When a concurrent edit prevents restoration, the review shows paths to retained
+backups. Ordinary Git staging is a separate operation.
+
+Open a saved Designer form or Modeler diagram in the IDE and use
+**Review Edits → Open in Designer** or **Open in Modeler**. The owning
+application opens the selected file through its normal startup interface.
+
+The `Offline multi-file patch review and recovery` test covers two source
+files, mixed decisions, total rejection, stale bases, cancellation during
+installation, write failure, and a rollback that retains a recovery file.
+The staged workbench imported and applied the same type of proposal in all
+five locales at phone, tablet, and laptop sizes. The English run also
+exercised rejection, cancellation, and stale detection. Installed Designer
+and Modeler windows opened the selected Settings form and Notes diagram.
+
 ## Plainroot application projects
 
 Select **Plainroot application (C++)** and enter a project name, a display

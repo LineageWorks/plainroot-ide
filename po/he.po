@@ -478,3 +478,96 @@ msgstr "יש להגדיר נקודת עצירה בקובץ C או C++ שמור."
 
 msgid "No local variables."
 msgstr "אין משתנים מקומיים."
+
+msgid "Open in Designer"
+msgstr "פתיחה ב־Designer"
+
+msgid "Open in Modeler"
+msgstr "פתיחה ב־Modeler"
+
+msgid "Opened in the document's application."
+msgstr "המסמך נפתח ביישום שלו."
+
+msgid "Plainroot Designer is unavailable."
+msgstr "Plainroot Designer אינו זמין."
+
+msgid "Plainroot Modeler is unavailable."
+msgstr "Plainroot Modeler אינו זמין."
+
+msgid "Review Edits"
+msgstr "סקירת עריכות"
+
+msgid "Import Proposal"
+msgstr "ייבוא הצעה"
+
+msgid "Previous Hunk"
+msgstr "המקטע הקודם"
+
+msgid "Next Hunk"
+msgstr "המקטע הבא"
+
+msgid "Accept Hunk"
+msgstr "אישור המקטע"
+
+msgid "Reject Hunk"
+msgstr "דחיית המקטע"
+
+msgid "Apply Approved Edits"
+msgstr "החלת העריכות שאושרו"
+
+msgid "Cancel Proposal"
+msgstr "ביטול ההצעה"
+
+msgid "Review each proposed change."
+msgstr "יש לבדוק כל שינוי מוצע."
+
+msgid "This proposal contains an unsupported edit."
+msgstr "ההצעה כוללת עריכה שאינה נתמכת."
+
+msgid "A source file changed. Request a new proposal."
+msgstr "קובץ מקור השתנה. יש לבקש הצעה חדשה."
+
+msgid "The proposal could not be applied."
+msgstr "לא ניתן להחיל את ההצעה."
+
+msgid "Approved edits were applied."
+msgstr "העריכות שאושרו הוחלו."
+
+msgid "Proposal canceled."
+msgstr "ההצעה בוטלה."
+
+msgid "Some edits need manual recovery. Original backups were kept."
+msgstr "בחלק מהעריכות נדרש שחזור ידני. נשמרו גיבויים של הקבצים המקוריים."
+
+msgid "Choose an accessible local proposal file."
+msgstr "יש לבחור קובץ הצעה מקומי שניתן לגשת אליו."
+
+msgid "Unable to open the file chooser."
+msgstr "לא ניתן לפתוח את חלון בחירת הקבצים."
+
+msgid "Hunk accepted."
+msgstr "המקטע אושר."
+
+msgid "Hunk rejected."
+msgstr "המקטע נדחה."
+
+msgid "Hunk awaiting review."
+msgstr "המקטע ממתין לסקירה."
+
+msgid "All hunks were rejected."
+msgstr "כל המקטעים נדחו."
+
+msgid "Applying approved edits…"
+msgstr "העריכות שאושרו מוחלות…"
+
+msgid "Checking proposal…"
+msgstr "ההצעה נבדקת…"
+
+msgid "Import a local edit proposal to review changes."
+msgstr "כדי לסקור שינויים, יש לייבא הצעת עריכה מקומית."
+
+msgid "Before"
+msgstr "לפני העריכה"
+
+msgid "After"
+msgstr "אחרי העריכה"

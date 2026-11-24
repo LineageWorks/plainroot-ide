@@ -478,3 +478,96 @@ msgstr ""
 
 msgid "No local variables."
 msgstr ""
+
+msgid "Open in Designer"
+msgstr ""
+
+msgid "Open in Modeler"
+msgstr ""
+
+msgid "Opened in the document's application."
+msgstr ""
+
+msgid "Plainroot Designer is unavailable."
+msgstr ""
+
+msgid "Plainroot Modeler is unavailable."
+msgstr ""
+
+msgid "Review Edits"
+msgstr ""
+
+msgid "Import Proposal"
+msgstr ""
+
+msgid "Previous Hunk"
+msgstr ""
+
+msgid "Next Hunk"
+msgstr ""
+
+msgid "Accept Hunk"
+msgstr ""
+
+msgid "Reject Hunk"
+msgstr ""
+
+msgid "Apply Approved Edits"
+msgstr ""
+
+msgid "Cancel Proposal"
+msgstr ""
+
+msgid "Review each proposed change."
+msgstr ""
+
+msgid "This proposal contains an unsupported edit."
+msgstr ""
+
+msgid "A source file changed. Request a new proposal."
+msgstr ""
+
+msgid "The proposal could not be applied."
+msgstr ""
+
+msgid "Approved edits were applied."
+msgstr ""
+
+msgid "Proposal canceled."
+msgstr ""
+
+msgid "Some edits need manual recovery. Original backups were kept."
+msgstr ""
+
+msgid "Choose an accessible local proposal file."
+msgstr ""
+
+msgid "Unable to open the file chooser."
+msgstr ""
+
+msgid "Hunk accepted."
+msgstr ""
+
+msgid "Hunk rejected."
+msgstr ""
+
+msgid "Hunk awaiting review."
+msgstr ""
+
+msgid "All hunks were rejected."
+msgstr ""
+
+msgid "Applying approved edits…"
+msgstr ""
+
+msgid "Checking proposal…"
+msgstr ""
+
+msgid "Import a local edit proposal to review changes."
+msgstr ""
+
+msgid "Before"
+msgstr ""
+
+msgid "After"
+msgstr ""

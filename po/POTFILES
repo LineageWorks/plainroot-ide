@@ -7,3 +7,4 @@ src/actions.cpp
 src/project_wizard.cpp
 src/source_tool_actions.cpp
 src/debug_tools.cpp
+src/review_tools.cpp

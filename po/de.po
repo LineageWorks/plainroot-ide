@@ -478,3 +478,96 @@ msgstr "Setzen Sie einen Haltepunkt in einer gespeicherten C- oder C++-Datei."
 
 msgid "No local variables."
 msgstr "Keine lokalen Variablen."
+
+msgid "Open in Designer"
+msgstr "In Designer öffnen"
+
+msgid "Open in Modeler"
+msgstr "In Modeler öffnen"
+
+msgid "Opened in the document's application."
+msgstr "In der zugehörigen Anwendung geöffnet."
+
+msgid "Plainroot Designer is unavailable."
+msgstr "Plainroot Designer ist nicht verfügbar."
+
+msgid "Plainroot Modeler is unavailable."
+msgstr "Plainroot Modeler ist nicht verfügbar."
+
+msgid "Review Edits"
+msgstr "Änderungen prüfen"
+
+msgid "Import Proposal"
+msgstr "Vorschlag importieren"
+
+msgid "Previous Hunk"
+msgstr "Vorheriger Abschnitt"
+
+msgid "Next Hunk"
+msgstr "Nächster Abschnitt"
+
+msgid "Accept Hunk"
+msgstr "Abschnitt annehmen"
+
+msgid "Reject Hunk"
+msgstr "Abschnitt ablehnen"
+
+msgid "Apply Approved Edits"
+msgstr "Bestätigte Änderungen anwenden"
+
+msgid "Cancel Proposal"
+msgstr "Vorschlag abbrechen"
+
+msgid "Review each proposed change."
+msgstr "Prüfen Sie jede vorgeschlagene Änderung."
+
+msgid "This proposal contains an unsupported edit."
+msgstr "Der Vorschlag enthält eine nicht unterstützte Änderung."
+
+msgid "A source file changed. Request a new proposal."
+msgstr "Eine Quelldatei wurde geändert. Fordern Sie einen neuen Vorschlag an."
+
+msgid "The proposal could not be applied."
+msgstr "Der Vorschlag konnte nicht angewendet werden."
+
+msgid "Approved edits were applied."
+msgstr "Bestätigte Änderungen wurden angewendet."
+
+msgid "Proposal canceled."
+msgstr "Vorschlag abgebrochen."
+
+msgid "Some edits need manual recovery. Original backups were kept."
+msgstr "Einige Änderungen müssen manuell wiederhergestellt werden. Die Originale wurden gesichert."
+
+msgid "Choose an accessible local proposal file."
+msgstr "Wählen Sie eine zugängliche lokale Vorschlagsdatei."
+
+msgid "Unable to open the file chooser."
+msgstr "Die Dateiauswahl konnte nicht geöffnet werden."
+
+msgid "Hunk accepted."
+msgstr "Abschnitt angenommen."
+
+msgid "Hunk rejected."
+msgstr "Abschnitt abgelehnt."
+
+msgid "Hunk awaiting review."
+msgstr "Abschnitt wartet auf Prüfung."
+
+msgid "All hunks were rejected."
+msgstr "Alle Abschnitte wurden abgelehnt."
+
+msgid "Applying approved edits…"
+msgstr "Bestätigte Änderungen werden angewendet …"
+
+msgid "Checking proposal…"
+msgstr "Vorschlag wird geprüft …"
+
+msgid "Import a local edit proposal to review changes."
+msgstr "Importieren Sie eine lokale Vorschlagsdatei, um Änderungen zu prüfen."
+
+msgid "Before"
+msgstr "Vorher"
+
+msgid "After"
+msgstr "Nachher"

@@ -221,7 +221,7 @@ bool Workbench::initialize(const char* language) {
   editor_ = plainroot_ui_text_area_create_v1(context_, "", 0, "", 0, editor_byte_limit, 14, 1,
       [](void* data, plainroot_ui_widget* widget) {
         auto& self = *static_cast<Workbench*>(data);
-        if (self.syncing_ || !self.document_ || self.opening_ || self.saving_) return;
+        if (self.syncing_ || !self.document_ || self.opening_ || self.saving_ || self.review_.applying) return;
         const char* value = nullptr;
         uint32_t size = 0;
         size_t anchor = 0, cursor = 0;
@@ -266,6 +266,7 @@ bool Workbench::initialize(const char* language) {
   make_language_panel(navigation);
   make_debug_panel(navigation);
   refresh_debug_panel();
+  make_review_panel(navigation);
 
   auto* tasks = plainroot_ui_toolbar_create_v1(context_, _("Project tasks"), length(_("Project tasks")), 0);
   project_tasks_ = tasks;
@@ -313,7 +314,7 @@ bool Workbench::initialize(const char* language) {
   if (!root || mount.filled != mount.regions.size()) return false;
   append(padding, root);
   if (plainroot_ui_context_set_root_v1(context_, padding) != PLAINROOT_UI_RESULT_OK) return false;
-  update();
+  refresh_review();
   show(Page::files);
   return true;
 }
@@ -356,7 +357,7 @@ int Workbench::close_requested(void* data, plainroot_toolkit_window*) {
 }
 
 bool Workbench::can_leave() {
-  if (saving_ || opening_ || creating_) {
+  if (saving_ || opening_ || creating_ || review_.applying) {
     status(_("Wait for the current file operation."));
     return false;
   }
@@ -373,7 +374,7 @@ void Workbench::status(std::string_view message) {
 }
 
 void Workbench::update() {
-  const bool file_ready = document_ && !opening_ && !saving_;
+  const bool file_ready = document_ && !opening_ && !saving_ && !review_.applying;
   const bool dirty = file_ready && plainroot_editor_document_dirty_v1(document_.get());
   enabled(editor_, file_ready);
   visible(preview_button_, document_ && source_mode_ == PLAINROOT_SOURCE_MARKDOWN);
@@ -390,6 +391,7 @@ void Workbench::update() {
   enabled(cancel_button_, process_active_);
   update_language_controls();
   update_debug_controls();
+  update_review_controls();
   if (file_ready) {
     const Path path(plainroot_editor_document_path_v1(document_.get()));
     text(filename_, display_text(path.filename().string()) + (dirty ? " *" : ""));
@@ -404,14 +406,15 @@ void Workbench::show(Page page) {
     page = Page::editor;
   if (page != Page::language) (void)plainroot_ui_menu_set_open_v1(language_.mode_menu, 0);
   page_ = page;
-  visible(tree_panel_, page == Page::files || (!compact_ && page != Page::debugger));
+  visible(tree_panel_, page == Page::files || (!compact_ && page != Page::debugger && page != Page::review));
   visible(document_panel_, page == Page::editor || page == Page::preview || (!compact_ && page == Page::files));
   visible(editor_, page != Page::preview);
   visible(preview_scroll_, page == Page::preview);
   visible(output_panel_, page == Page::output);
   visible(language_.panel, page == Page::language);
   visible(debug_.panel, page == Page::debugger);
-  visible(project_tasks_, page != Page::debugger && (!compact_ || page != Page::language));
+  visible(review_.panel, page == Page::review);
+  visible(project_tasks_, page != Page::debugger && page != Page::review && (!compact_ || page != Page::language));
   if (window_) (void)plainroot_toolkit_window_request_redraw(window_);
 }
 

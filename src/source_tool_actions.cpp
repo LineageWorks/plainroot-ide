@@ -72,7 +72,7 @@ void Workbench::run_source_task() {
 }
 
 void Workbench::check_source_document(bool format) {
-  if (!document_ || opening_ || saving_) return;
+  if (!document_ || opening_ || saving_ || review_.applying) return;
   size_t size = 0;
   const auto* value = plainroot_editor_document_text_v1(document_.get(), &size);
   if (size > PLAINROOT_SOURCE_MAX_HIGHLIGHT_BYTES) return;

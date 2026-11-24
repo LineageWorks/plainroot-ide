@@ -478,3 +478,96 @@ msgstr "Поставьте точку останова в сохранённом
 
 msgid "No local variables."
 msgstr "Локальных переменных нет."
+
+msgid "Open in Designer"
+msgstr "Открыть в Designer"
+
+msgid "Open in Modeler"
+msgstr "Открыть в Modeler"
+
+msgid "Opened in the document's application."
+msgstr "Открыто в приложении документа."
+
+msgid "Plainroot Designer is unavailable."
+msgstr "Plainroot Designer недоступен."
+
+msgid "Plainroot Modeler is unavailable."
+msgstr "Plainroot Modeler недоступен."
+
+msgid "Review Edits"
+msgstr "Проверить правки"
+
+msgid "Import Proposal"
+msgstr "Импортировать предложение"
+
+msgid "Previous Hunk"
+msgstr "Предыдущий фрагмент"
+
+msgid "Next Hunk"
+msgstr "Следующий фрагмент"
+
+msgid "Accept Hunk"
+msgstr "Принять фрагмент"
+
+msgid "Reject Hunk"
+msgstr "Отклонить фрагмент"
+
+msgid "Apply Approved Edits"
+msgstr "Применить одобренные правки"
+
+msgid "Cancel Proposal"
+msgstr "Отменить предложение"
+
+msgid "Review each proposed change."
+msgstr "Проверьте каждое предложенное изменение."
+
+msgid "This proposal contains an unsupported edit."
+msgstr "В предложении есть неподдерживаемая правка."
+
+msgid "A source file changed. Request a new proposal."
+msgstr "Исходный файл изменился. Запросите новое предложение."
+
+msgid "The proposal could not be applied."
+msgstr "Не удалось применить предложение."
+
+msgid "Approved edits were applied."
+msgstr "Одобренные правки применены."
+
+msgid "Proposal canceled."
+msgstr "Предложение отменено."
+
+msgid "Some edits need manual recovery. Original backups were kept."
+msgstr "Некоторые правки требуют ручного восстановления. Резервные копии оригиналов сохранены."
+
+msgid "Choose an accessible local proposal file."
+msgstr "Выберите доступный локальный файл предложения."
+
+msgid "Unable to open the file chooser."
+msgstr "Не удалось открыть окно выбора файла."
+
+msgid "Hunk accepted."
+msgstr "Фрагмент принят."
+
+msgid "Hunk rejected."
+msgstr "Фрагмент отклонён."
+
+msgid "Hunk awaiting review."
+msgstr "Фрагмент ожидает проверки."
+
+msgid "All hunks were rejected."
+msgstr "Все фрагменты отклонены."
+
+msgid "Applying approved edits…"
+msgstr "Применяются одобренные правки…"
+
+msgid "Checking proposal…"
+msgstr "Проверяется предложение…"
+
+msgid "Import a local edit proposal to review changes."
+msgstr "Импортируйте локальное предложение, чтобы проверить правки."
+
+msgid "Before"
+msgstr "До изменения"
+
+msgid "After"
+msgstr "После изменения"
