@@ -500,7 +500,8 @@ The shell parity test loads both exports, mounts native controls, and checks
 keyboard focus and action dispatch.
 
 See the [implementation study](https://github.com/LineageWorks/plainroot-docs/blob/main/plainroot-ide-implementation-study.md)
-for the full release gates.
+for the full release gates and the [acceptance record](acceptance-evidence.md)
+for the verified stage and remaining live checks.
 
 ## Acceptance checks
 

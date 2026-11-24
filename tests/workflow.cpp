@@ -44,12 +44,15 @@ void document_checks(const fs::path& root) {
   write(path, original);
   auto document = std::unique_ptr<plainroot_editor_document, decltype(&plainroot_editor_document_release_v1)>(
       plainroot_editor_document_create_v1(), plainroot_editor_document_release_v1);
+  const auto buffer = [&] {
+    size_t size = 0;
+    const char* text = plainroot_editor_document_text_v1(document.get(), &size);
+    return std::string_view(text, size);
+  };
   check(plainroot_editor_document_open_v1(document.get(), path.c_str(), 1) == PLAINROOT_CORE_FS_TOO_LARGE,
         "bound the ordinary document read");
   check(plainroot_editor_document_open_v1(document.get(), path.c_str(), 4096) == PLAINROOT_CORE_FS_OK, "open document");
-  size_t size = 0;
-  const char* text = plainroot_editor_document_text_v1(document.get(), &size);
-  check(std::string_view(text, size) == "one é\ntwo\n", "decode BOM and CRLF");
+  check(buffer() == "one é\ntwo\n", "decode BOM and CRLF");
   const std::string updated = "two é\ntwo\n";
   check(plainroot_editor_document_edit_v1(document.get(), updated.data(), updated.size(), 0, 0), "edit UTF-8");
   size_t anchor = 0, cursor = 0;
@@ -58,15 +61,19 @@ void document_checks(const fs::path& root) {
   check(plainroot_editor_document_history_v1(document.get(), 1, &anchor, &cursor), "redo");
   check(plainroot_editor_document_save_v1(document.get()) == PLAINROOT_CORE_FS_OK, "save");
   check(bytes(path) == "\xef\xbb\xbf" "two é\r\ntwo\r\n", "save preserves BOM and CRLF");
+  check(plainroot_editor_document_open_v1(document.get(), path.c_str(), 4096) == PLAINROOT_CORE_FS_OK &&
+        buffer() == updated && !plainroot_editor_document_dirty_v1(document.get()),
+        "reopen the exact saved content as a clean document");
   check(plainroot_editor_document_edit_v1(document.get(), "draft", 5, 5, 5), "edit again");
   write(path, "external\n");
   check(plainroot_editor_document_save_v1(document.get()) == PLAINROOT_CORE_FS_BUSY, "detect competing write");
-  check(bytes(path) == "external\n" && plainroot_editor_document_dirty_v1(document.get()),
-        "preserve external file and dirty buffer");
+  check(bytes(path) == "external\n" && buffer() == "draft" && plainroot_editor_document_dirty_v1(document.get()),
+        "preserve both competing versions and the dirty state");
   fs::remove(path);
   fs::create_directory(path);
   check(plainroot_editor_document_save_v1(document.get()) != PLAINROOT_CORE_FS_OK &&
-        plainroot_editor_document_dirty_v1(document.get()), "failed save retains buffer");
+        fs::is_directory(path) && buffer() == "draft" && plainroot_editor_document_dirty_v1(document.get()),
+        "failed save keeps the replacement directory, exact draft and dirty state");
   fs::remove(path);
 }
 
