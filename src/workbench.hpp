@@ -56,8 +56,9 @@ class Workbench {
   static int close_requested(void*, plainroot_toolkit_window*);
 
  private:
-  enum class Page { files, editor, preview, output, language, debugger, review, owner, build_setup,
+  enum class Page { files, editor, output, language, debugger, review, owner, build_setup,
                     connections, github, codex };
+  enum class DocumentTab : uint32_t { editor, markdown, canvas };
   static constexpr uint32_t editor_byte_limit = 8 * 1024 * 1024;
   using Path = std::filesystem::path;
   using Document = std::shared_ptr<plainroot_editor_document>;
@@ -72,6 +73,7 @@ class Workbench {
   void status(std::string_view message);
   void update();
   void show(Page page);
+  void show_editor_tab();
   bool can_leave();
   void focus_tree();
   plainroot_ui_widget* make_tree();
@@ -84,8 +86,11 @@ class Workbench {
   void place_cursor(std::size_t offset);
   void sync_editor();
   void refresh_source_analysis(std::string_view text);
-  void clear_markdown_preview();
-  bool build_markdown_preview();
+  void make_document_tabs();
+  void refresh_document_view();
+  plainroot_ui_widget* document_view_message(const char* message);
+  plainroot_ui_widget* build_markdown_preview();
+  plainroot_ui_widget* build_document_canvas();
   plainroot_ui_result_v1 insert_indented_newline(uint8_t* handled);
   void save();
   void history(bool redo);
@@ -226,9 +231,17 @@ class Workbench {
     std::string response;
     bool busy = false, showing_response = false, signed_in = false;
   } codex_;
-  plainroot_ui_widget* preview_button_ = nullptr;
-  plainroot_ui_widget* preview_scroll_ = nullptr;
-  plainroot_ui_widget* preview_content_ = nullptr;
+  plainroot_ui_widget* document_tabs_ = nullptr;
+  plainroot_ui_widget* markdown_tab_ = nullptr;
+  plainroot_ui_widget* canvas_tab_ = nullptr;
+  plainroot_ui_widget* document_view_parent_ = nullptr;
+  plainroot_ui_widget* document_view_ = nullptr;
+  DocumentTab document_tab_ = DocumentTab::editor;
+  bool document_visible_ = false;
+  struct CanvasLine { std::size_t offset; std::size_t width; };
+  std::vector<CanvasLine> canvas_lines_;
+  std::size_t canvas_line_ = 0;
+  uint64_t document_view_generation_ = 0;
   plainroot_source_language_v1 source_mode_ = PLAINROOT_SOURCE_TEXT;
   std::optional<plainroot_source_language_v1> project_source_hint_;
   std::unordered_map<Path, plainroot_source_language_v1> source_modes_;

@@ -1060,3 +1060,27 @@ msgstr "Запись в родительскую папку недоступна
 
 msgid "There is not enough space to create the project."
 msgstr "Недостаточно места для создания проекта."
+
+msgid "Canvas"
+msgstr "Холст"
+
+msgid "Document overview"
+msgstr "Обзор документа"
+
+msgid "Markdown"
+msgstr "Markdown"
+
+msgid "Open a Markdown file to preview it."
+msgstr "Откройте файл Markdown для предпросмотра."
+
+msgid "Open a file to see its overview."
+msgstr "Откройте файл, чтобы увидеть его обзор."
+
+msgid "Overview shows up to 80 lines and 64 KiB."
+msgstr "В обзоре отображается до 80 строк и до 64 КиБ."
+
+msgid "Use Up and Down to select a line. Press Enter to edit it."
+msgstr "Выберите строку стрелками вверх и вниз. Нажмите Enter для редактирования."
+
+msgid "Document views"
+msgstr "Представления документа"

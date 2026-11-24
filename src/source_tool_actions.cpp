@@ -113,7 +113,7 @@ void Workbench::check_source_document(bool format) {
     }
     sync_editor();
     place_cursor(cursor);
-    show(Page::editor);
+    show_editor_tab();
     (void)plainroot_ui_widget_accessibility_perform_action_v1(editor_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
     update();
   }

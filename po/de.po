@@ -1060,3 +1060,27 @@ msgstr "Der übergeordnete Ordner ist schreibgeschützt."
 
 msgid "There is not enough space to create the project."
 msgstr "Es ist nicht genug Speicherplatz für das Projekt vorhanden."
+
+msgid "Canvas"
+msgstr "Leinwand"
+
+msgid "Document overview"
+msgstr "Dokumentübersicht"
+
+msgid "Markdown"
+msgstr "Markdown"
+
+msgid "Open a Markdown file to preview it."
+msgstr "Eine Markdown-Datei für die Vorschau öffnen."
+
+msgid "Open a file to see its overview."
+msgstr "Eine Datei öffnen, um ihre Übersicht zu sehen."
+
+msgid "Overview shows up to 80 lines and 64 KiB."
+msgstr "Die Übersicht zeigt bis zu 80 Zeilen und 64 KiB."
+
+msgid "Use Up and Down to select a line. Press Enter to edit it."
+msgstr "Mit Pfeil nach oben oder unten eine Zeile wählen. Mit der Eingabetaste bearbeiten."
+
+msgid "Document views"
+msgstr "Dokumentansichten"

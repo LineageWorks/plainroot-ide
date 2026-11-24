@@ -1,2 +1,4 @@
 option('connections', type: 'feature', value: 'auto',
        description: 'Provider connections through the installed network SDK and Secret Service')
+option('designer_export_check', type: 'feature', value: 'auto',
+       description: 'Check the workbench exports against an installed Plainroot Designer')

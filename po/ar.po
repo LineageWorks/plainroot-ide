@@ -1060,3 +1060,27 @@ msgstr "لا يمكن الكتابة في المجلد الأب."
 
 msgid "There is not enough space to create the project."
 msgstr "لا توجد مساحة كافية لإنشاء المشروع."
+
+msgid "Canvas"
+msgstr "لوحة الرسم"
+
+msgid "Document overview"
+msgstr "نظرة عامة على المستند"
+
+msgid "Markdown"
+msgstr "ماركداون"
+
+msgid "Open a Markdown file to preview it."
+msgstr "افتح ملف ماركداون لمعاينته."
+
+msgid "Open a file to see its overview."
+msgstr "افتح ملفًا لعرض نظرة عامة عليه."
+
+msgid "Overview shows up to 80 lines and 64 KiB."
+msgstr "تعرض النظرة العامة ما يصل إلى ٨٠ سطرًا و٦٤ كيبيبايت."
+
+msgid "Use Up and Down to select a line. Press Enter to edit it."
+msgstr "استخدم السهمين لأعلى ولأسفل لاختيار سطر. اضغط Enter لتحريره."
+
+msgid "Document views"
+msgstr "طرق عرض المستند"

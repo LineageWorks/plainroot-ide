@@ -195,6 +195,7 @@ void Workbench::set_workspace(Path path, int lease, BuildSystem initial) {
   const auto* placeholder = _("Select a file to edit");
   (void)plainroot_ui_widget_set_text_v1(filename_, placeholder, std::char_traits<char>::length(placeholder));
   set_output(_("Build output and Git changes appear here."));
+  (void)plainroot_ui_tabs_set_active_v1(document_tabs_, static_cast<uint32_t>(DocumentTab::editor));
   sync_editor();
   show(Page::files);
   focus_tree();
@@ -324,9 +325,9 @@ void Workbench::open_file(Path path, std::size_t line, std::optional<ClangdDefin
             document_ = next;
             document_owner_ = owner;
             project_source_hint_ = hint;
+            show_editor_tab();
             sync_editor();
             update();
-            show(Page::editor);
             (void)plainroot_ui_widget_accessibility_perform_action_v1(
                 editor_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
             if (target) {
@@ -366,7 +367,7 @@ void Workbench::refresh_source_analysis(std::string_view text) {
     if (chosen != source_modes_.end()) mode = chosen->second;
   }
   source_mode_ = source_analysis_.submit(path ? path : "", text, mode);
-  clear_markdown_preview();
+  refresh_document_view();
   set_language_message("");
   if (language_.enabled) request_language(LanguageAction::diagnostics);
 }
@@ -445,7 +446,7 @@ void Workbench::save() {
             status(_("Unable to save. Your edits remain open."));
           else status(_("File saved."));
           update();
-          if (restore_focus && (page_ == Page::editor || (!compact_ && page_ == Page::files)))
+          if (restore_focus && document_visible_ && document_tab_ == DocumentTab::editor)
             (void)plainroot_ui_widget_accessibility_perform_action_v1(
                 editor_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
         });
@@ -462,7 +463,6 @@ void Workbench::history(bool redo) {
   if (plainroot_editor_document_history_v1(document_.get(), redo, &anchor, &cursor)) {
     sync_editor();
     (void)plainroot_ui_text_area_set_selection_v1(editor_, anchor, cursor);
-    if (page_ == Page::preview) show(Page::preview);
     update();
   }
 }

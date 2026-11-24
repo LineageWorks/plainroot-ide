@@ -9,8 +9,9 @@ project(
 )
 
 toolkit = dependency('plainroot-toolkit', method: 'pkg-config')
-ui = dependency('plainroot-ui', version: '>= 0.34.15', method: 'pkg-config')
+ui = dependency('plainroot-ui', version: '>= 0.34.16', method: 'pkg-config')
 markdown = dependency('plainroot-ui-mdviewer', version: '>= 0.1.1', method: 'pkg-config')
+render = dependency('plainroot-render', version: '>= 0.16.4', method: 'pkg-config')
 core = dependency('plainroot-core', method: 'pkg-config')
 source = dependency('plainroot-source', version: '>= 0.1.2', method: 'pkg-config')
 i18n = dependency('plainroot-i18n', method: 'pkg-config')
@@ -77,19 +78,26 @@ executable(
   'plainroot-ide',
   project_sources + files('src/main.cpp', 'src/workbench.cpp', 'src/workspace.cpp', 'src/actions.cpp',
                          'src/project_wizard.cpp', 'src/build_setup.cpp', 'src/source_analysis.cpp', 'src/markdown_preview.cpp',
+                         'src/document_tabs.cpp', 'src/document_canvas.cpp',
                          'src/language_worker.cpp', 'src/language_tools.cpp',
                          'src/source_task.cpp', 'src/source_tool_actions.cpp', 'src/source_document.cpp',
                          'src/debug_tools.cpp', 'src/debug_worker.cpp', 'src/review_tools.cpp',
                          'src/owner_review.cpp', 'src/codex_view.cpp') +
                          clangd_sources + debug_protocol + patch_sources + owner_protocol + codex_protocol +
                          connection_sources + github_sources + files('src/connections.cpp', 'src/github_view.cpp'),
-  dependencies: project_dependencies + [toolkit, ui, i18n, document, source, markdown] + connection_deps,
+  dependencies: project_dependencies + [toolkit, ui, i18n, document, source, markdown, render] + connection_deps,
   cpp_args: connection_args,
   install: true,
 )
 
 install_data('data/org.plainroot.ide.desktop', install_dir: get_option('datadir') / 'applications')
 subdir('po')
+
+designer = find_program('plainroot-designer', required: get_option('designer_export_check'))
+if designer.found()
+  test('Designer workbench export freshness', python,
+    args: [files('tests/designer_exports.py'), designer.full_path(), meson.current_source_dir() / 'design'])
+endif
 
 workflow_test = executable(
   'plainroot-ide-workflow-test',

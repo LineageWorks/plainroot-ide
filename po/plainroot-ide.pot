@@ -1060,3 +1060,27 @@ msgstr ""
 
 msgid "There is not enough space to create the project."
 msgstr ""
+
+msgid "Canvas"
+msgstr ""
+
+msgid "Document overview"
+msgstr ""
+
+msgid "Markdown"
+msgstr ""
+
+msgid "Open a Markdown file to preview it."
+msgstr ""
+
+msgid "Open a file to see its overview."
+msgstr ""
+
+msgid "Overview shows up to 80 lines and 64 KiB."
+msgstr ""
+
+msgid "Use Up and Down to select a line. Press Enter to edit it."
+msgstr ""
+
+msgid "Document views"
+msgstr ""

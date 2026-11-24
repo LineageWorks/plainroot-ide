@@ -271,7 +271,7 @@ void Workbench::show_language_result(LanguageResult result) {
         const char* text = plainroot_editor_document_text_v1(document_.get(), &size);
         if (const auto offset = from_lsp_position(std::string_view(text, size), target.position, target.encoding)) {
           place_cursor(*offset);
-          show(Page::editor);
+          show_editor_tab();
           (void)plainroot_ui_widget_accessibility_perform_action_v1(
               editor_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
         }
@@ -313,7 +313,7 @@ void Workbench::show_language_result(LanguageResult result) {
 void Workbench::jump_to_diagnostic() {
   if (!language_.result || language_.result->diagnostics.empty()) return;
   place_cursor(language_.result->diagnostics.front().from);
-  show(Page::editor);
+  show_editor_tab();
   (void)plainroot_ui_widget_accessibility_perform_action_v1(
       editor_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
 }
@@ -349,7 +349,7 @@ void Workbench::apply_completion() {
   }
   sync_editor();
   place_cursor(caret);
-  show(Page::editor);
+  show_editor_tab();
   (void)plainroot_ui_widget_accessibility_perform_action_v1(
       editor_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
   update();

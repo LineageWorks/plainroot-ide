@@ -213,14 +213,8 @@ bool Workbench::initialize(const char* language) {
   auto* navigation = plainroot_ui_toolbar_create_v1(context_, _("Workbench panes"), length(_("Workbench panes")), 0);
   button(navigation, _("Files"), [this] { show(Page::files); focus_tree(); });
   button(navigation, _("Editor"), [this] {
-    show(Page::editor);
+    show_editor_tab();
     (void)plainroot_ui_widget_accessibility_perform_action_v1(editor_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
-  });
-  preview_button_ = button(navigation, _("Markdown Preview"), [this] {
-    show(Page::preview);
-    if (page_ == Page::preview)
-      (void)plainroot_ui_widget_accessibility_perform_action_v1(
-          preview_scroll_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
   });
   button(navigation, _("Output"), [this] { show(Page::output); });
 
@@ -265,11 +259,7 @@ bool Workbench::initialize(const char* language) {
           return PLAINROOT_UI_RESULT_OK;
         return self.insert_indented_newline(handled);
       }, nullptr, nullptr, this);
-  append(document_panel_, editor_);
-  preview_scroll_ = plainroot_ui_vertical_scroll_area_create_v1(context_, 0, 0, 1);
-  (void)plainroot_ui_widget_set_accessible_name_v1(
-      preview_scroll_, _("Markdown Preview"), length(_("Markdown Preview")));
-  append(document_panel_, preview_scroll_);
+  make_document_tabs();
 
   output_panel_ = box(PLAINROOT_UI_AXIS_VERTICAL, 0.72F);
   append(work_area_, output_panel_);
@@ -402,8 +392,6 @@ void Workbench::update() {
   const bool file_ready = document_ && !opening_ && !saving_ && !review_.applying;
   const bool dirty = file_ready && plainroot_editor_document_dirty_v1(document_.get());
   enabled(editor_, file_ready);
-  visible(preview_button_, document_ && source_mode_ == PLAINROOT_SOURCE_MARKDOWN);
-  enabled(preview_button_, file_ready);
   enabled(save_button_, dirty);
   enabled(discard_button_, dirty);
   enabled(undo_button_, file_ready);
@@ -444,18 +432,17 @@ void Workbench::update() {
 }
 
 void Workbench::show(Page page) {
-  if (page == Page::preview &&
-      (!document_ || source_mode_ != PLAINROOT_SOURCE_MARKDOWN ||
-       (!preview_content_ && !build_markdown_preview())))
-    page = Page::editor;
   if (page != Page::language) (void)plainroot_ui_menu_set_open_v1(language_.mode_menu, 0);
   page_ = page;
   const bool dedicated = page == Page::debugger || page == Page::review || page == Page::owner ||
       page == Page::build_setup || page == Page::connections || page == Page::github || page == Page::codex;
   visible(tree_panel_, page == Page::files || (!compact_ && !dedicated));
-  visible(document_panel_, page == Page::editor || page == Page::preview || (!compact_ && page == Page::files));
-  visible(editor_, page != Page::preview);
-  visible(preview_scroll_, page == Page::preview);
+  const bool show_document = page == Page::editor || (!compact_ && page == Page::files);
+  visible(document_panel_, show_document);
+  if (document_visible_ != show_document) {
+    document_visible_ = show_document;
+    refresh_document_view();
+  }
   visible(output_panel_, page == Page::output);
   visible(language_.panel, page == Page::language);
   visible(debug_.panel, page == Page::debugger);

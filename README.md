@@ -7,8 +7,9 @@ and works without an account.
 
 ## Build and run
 
-Install the companion desktop SDK, including Plainroot UI 0.34.15,
-`plainroot-source` 0.1.2, `plainroot-ui-mdviewer` 0.1.1, and the editor's
+Install the companion desktop SDK, including Plainroot UI 0.34.16,
+`plainroot-render` 0.16.4, `plainroot-source` 0.1.2, and
+`plainroot-ui-mdviewer` 0.1.1, along with the editor’s
 `plainroot-editor-document` library.
 Make the SDK available through pkg-config alongside Jansson and GLib. Meson, Ninja, Git,
 and a C and C++ compiler are used by the project workflow test. The shell
@@ -47,10 +48,14 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
   An extra level uses a tab when the current line uses tabs, two spaces for
   Meson, or four spaces otherwise. Shift+Enter inserts a plain newline. Undo
   reverses the newline and its indentation together.
-- For Markdown files up to 64 KiB, **Markdown Preview** renders the current
+- For Markdown files up to 64 KiB, the **Markdown** tab renders the current
   buffer, including unsaved edits. **Editor** returns to the source and its
   selection. Preview uses the shared viewer for headings, tables, lists,
   and highlighted code fences. Links and embedded HTML remain inert.
+- The **Canvas** tab shows the current document's line lengths for up to
+  80 lines and 64 KiB. Tab into the overview, select a line with Up or Down,
+  and press Enter to return to that line in the editor. When the tab strip has
+  focus, Left and Right switch document views.
 - **Language Tools → Document Language** shows the effective source mode and
   lets you select a mode for the file. The selection lasts through the open
   workspace. **Automatic** uses the filename, an eligible sibling translation
@@ -499,6 +504,9 @@ plainroot-designer --export-application design/workbench.json /tmp/ide-export
 Compare the C++ header and Lua files with [the checked-in exports](design/generated).
 The shell parity test loads both exports, mounts native controls, and checks
 keyboard focus and action dispatch.
+With Plainroot Designer on `PATH`, Meson tests also compare the checked-in
+exports with a fresh export. Configure CI with `-Ddesigner_export_check=enabled`
+to require Designer and enforce this check.
 
 See the [implementation study](https://github.com/LineageWorks/plainroot-docs/blob/main/plainroot-ide-implementation-study.md)
 for the full release gates and the [acceptance record](acceptance-evidence.md)
