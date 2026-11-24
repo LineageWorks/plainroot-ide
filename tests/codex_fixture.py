@@ -52,7 +52,14 @@ for line in sys.stdin:
         ready = True
         continue
     assert ready
-    if method == "account/read":
+    if method == "config/read":
+        assert params == {"cwd": "/empty", "includeLayers": False}
+        features = {feature: False for feature in ("apps", "plugins", "remote_plugin", "hooks", "shell_tool",
+                                                    "view_image", "multi_agent", "goals", "memories")}
+        if mode == "tool-policy":
+            features["shell_tool"] = True
+        result(msg, {"config": {"web_search": "disabled", "mcp_servers": {}, "features": features}})
+    elif method == "account/read":
         assert params == {"refreshToken": False}
         if mode == "wrong-id":
             emit({"id": msg["id"] + 1, "result": {}})

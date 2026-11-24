@@ -71,6 +71,8 @@ owner_protocol = files('src/owner_mcp.cpp')
 
 debug_protocol = files('src/gdb_mi.cpp', 'src/debug_session.cpp')
 
+codex_protocol = files('src/codex_session.cpp', 'src/codex_runtime.cpp')
+
 executable(
   'plainroot-ide',
   project_sources + files('src/main.cpp', 'src/workbench.cpp', 'src/workspace.cpp', 'src/actions.cpp',
@@ -78,7 +80,8 @@ executable(
                          'src/language_worker.cpp', 'src/language_tools.cpp',
                          'src/source_task.cpp', 'src/source_tool_actions.cpp', 'src/source_document.cpp',
                          'src/debug_tools.cpp', 'src/debug_worker.cpp', 'src/review_tools.cpp',
-                         'src/owner_review.cpp') + clangd_sources + debug_protocol + patch_sources + owner_protocol +
+                         'src/owner_review.cpp', 'src/codex_view.cpp') +
+                         clangd_sources + debug_protocol + patch_sources + owner_protocol + codex_protocol +
                          connection_sources + github_sources + files('src/connections.cpp', 'src/github_view.cpp'),
   dependencies: project_dependencies + [toolkit, ui, i18n, document, source, markdown] + connection_deps,
   cpp_args: connection_args,
@@ -234,7 +237,7 @@ test('Offline MCP owner lifecycle and proposal decisions', owner_test, args: fil
 
 codex_session_test = executable(
   'plainroot-ide-codex-session-test',
-  'src/codex_session.cpp', 'src/interactive_process.cpp', 'tests/codex_session.cpp',
+  codex_protocol + files('src/interactive_process.cpp', 'tests/codex_session.cpp'),
   include_directories: include_directories('src'),
   dependencies: [json, threads],
 )

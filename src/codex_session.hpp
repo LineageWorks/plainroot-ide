@@ -26,6 +26,7 @@ class CodexSession {
   ChannelStatus connect(const std::filesystem::path& directory, const std::vector<std::string>& launcher,
                         std::filesystem::path server_cwd, const std::filesystem::path& profile,
                         std::stop_token stop = {});
+  ChannelStatus verify_tool_policy(std::stop_token stop = {});
   ChannelStatus account(CodexAccount& state, std::stop_token stop = {});
   ChannelStatus start_login(CodexDeviceLogin& login, std::stop_token stop = {});
   ChannelStatus wait_for_login(std::stop_token stop);
@@ -35,6 +36,7 @@ class CodexSession {
   // The caller supplies the exact text approved for disclosure by the user.
   ChannelStatus run(std::string_view reviewed_prompt, const Delta& on_delta, std::stop_token stop);
   static constexpr size_t prompt_limit = 32 * 1024;
+  static bool valid_prompt(std::string_view prompt);
 
  private:
   using Json = std::unique_ptr<json_t, decltype(&json_decref)>;

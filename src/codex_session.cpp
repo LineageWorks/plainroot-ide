@@ -173,6 +173,23 @@ ChannelStatus CodexSession::account(CodexAccount& state, std::stop_token stop) {
   return ChannelStatus::ok;
 }
 
+ChannelStatus CodexSession::verify_tool_policy(std::stop_token stop) {
+  auto result = own(nullptr);
+  const auto status = request("config/read", own(json_pack("{s:s,s:b}",
+      "cwd", server_cwd_.c_str(), "includeLayers", 0)), result, ChannelClock::now() + 10s, stop);
+  if (status != ChannelStatus::ok) return disconnect(status);
+  const auto* config = json_object_get(result.get(), "config");
+  const auto* features = json_object_get(config, "features");
+  const auto* servers = json_object_get(config, "mcp_servers");
+  if (string_field(config, "web_search") != "disabled" || !json_is_object(servers) ||
+      json_object_size(servers) != 0) return disconnect(ChannelStatus::rejected);
+  for (const auto* disabled : {"apps", "plugins", "remote_plugin", "hooks", "shell_tool",
+                               "view_image", "multi_agent", "goals", "memories"}) {
+    if (!json_is_false(json_object_get(features, disabled))) return disconnect(ChannelStatus::rejected);
+  }
+  return ChannelStatus::ok;
+}
+
 ChannelStatus CodexSession::start_login(CodexDeviceLogin& login, std::stop_token stop) {
   login.user_code.clear();
   if (!login_id_.empty()) return ChannelStatus::ineligible;
@@ -274,10 +291,15 @@ ChannelStatus CodexSession::interrupt(const std::string& thread_id, const std::s
   return disconnect(ChannelStatus::canceled);
 }
 
+bool CodexSession::valid_prompt(std::string_view prompt) {
+  return !prompt.empty() && prompt.size() <= prompt_limit && !prompt.contains('\0') &&
+      prompt.find_first_not_of(" \t\r\n") != std::string_view::npos &&
+      own(json_stringn(prompt.data(), prompt.size())) != nullptr;
+}
+
 ChannelStatus CodexSession::run(std::string_view prompt, const Delta& on_delta, std::stop_token stop) {
   if (stop.stop_requested()) return ChannelStatus::canceled;
-  if (!login_id_.empty() || prompt.empty() || prompt.size() > prompt_limit || prompt.contains('\0') ||
-      prompt.find_first_not_of(" \t\r\n") == std::string_view::npos)
+  if (!login_id_.empty() || !valid_prompt(prompt))
     return ChannelStatus::ineligible;
   const auto value = own(json_stringn(prompt.data(), prompt.size()));
   if (!value) return ChannelStatus::ineligible;

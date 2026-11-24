@@ -961,3 +961,81 @@ msgstr "GitHub-Token gespeichert."
 
 msgid "GitHub token removed."
 msgstr "GitHub-Token entfernt."
+
+msgid "Sign in with ChatGPT to send a Codex request."
+msgstr "Melden Sie sich mit ChatGPT an, um eine Anfrage an Codex zu senden."
+
+msgid "The isolated Codex profile or runtime is unavailable."
+msgstr "Das isolierte Codex-Profil oder die Laufzeit ist nicht verfügbar."
+
+msgid "The Codex request timed out."
+msgstr "Die Wartezeit für die Codex-Anfrage ist abgelaufen."
+
+msgid "Codex declined the operation."
+msgstr "Codex hat den Vorgang abgelehnt."
+
+msgid "The Codex app-server could not complete the operation."
+msgstr "Der Codex-Anwendungsserver konnte den Vorgang nicht abschließen."
+
+msgid "Codex"
+msgstr "Codex"
+
+msgid "ChatGPT account"
+msgstr "ChatGPT-Konto"
+
+msgid "Check Codex Sign-in"
+msgstr "Codex-Anmeldung prüfen"
+
+msgid "Sign In with ChatGPT"
+msgstr "Mit ChatGPT anmelden"
+
+msgid "Sign Out of Codex"
+msgstr "Von Codex abmelden"
+
+msgid "Prompt to Codex"
+msgstr "Eingabe für Codex"
+
+msgid "Codex uses your ChatGPT account. Review the text before sending."
+msgstr "Codex nutzt Ihr ChatGPT-Konto. Prüfen Sie den Text vor dem Senden."
+
+msgid "Insert Editor Selection"
+msgstr "Editor-Auswahl einfügen"
+
+msgid "Codex request"
+msgstr "Codex-Anfrage"
+
+msgid "Send to Codex"
+msgstr "An Codex senden"
+
+msgid "Select up to 32 KiB of editor text that fits in the prompt."
+msgstr "Wählen Sie bis zu 32 KiB Editortext, der in die Eingabe passt."
+
+msgid "Enter up to 32 KiB of text for Codex."
+msgstr "Geben Sie bis zu 32 KiB Text für Codex ein."
+
+msgid "Send to Codex to approve this text."
+msgstr "Wählen Sie „An Codex senden“, um diesen Text zu bestätigen."
+
+msgid "Check your Codex sign-in before sending."
+msgstr "Prüfen Sie Ihre Codex-Anmeldung vor dem Senden."
+
+msgid "Waiting for Codex…"
+msgstr "Warten auf Codex…"
+
+msgid "Opening the Codex profile…"
+msgstr "Codex-Profil wird geöffnet…"
+
+msgid "Enter this code at the displayed address."
+msgstr "Geben Sie diesen Code unter der angezeigten Adresse ein."
+
+msgid "Signed out of Codex."
+msgstr "Von Codex abgemeldet."
+
+msgid "Signed in to Codex."
+msgstr "Bei Codex angemeldet."
+
+msgid "This Codex profile requires ChatGPT sign-in."
+msgstr "Dieses Codex-Profil erfordert die Anmeldung mit ChatGPT."
+
+msgid "Codex is signed out."
+msgstr "Bei Codex ist kein Konto angemeldet."

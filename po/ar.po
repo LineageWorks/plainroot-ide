@@ -961,3 +961,81 @@ msgstr "حُفظ رمز GitHub."
 
 msgid "GitHub token removed."
 msgstr "أُزيل رمز GitHub."
+
+msgid "Sign in with ChatGPT to send a Codex request."
+msgstr "سجّل الدخول عبر ChatGPT لإرسال طلب إلى Codex."
+
+msgid "The isolated Codex profile or runtime is unavailable."
+msgstr "ملف Codex المعزول أو بيئة تشغيله غير متاحين."
+
+msgid "The Codex request timed out."
+msgstr "انتهت مهلة طلب Codex."
+
+msgid "Codex declined the operation."
+msgstr "رفض Codex تنفيذ العملية."
+
+msgid "The Codex app-server could not complete the operation."
+msgstr "تعذّر على خادم تطبيق Codex إكمال العملية."
+
+msgid "Codex"
+msgstr "Codex"
+
+msgid "ChatGPT account"
+msgstr "حساب ChatGPT"
+
+msgid "Check Codex Sign-in"
+msgstr "التحقق من الدخول إلى Codex"
+
+msgid "Sign In with ChatGPT"
+msgstr "تسجيل الدخول عبر ChatGPT"
+
+msgid "Sign Out of Codex"
+msgstr "تسجيل الخروج من Codex"
+
+msgid "Prompt to Codex"
+msgstr "نص طلب Codex"
+
+msgid "Codex uses your ChatGPT account. Review the text before sending."
+msgstr "يستخدم Codex حساب ChatGPT الخاص بك. راجع النص قبل الإرسال."
+
+msgid "Insert Editor Selection"
+msgstr "إدراج النص المحدد في المحرّر"
+
+msgid "Codex request"
+msgstr "طلب Codex"
+
+msgid "Send to Codex"
+msgstr "الإرسال إلى Codex"
+
+msgid "Select up to 32 KiB of editor text that fits in the prompt."
+msgstr "حدّد في المحرّر ما يصل إلى 32 كبيبايت من النص بما يتّسع له الطلب."
+
+msgid "Enter up to 32 KiB of text for Codex."
+msgstr "أدخِل ما يصل إلى 32 كبيبايت من النص إلى Codex."
+
+msgid "Send to Codex to approve this text."
+msgstr "اختر «الإرسال إلى Codex» للموافقة على هذا النص."
+
+msgid "Check your Codex sign-in before sending."
+msgstr "تحقّق من تسجيل الدخول إلى Codex قبل الإرسال."
+
+msgid "Waiting for Codex…"
+msgstr "بانتظار Codex…"
+
+msgid "Opening the Codex profile…"
+msgstr "جارٍ فتح ملف Codex…"
+
+msgid "Enter this code at the displayed address."
+msgstr "أدخِل هذا الرمز في العنوان المعروض."
+
+msgid "Signed out of Codex."
+msgstr "تم تسجيل الخروج من Codex."
+
+msgid "Signed in to Codex."
+msgstr "تم تسجيل الدخول إلى Codex."
+
+msgid "This Codex profile requires ChatGPT sign-in."
+msgstr "يتطلّب ملف Codex هذا تسجيل الدخول عبر ChatGPT."
+
+msgid "Codex is signed out."
+msgstr "لم يتم تسجيل الدخول إلى Codex."

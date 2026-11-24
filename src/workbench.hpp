@@ -57,7 +57,7 @@ class Workbench {
 
  private:
   enum class Page { files, editor, preview, output, language, debugger, review, owner, build_setup,
-                    connections, github };
+                    connections, github, codex };
   static constexpr uint32_t editor_byte_limit = 8 * 1024 * 1024;
   using Path = std::filesystem::path;
   using Document = std::shared_ptr<plainroot_editor_document>;
@@ -112,6 +112,14 @@ class Workbench {
   void github_account_action(GitHubAccountAction action);
   void show_github_evidence(std::string_view text);
 #endif
+  enum class CodexAction { check, sign_in, sign_out, send };
+  void make_codex(plainroot_ui_widget* navigation);
+  void update_codex();
+  void reset_codex();
+  void insert_codex_selection();
+  void review_codex_request();
+  void codex_action(CodexAction action);
+  void show_codex_text(std::string_view text);
   void make_build_setup(plainroot_ui_widget* tasks);
   void reset_build_setup(BuildSystem initial = BuildSystem::meson);
   void update_build_setup();
@@ -206,6 +214,15 @@ class Workbench {
     bool busy = false;
   } github_;
 #endif
+  struct {
+    Path executable;
+    plainroot_ui_widget *panel = nullptr, *form = nullptr, *prompt = nullptr, *selection = nullptr,
+        *check = nullptr, *sign_in = nullptr, *sign_out = nullptr, *review = nullptr, *send = nullptr,
+        *cancel = nullptr, *edit = nullptr, *message = nullptr, *output = nullptr, *text = nullptr;
+    std::optional<std::string> draft;
+    std::string response;
+    bool busy = false, showing_response = false, signed_in = false;
+  } codex_;
   plainroot_ui_widget* preview_button_ = nullptr;
   plainroot_ui_widget* preview_scroll_ = nullptr;
   plainroot_ui_widget* preview_content_ = nullptr;

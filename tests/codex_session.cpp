@@ -1,4 +1,4 @@
-#include "codex_session.hpp"
+#include "codex_runtime.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -35,6 +35,8 @@ void fixture_tests(const fs::path& root, const char* python, const char* fixture
   };
 
   check(start("bad-profile") == ChannelStatus::rejected, "require expected isolated app-server profile");
+  check(start("tool-policy") == ChannelStatus::ok && client.verify_tool_policy() == ChannelStatus::rejected,
+        "reject a config that advertises command execution");
   CodexAccount state{};
   check(start("wrong-id") == ChannelStatus::ok && client.account(state) == ChannelStatus::protocol_error,
         "reject unexpected JSON-RPC response identity");
@@ -88,21 +90,18 @@ void fixture_tests(const fs::path& root, const char* python, const char* fixture
         "report a completed server failure without exposing server error text");
 }
 
-void local_handshake(const fs::path& root, const char* bwrap, const fs::path& native_server) {
+void local_handshake(const fs::path& root, const fs::path& native_server) {
   check(native_server.is_absolute(), "pass an absolute path to the installed native static Codex executable");
-  const auto profile = root / "profile";
-  fs::create_directory(profile);
-  CodexSession client;
-  check(client.connect(root, {bwrap, "--unshare-all", "--die-with-parent", "--clearenv",
-      "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--dir", "/empty",
-      "--bind", profile, "/profile", "--ro-bind", native_server, "/bin/codex",
-      "--setenv", "HOME", "/empty", "--setenv", "CODEX_HOME", "/profile", "--chdir", "/empty",
-      "--", "/bin/codex", "app-server", "--listen", "stdio://"}, "/empty", "/profile") == ChannelStatus::ok,
+  CodexRuntime runtime;
+  check(runtime.start(native_server, root, CodexNetwork::isolated) == ChannelStatus::ok,
       "initialize real app-server in an isolated profile and network namespace");
+  CodexRuntime concurrent;
+  check(concurrent.start(native_server, root, CodexNetwork::isolated) == ChannelStatus::unavailable,
+      "hold an exclusive lease on the managed profile");
   CodexAccount state{};
-  check(client.account(state) == ChannelStatus::ok && state == CodexAccount::signed_out,
+  check(runtime.session().account(state) == ChannelStatus::ok && state == CodexAccount::signed_out,
         "read real signed-out app-server state without refreshing credentials");
-  check(client.run("Offline synthetic trial", {}, {}) == ChannelStatus::ineligible,
+  check(runtime.session().run("Offline synthetic trial", {}, {}) == ChannelStatus::ineligible,
         "keep a real signed-out app-server from receiving prompt data");
 }
 
@@ -111,10 +110,9 @@ void local_handshake(const fs::path& root, const char* bwrap, const fs::path& na
 int main(int argc, char** argv) {
   try {
     Scratch scratch;
-    if (argc == 3) fixture_tests(scratch.directory, argv[1], argv[2]);
-    else if (argc == 4 && std::string_view(argv[1]) == "--local")
-      local_handshake(scratch.directory, argv[2], argv[3]);
-    else throw std::runtime_error("pass Python and fixture, or --local with Bubblewrap and native Codex");
+    check(argc == 3, "pass Python and fixture, or --local with native Codex");
+    if (std::string_view(argv[1]) == "--local") local_handshake(scratch.directory, argv[2]);
+    else fixture_tests(scratch.directory, argv[1], argv[2]);
     return EXIT_SUCCESS;
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

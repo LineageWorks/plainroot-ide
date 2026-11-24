@@ -142,6 +142,7 @@ void Workbench::set_workspace(Path path, int lease, BuildSystem initial) {
   reset_connections();
   reset_github();
 #endif
+  reset_codex();
   nodes_.clear();
   if (root_lease_ >= 0) close(root_lease_);
   root_lease_ = lease;

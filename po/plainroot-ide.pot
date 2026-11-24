@@ -961,3 +961,81 @@ msgstr ""
 
 msgid "GitHub token removed."
 msgstr ""
+
+msgid "Sign in with ChatGPT to send a Codex request."
+msgstr ""
+
+msgid "The isolated Codex profile or runtime is unavailable."
+msgstr ""
+
+msgid "The Codex request timed out."
+msgstr ""
+
+msgid "Codex declined the operation."
+msgstr ""
+
+msgid "The Codex app-server could not complete the operation."
+msgstr ""
+
+msgid "Codex"
+msgstr ""
+
+msgid "ChatGPT account"
+msgstr ""
+
+msgid "Check Codex Sign-in"
+msgstr ""
+
+msgid "Sign In with ChatGPT"
+msgstr ""
+
+msgid "Sign Out of Codex"
+msgstr ""
+
+msgid "Prompt to Codex"
+msgstr ""
+
+msgid "Codex uses your ChatGPT account. Review the text before sending."
+msgstr ""
+
+msgid "Insert Editor Selection"
+msgstr ""
+
+msgid "Codex request"
+msgstr ""
+
+msgid "Send to Codex"
+msgstr ""
+
+msgid "Select up to 32 KiB of editor text that fits in the prompt."
+msgstr ""
+
+msgid "Enter up to 32 KiB of text for Codex."
+msgstr ""
+
+msgid "Send to Codex to approve this text."
+msgstr ""
+
+msgid "Check your Codex sign-in before sending."
+msgstr ""
+
+msgid "Waiting for Codex…"
+msgstr ""
+
+msgid "Opening the Codex profile…"
+msgstr ""
+
+msgid "Enter this code at the displayed address."
+msgstr ""
+
+msgid "Signed out of Codex."
+msgstr ""
+
+msgid "Signed in to Codex."
+msgstr ""
+
+msgid "This Codex profile requires ChatGPT sign-in."
+msgstr ""
+
+msgid "Codex is signed out."
+msgstr ""

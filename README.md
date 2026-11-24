@@ -269,26 +269,66 @@ to decline staging, stage and commit with separate approvals, cancel a push
 review, and verify that a confirmed push stopped when its secret store was
 unavailable. Live GitHub acceptance is a separate opt-in run.
 
-## Verify the Codex app-server client
+## Review a Codex request
 
-The protocol client uses stdio JSONL. The offline fixture verifies device
-sign-in and cancellation, logout, a fresh ephemeral thread, exact text
-submission, streaming, interruption, and refusal of tools and approvals.
-The client checks the returned profile, working directory, and thread policy.
-This is protocol evidence for Gate H. The IDE launcher and user interface
-still need integration and acceptance.
+Set `PLAINROOT_IDE_CODEX_BIN` to the absolute path of a trusted native,
+statically linked Codex executable before launching the IDE. The native
+executable inside the official package is required because the sandbox has
+no host shell or Node runtime. The launcher uses `/usr/bin/bwrap` and
+requires user namespaces. The **Codex** pane appears when the variable is
+set. This integration works independently of `-Dconnections`.
+
+Use **Sign In with ChatGPT** to start device sign-in. Complete it at the
+displayed address in your browser. **Check Codex Sign-in** and **Sign Out of
+Codex** use a network-disabled namespace. App-server manages its credentials
+in the private per-user `plainroot/ide/codex` state directory under
+`XDG_STATE_HOME`. Closing the IDE retains sign-in until you sign out.
+
+Type a prompt or explicitly use **Insert Editor Selection** to add the
+selected text. **Review Request** shows the proposed text. **Send to Codex**
+approves transmission through the signed-in ChatGPT account for one temporary
+thread. **Cancel Request** discards a review or interrupts a running turn.
+The app-server has an empty working directory and inherits neither the
+workspace filesystem nor the desktop session environment. Shell, hooks, web
+search, and app connectors are disabled. Sign-in and approved requests
+allow the sandbox to use the host network.
 
 ~~~sh
 meson test -C build --print-errorlogs 'Offline Codex app-server session, login, streaming, and interruption'
-build/plainroot-ide-codex-session-test --local /usr/bin/bwrap /absolute/path/to/native-static-codex
+build/plainroot-ide-codex-session-test --local /absolute/path/to/native-static-codex
 ~~~
 
-The second command was verified with Codex CLI 0.171.0. It mounts only the
-native executable and a new temporary profile inside a network-disabled
-Bubblewrap namespace, initializes the server, checks the signed-out state,
-and verifies that it receives no user prompt. Managed login and provider
-responses in the first command come from the local protocol fixture.
+The protocol fixture covers device login and cancellation, logout, exact
+text submission, streaming, interruption, and tool and approval refusal.
+The second command exercises the same launcher as the IDE with Codex CLI
+0.171.0 in a fresh network-disabled profile. It verifies the handshake,
+effective tool restrictions, exclusive profile access, and the signed-out
+refusal to submit a prompt.
 [Codex app-server protocol](https://developers.openai.com/codex/app-server)
+
+To exercise the pane with synthetic data, use the staged IDE and catalogs
+from the SDK build. Start it with the static fixture as its Codex executable.
+
+~~~sh
+umask 077
+fixture_dir=$(mktemp -d)
+cc -static -o "$fixture_dir/codex" tests/codex_namespace_fixture.c
+mkdir -p "$fixture_dir/project" "$fixture_dir/state/plainroot/ide/codex"
+printf 'review me' > "$fixture_dir/project/note.txt"
+printf '%s\n' "$fixture_dir/project/note.txt" > "$fixture_dir/state/plainroot/ide/codex/fixture-host-path"
+PLAINROOT_IDE_CODEX_BIN="$fixture_dir/codex" XDG_STATE_HOME="$fixture_dir/state" \
+  build/plainroot-ide "$fixture_dir/project"
+~~~
+
+Check the signed-out state, select the contents of `note.txt`, insert the
+selection, and decline the first review. Sign in using the fixture, then
+review and approve `review me`. Confirm that the response is `Fixture reply`.
+Send `hold`, cancel its turn, and sign out. The fixture records operation
+names in `fixture-operations` and checks that the workspace file, shell, Git,
+and desktop environment are hidden inside the runtime. The installed keyboard
+workflow passed in English at 390×844, German and Russian at 768×1024, and
+Arabic and Hebrew at 1366×768. Live ChatGPT sign-in and response verification
+are a separate opt-in run.
 
 ## Debug a local program
 

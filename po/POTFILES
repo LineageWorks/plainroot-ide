@@ -12,3 +12,4 @@ src/owner_review.cpp
 src/build_setup.cpp
 src/connections.cpp
 src/github_view.cpp
+src/codex_view.cpp
