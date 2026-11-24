@@ -25,7 +25,7 @@ individual acceptance notes.
 | E | The [operation matrix](source-language-matrix.md) records each language. The shared snippet matches C++ source and Markdown fence ranges, real clangd tests unsaved diagnostics, completion, and definition, and the installed 8 MiB fixture records zero IDE analysis calls. [Source checks](README.md#acceptance-checks) |
 | F | `Real GDB local breakpoint, step, locals and termination` checks the native target and stripped and missing-tool cases. The installed debugger repeats the interactive breakpoint, step, local-value, and cancellation workflow. [Debugger checks](README.md#debug-a-local-program) |
 | G | The patch fixture checks local approval, rejection, staleness, cancellation, and recovery. The MCP fixture verifies scoped owner decisions. Installed Designer and Modeler sessions exercised reviewed and canceled drafts, owner acceptance and rejection, staleness, and session close without provider accounts. [Patch and live owner checks](README.md#review-local-edit-proposals) |
-| H | The [isolated provider checks](#gate-h-provider-evidence) passed. Live account and connectivity checks remain open pending opt-in. |
+| H | The [isolated provider checks](#gate-h-provider-evidence) and [optional Memory checks](#gate-h-agent-memory-evidence) passed. Live account and connectivity checks remain open pending opt-in. |
 | I | The real GNU Make and CMake fixtures passed. All twelve generated C and C++ executable and library variants passed their advertised test, install, run, and consumer checks. [Generation and installs](README.md#generate-c-and-c-projects-with-make-or-cmake) |
 
 ## Gate H provider evidence
@@ -41,5 +41,20 @@ Record the IDE and adapter version, profile alias, exact approved scope, result,
 and revocation or sign-out outcome. A GitHub push receipt also records the
 authorized destination and observed commit. Keep credentials, device codes, and
 private content out of the receipt. Each provider run requires explicit opt-in.
-The benchmark for the optional Agent Memory adapter runs independently against
-a disposable store.
+
+## Gate H Agent Memory evidence
+
+The installed IDE at `f87d4ea` ran in a private 1366×768 Wayland session with
+no socket at `$XDG_RUNTIME_DIR/plainroot/agent-memory.sock` and no provider
+account. It opened a synthetic text file by keyboard, edited it, saved it,
+and preserved the exact edit on disk. Repeat the open, edit, and save check
+in the private desktop debug session with an empty Memory runtime directory.
+
+The separate Agent Memory pilot at `fbd73a4` verified bounded recall against
+a disposable store and repository fallback with its socket absent. Memory found
+all nine notes and matched the checked-in handoff's 6/9 score and median
+314 input tokens. The median paired elapsed-time reduction was 4.74 percent.
+The pilot missed the accuracy and efficiency thresholds for an IDE adapter.
+Agent Memory remains an optional standalone handoff workflow. See
+`docs/ide-recall-pilot.md` in the Agent Memory repository for the protocol,
+results, and per-trial evidence.
