@@ -9,6 +9,7 @@
 #include "source_analysis.hpp"
 #ifdef PLAINROOT_IDE_CONNECTIONS
 #include "openai_responses.hpp"
+#include "github.hpp"
 #endif
 
 #include "design/generated/application.hpp"
@@ -55,7 +56,8 @@ class Workbench {
   static int close_requested(void*, plainroot_toolkit_window*);
 
  private:
-  enum class Page { files, editor, preview, output, language, debugger, review, owner, build_setup, connections };
+  enum class Page { files, editor, preview, output, language, debugger, review, owner, build_setup,
+                    connections, github };
   static constexpr uint32_t editor_byte_limit = 8 * 1024 * 1024;
   using Path = std::filesystem::path;
   using Document = std::shared_ptr<plainroot_editor_document>;
@@ -101,6 +103,14 @@ class Workbench {
   void change_openai_key(bool remove);
   void show_connection_text(std::string_view message);
   OpenAIRequest current_openai_request() const;
+  void make_github(plainroot_ui_widget* navigation);
+  void update_github();
+  void reset_github();
+  void review_git_operation(GitOperation action);
+  void confirm_git_operation();
+  enum class GitHubAccountAction { save, remove, check };
+  void github_account_action(GitHubAccountAction action);
+  void show_github_evidence(std::string_view text);
 #endif
   void make_build_setup(plainroot_ui_widget* tasks);
   void reset_build_setup(BuildSystem initial = BuildSystem::meson);
@@ -187,6 +197,14 @@ class Workbench {
     std::string response;
     bool busy = false, showing_response = false;
   } connections_;
+  struct {
+    plainroot_ui_widget *panel = nullptr, *form = nullptr, *profile = nullptr, *key = nullptr,
+        *repository = nullptr, *commit_message = nullptr, *save = nullptr, *remove = nullptr,
+        *check = nullptr, *stage = nullptr, *commit = nullptr, *push = nullptr, *confirm = nullptr,
+        *cancel = nullptr, *message = nullptr, *output = nullptr, *text = nullptr;
+    std::optional<GitReview> review;
+    bool busy = false;
+  } github_;
 #endif
   plainroot_ui_widget* preview_button_ = nullptr;
   plainroot_ui_widget* preview_scroll_ = nullptr;

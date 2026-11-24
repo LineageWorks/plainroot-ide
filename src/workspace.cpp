@@ -140,6 +140,7 @@ void Workbench::set_workspace(Path path, int lease, BuildSystem initial) {
   if (process_.joinable()) process_.request_stop();
 #ifdef PLAINROOT_IDE_CONNECTIONS
   reset_connections();
+  reset_github();
 #endif
   nodes_.clear();
   if (root_lease_ >= 0) close(root_lease_);

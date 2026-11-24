@@ -859,3 +859,105 @@ msgstr ""
 
 msgid "Edit Request"
 msgstr ""
+
+msgid "Git operation completed."
+msgstr ""
+
+msgid "Check the Git request and its inputs."
+msgstr ""
+
+msgid "Git operation declined."
+msgstr ""
+
+msgid "The repository or selected file changed. Review it again."
+msgstr ""
+
+msgid "There are no staged changes to commit."
+msgstr ""
+
+msgid "Open a Git worktree at its root on a branch."
+msgstr ""
+
+msgid "Finish the Git operation already in progress."
+msgstr ""
+
+msgid "The Git operation failed."
+msgstr ""
+
+msgid "This profile has no GitHub token."
+msgstr ""
+
+msgid "GitHub did not accept the request."
+msgstr ""
+
+msgid "Stage Reviewed File"
+msgstr ""
+
+msgid "Create Reviewed Commit"
+msgstr ""
+
+msgid "Push Reviewed Commit"
+msgstr ""
+
+msgid "GitHub"
+msgstr ""
+
+msgid "GitHub personal access token"
+msgstr ""
+
+msgid "Save GitHub Token"
+msgstr ""
+
+msgid "Remove GitHub Token"
+msgstr ""
+
+msgid "Check GitHub Account"
+msgstr ""
+
+msgid "GitHub repository"
+msgstr ""
+
+msgid "Enter the owner and repository name, separated by a slash."
+msgstr ""
+
+msgid "Commit message"
+msgstr ""
+
+msgid "Review File for Staging"
+msgstr ""
+
+msgid "Review Commit"
+msgstr ""
+
+msgid "Review Push"
+msgstr ""
+
+msgid "Preparing Git review…"
+msgstr ""
+
+msgid "Review the selected file before staging it."
+msgstr ""
+
+msgid "Review the exact staged changes and commit message."
+msgstr ""
+
+msgid "Pushing sends this commit and its reachable history to GitHub."
+msgstr ""
+
+msgid "Git operation running…"
+msgstr ""
+
+msgid "Enter a valid profile name and GitHub token."
+msgstr ""
+
+msgid "Checking GitHub account…"
+msgstr ""
+
+msgid "GitHub account verified."
+msgstr ""
+
+msgid "GitHub token saved."
+msgstr ""
+
+msgid "GitHub token removed."
+msgstr ""

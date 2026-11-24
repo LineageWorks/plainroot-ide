@@ -1,8 +1,10 @@
 #pragma once
 
 #include <filesystem>
+#include <optional>
 #include <stop_token>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace plainroot::ide {
@@ -18,6 +20,7 @@ struct ProcessResult {
 
 ProcessResult run_process(const std::filesystem::path& directory,
                           const std::vector<std::string>& arguments,
-                          std::stop_token stop = {});
+                          std::stop_token stop = {},
+                          std::optional<std::string_view> input = {});
 
 }  // namespace plainroot::ide

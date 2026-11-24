@@ -859,3 +859,105 @@ msgstr "נוצר חיבור למאגר הסודות של שולחן העבודה
 
 msgid "Edit Request"
 msgstr "עריכת בקשה"
+
+msgid "Git operation completed."
+msgstr "פעולת Git הושלמה."
+
+msgid "Check the Git request and its inputs."
+msgstr "יש לבדוק את בקשת Git ואת הקלט שלה."
+
+msgid "Git operation declined."
+msgstr "פעולת Git נדחתה."
+
+msgid "The repository or selected file changed. Review it again."
+msgstr "המאגר או הקובץ שנבחר השתנו. יש לסקור את הפעולה שוב."
+
+msgid "There are no staged changes to commit."
+msgstr "אין שינויים שהוכנו לקומיט."
+
+msgid "Open a Git worktree at its root on a branch."
+msgstr "יש לפתוח את תיקיית השורש של עץ עבודה של Git שבו נבחר ענף."
+
+msgid "Finish the Git operation already in progress."
+msgstr "יש להשלים תחילה את פעולת Git שכבר מתבצעת."
+
+msgid "The Git operation failed."
+msgstr "פעולת Git נכשלה."
+
+msgid "This profile has no GitHub token."
+msgstr "לפרופיל הזה אין אסימון GitHub."
+
+msgid "GitHub did not accept the request."
+msgstr "הבקשה נדחתה על ידי GitHub."
+
+msgid "Stage Reviewed File"
+msgstr "הכנת הקובץ שנסקר"
+
+msgid "Create Reviewed Commit"
+msgstr "יצירת הקומיט שנסקר"
+
+msgid "Push Reviewed Commit"
+msgstr "דחיפת הקומיט שנסקר"
+
+msgid "GitHub"
+msgstr "GitHub"
+
+msgid "GitHub personal access token"
+msgstr "אסימון גישה אישי של GitHub"
+
+msgid "Save GitHub Token"
+msgstr "שמירת אסימון GitHub"
+
+msgid "Remove GitHub Token"
+msgstr "הסרת אסימון GitHub"
+
+msgid "Check GitHub Account"
+msgstr "בדיקת חשבון GitHub"
+
+msgid "GitHub repository"
+msgstr "מאגר GitHub"
+
+msgid "Enter the owner and repository name, separated by a slash."
+msgstr "יש להזין את שם הבעלים ואת שם המאגר ולהפריד ביניהם בלוכסן."
+
+msgid "Commit message"
+msgstr "הודעת קומיט"
+
+msgid "Review File for Staging"
+msgstr "סקירת קובץ לפני הכנה"
+
+msgid "Review Commit"
+msgstr "סקירת קומיט"
+
+msgid "Review Push"
+msgstr "סקירת דחיפה"
+
+msgid "Preparing Git review…"
+msgstr "מתבצעת הכנה לסקירת Git…"
+
+msgid "Review the selected file before staging it."
+msgstr "יש לסקור את הקובץ שנבחר לפני הכנתו."
+
+msgid "Review the exact staged changes and commit message."
+msgstr "יש לסקור את השינויים שהוכנו ואת הודעת הקומיט בנוסחם המדויק."
+
+msgid "Pushing sends this commit and its reachable history to GitHub."
+msgstr "הדחיפה שולחת ל־GitHub את הקומיט הזה ואת ההיסטוריה הנגישה ממנו."
+
+msgid "Git operation running…"
+msgstr "פעולת Git מתבצעת…"
+
+msgid "Enter a valid profile name and GitHub token."
+msgstr "יש להזין שם פרופיל ואסימון GitHub תקינים."
+
+msgid "Checking GitHub account…"
+msgstr "מתבצעת בדיקה של חשבון GitHub…"
+
+msgid "GitHub account verified."
+msgstr "חשבון GitHub אומת."
+
+msgid "GitHub token saved."
+msgstr "אסימון GitHub נשמר."
+
+msgid "GitHub token removed."
+msgstr "אסימון GitHub הוסר."

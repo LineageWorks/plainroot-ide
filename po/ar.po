@@ -859,3 +859,105 @@ msgstr "جارٍ الاتصال بمخزن الأسرار لسطح المكتب�
 
 msgid "Edit Request"
 msgstr "تحرير الطلب"
+
+msgid "Git operation completed."
+msgstr "اكتملت عملية Git."
+
+msgid "Check the Git request and its inputs."
+msgstr "تحقّق من طلب Git ومدخلاته."
+
+msgid "Git operation declined."
+msgstr "رُفضت عملية Git."
+
+msgid "The repository or selected file changed. Review it again."
+msgstr "تغيّر المستودع أو الملف المحدد. راجع العملية مجددًا."
+
+msgid "There are no staged changes to commit."
+msgstr "لا توجد تغييرات مجهّزة للإيداع."
+
+msgid "Open a Git worktree at its root on a branch."
+msgstr "افتح المجلد الجذر لشجرة عمل Git على أحد الفروع."
+
+msgid "Finish the Git operation already in progress."
+msgstr "أكمِل عملية Git الجارية أولًا."
+
+msgid "The Git operation failed."
+msgstr "فشلت عملية Git."
+
+msgid "This profile has no GitHub token."
+msgstr "لا يوجد رمز وصول إلى GitHub لهذا الملف الشخصي."
+
+msgid "GitHub did not accept the request."
+msgstr "رفض GitHub الطلب."
+
+msgid "Stage Reviewed File"
+msgstr "تجهيز الملف المراجَع"
+
+msgid "Create Reviewed Commit"
+msgstr "إنشاء الإيداع المراجَع"
+
+msgid "Push Reviewed Commit"
+msgstr "دفع الإيداع المراجَع"
+
+msgid "GitHub"
+msgstr "GitHub"
+
+msgid "GitHub personal access token"
+msgstr "رمز الوصول الشخصي إلى GitHub"
+
+msgid "Save GitHub Token"
+msgstr "حفظ رمز GitHub"
+
+msgid "Remove GitHub Token"
+msgstr "إزالة رمز GitHub"
+
+msgid "Check GitHub Account"
+msgstr "التحقق من حساب GitHub"
+
+msgid "GitHub repository"
+msgstr "مستودع GitHub"
+
+msgid "Enter the owner and repository name, separated by a slash."
+msgstr "أدخِل اسم المالك واسم المستودع وافصل بينهما بشرطة مائلة."
+
+msgid "Commit message"
+msgstr "رسالة الإيداع"
+
+msgid "Review File for Staging"
+msgstr "مراجعة الملف للتجهيز"
+
+msgid "Review Commit"
+msgstr "مراجعة الإيداع"
+
+msgid "Review Push"
+msgstr "مراجعة الدفع"
+
+msgid "Preparing Git review…"
+msgstr "جارٍ إعداد مراجعة Git…"
+
+msgid "Review the selected file before staging it."
+msgstr "راجع الملف المحدد قبل تجهيزه."
+
+msgid "Review the exact staged changes and commit message."
+msgstr "راجع التغييرات المجهّزة ورسالة الإيداع كما ستُسجّل."
+
+msgid "Pushing sends this commit and its reachable history to GitHub."
+msgstr "يرسل الدفع هذا الإيداع وسجله المتاح إلى GitHub."
+
+msgid "Git operation running…"
+msgstr "عملية Git جارية…"
+
+msgid "Enter a valid profile name and GitHub token."
+msgstr "أدخِل اسم ملف شخصي ورمز GitHub صالحين."
+
+msgid "Checking GitHub account…"
+msgstr "جارٍ التحقق من حساب GitHub…"
+
+msgid "GitHub account verified."
+msgstr "تم التحقق من حساب GitHub."
+
+msgid "GitHub token saved."
+msgstr "حُفظ رمز GitHub."
+
+msgid "GitHub token removed."
+msgstr "أُزيل رمز GitHub."

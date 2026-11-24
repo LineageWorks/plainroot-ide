@@ -8,6 +8,7 @@
 #include <fcntl.h>
 #include <poll.h>
 #include <spawn.h>
+#include <sys/mman.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -27,11 +28,28 @@ struct Pipe {
   }
 };
 
+struct InputFile {
+  int fd = -1;
+  ~InputFile() { if (fd >= 0) close(fd); }
+
+  int fill(std::string_view input) {
+    fd = memfd_create("plainroot-ide-task-input", MFD_CLOEXEC);
+    if (fd < 0) return errno;
+    while (!input.empty()) {
+      const auto written = write(fd, input.data(), input.size());
+      if (written < 0 && errno == EINTR) continue;
+      if (written <= 0) return written < 0 ? errno : EIO;
+      input.remove_prefix(static_cast<size_t>(written));
+    }
+    return lseek(fd, 0, SEEK_SET) < 0 ? errno : 0;
+  }
+};
+
 }  // namespace
 
 ProcessResult run_process(const std::filesystem::path& directory,
                           const std::vector<std::string>& arguments,
-                          std::stop_token stop) {
+                          std::stop_token stop, std::optional<std::string_view> input) {
   ProcessResult result;
   if (stop.stop_requested()) {
     result.canceled = true;
@@ -45,6 +63,9 @@ ProcessResult run_process(const std::filesystem::path& directory,
   std::vector<char*> argv;
   for (const auto& argument : arguments) argv.push_back(const_cast<char*>(argument.c_str()));
   argv.push_back(nullptr);
+
+  InputFile stdin_file;
+  if (input && (result.spawn_error = stdin_file.fill(*input))) return result;
 
   Pipe pipe;
   if (pipe2(pipe.fd, O_CLOEXEC) < 0 ||
@@ -64,7 +85,9 @@ ProcessResult run_process(const std::filesystem::path& directory,
   }
   pid_t child = -1;
   if (!(result.spawn_error = posix_spawn_file_actions_addchdir_np(&actions, directory.c_str())) &&
-      !(result.spawn_error = posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null", O_RDONLY, 0)) &&
+      !(result.spawn_error = input
+          ? posix_spawn_file_actions_adddup2(&actions, stdin_file.fd, STDIN_FILENO)
+          : posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null", O_RDONLY, 0)) &&
       !(result.spawn_error = posix_spawn_file_actions_adddup2(&actions, pipe.fd[1], STDOUT_FILENO)) &&
       !(result.spawn_error = posix_spawn_file_actions_adddup2(&actions, pipe.fd[1], STDERR_FILENO)) &&
       !(result.spawn_error = posix_spawnattr_setpgroup(&attributes, 0)) &&

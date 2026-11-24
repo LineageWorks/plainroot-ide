@@ -21,10 +21,12 @@ glib = dependency('glib-2.0')
 net = dependency('plainroot-net', version: '>= 0.1.0', method: 'pkg-config', required: get_option('connections'))
 secret = dependency('libsecret-1', version: '>= 0.19.0', method: 'pkg-config', required: get_option('connections'))
 connection_sources = []
+github_sources = []
 connection_deps = []
 connection_args = []
 if net.found() and secret.found()
   connection_sources = files('src/credentials.cpp', 'src/openai_responses.cpp')
+  github_sources = files('src/git_review.cpp', 'src/github.cpp')
   connection_deps = [net, secret]
   connection_args = ['-DPLAINROOT_IDE_CONNECTIONS']
 endif
@@ -77,7 +79,7 @@ executable(
                          'src/source_task.cpp', 'src/source_tool_actions.cpp', 'src/source_document.cpp',
                          'src/debug_tools.cpp', 'src/debug_worker.cpp', 'src/review_tools.cpp',
                          'src/owner_review.cpp') + clangd_sources + debug_protocol + patch_sources + owner_protocol +
-                         connection_sources + files('src/connections.cpp'),
+                         connection_sources + github_sources + files('src/connections.cpp', 'src/github_view.cpp'),
   dependencies: project_dependencies + [toolkit, ui, i18n, document, source, markdown] + connection_deps,
   cpp_args: connection_args,
   install: true,
@@ -239,6 +241,17 @@ if connection_deps.length() > 0
   )
   test('Isolated OpenAI streaming, cancellation and credential removal', python,
     args: [files('tests/openai_fixture.py'), responses_test], timeout: 20)
+  if find_program('git', required: false).found()
+    git_review_test = executable(
+      'plainroot-ide-git-review-test',
+      github_sources + files('src/process.cpp', 'src/credentials.cpp', 'tests/git_review.cpp'),
+      include_directories: include_directories('src'),
+      dependencies: connection_deps + [json, threads],
+    )
+    test('Separate approvals for Git stage, commit and push', git_review_test)
+    test('Isolated GitHub account lookup and revoked token', python,
+      args: [files('tests/github_account_fixture.py'), git_review_test], timeout: 20)
+  endif
   bus_session = find_program('dbus-run-session', required: false)
   if bus_session.found()
     empty_services = meson.current_build_dir() / 'empty-secret-services'
@@ -248,5 +261,10 @@ if connection_deps.length() > 0
       env: private_secret_env, timeout: 15)
     test('Provider secret store unavailable', bus_session,
       args: ['--', responses_test, '--absent'], env: private_secret_env, timeout: 15)
+    if find_program('git', required: false).found()
+      test('GitHub push credential and reviewed destination isolation', bus_session,
+        args: ['--', python.full_path(), files('tests/github_push_fixture.py', 'tests/secret_service_fixture.py'),
+               git_review_test], env: private_secret_env, timeout: 20)
+    endif
   endif
 endif

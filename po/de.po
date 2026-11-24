@@ -859,3 +859,105 @@ msgstr "Verbindung zum Schlüsselspeicher wird hergestellt…"
 
 msgid "Edit Request"
 msgstr "Anfrage bearbeiten"
+
+msgid "Git operation completed."
+msgstr "Git-Vorgang abgeschlossen."
+
+msgid "Check the Git request and its inputs."
+msgstr "Prüfen Sie die Git-Anfrage und ihre Eingaben."
+
+msgid "Git operation declined."
+msgstr "Git-Vorgang abgelehnt."
+
+msgid "The repository or selected file changed. Review it again."
+msgstr "Das Repository oder die ausgewählte Datei wurde geändert. Prüfen Sie den Vorgang erneut."
+
+msgid "There are no staged changes to commit."
+msgstr "Es sind keine Änderungen zum Commit vorgemerkt."
+
+msgid "Open a Git worktree at its root on a branch."
+msgstr "Öffnen Sie das Stammverzeichnis eines ausgecheckten Git-Zweigs."
+
+msgid "Finish the Git operation already in progress."
+msgstr "Schließen Sie zuerst den laufenden Git-Vorgang ab."
+
+msgid "The Git operation failed."
+msgstr "Der Git-Vorgang ist fehlgeschlagen."
+
+msgid "This profile has no GitHub token."
+msgstr "Für dieses Profil ist kein GitHub-Token gespeichert."
+
+msgid "GitHub did not accept the request."
+msgstr "GitHub hat die Anfrage abgelehnt."
+
+msgid "Stage Reviewed File"
+msgstr "Geprüfte Datei vormerken"
+
+msgid "Create Reviewed Commit"
+msgstr "Geprüften Commit erstellen"
+
+msgid "Push Reviewed Commit"
+msgstr "Geprüften Commit übertragen"
+
+msgid "GitHub"
+msgstr "GitHub"
+
+msgid "GitHub personal access token"
+msgstr "Persönlicher GitHub-Zugriffstoken"
+
+msgid "Save GitHub Token"
+msgstr "GitHub-Token speichern"
+
+msgid "Remove GitHub Token"
+msgstr "GitHub-Token entfernen"
+
+msgid "Check GitHub Account"
+msgstr "GitHub-Konto prüfen"
+
+msgid "GitHub repository"
+msgstr "GitHub-Repository"
+
+msgid "Enter the owner and repository name, separated by a slash."
+msgstr "Geben Sie den Eigentümer und den Repository-Namen mit einem Schrägstrich dazwischen ein."
+
+msgid "Commit message"
+msgstr "Commit-Nachricht"
+
+msgid "Review File for Staging"
+msgstr "Datei zum Vormerken prüfen"
+
+msgid "Review Commit"
+msgstr "Commit prüfen"
+
+msgid "Review Push"
+msgstr "Übertragung prüfen"
+
+msgid "Preparing Git review…"
+msgstr "Git-Vorschau wird vorbereitet…"
+
+msgid "Review the selected file before staging it."
+msgstr "Prüfen Sie die ausgewählte Datei vor dem Vormerken."
+
+msgid "Review the exact staged changes and commit message."
+msgstr "Prüfen Sie die vorgemerkten Änderungen und die Commit-Nachricht."
+
+msgid "Pushing sends this commit and its reachable history to GitHub."
+msgstr "Die Übertragung sendet diesen Commit und seinen erreichbaren Verlauf an GitHub."
+
+msgid "Git operation running…"
+msgstr "Git-Vorgang läuft…"
+
+msgid "Enter a valid profile name and GitHub token."
+msgstr "Geben Sie einen gültigen Profilnamen und GitHub-Token ein."
+
+msgid "Checking GitHub account…"
+msgstr "GitHub-Konto wird geprüft…"
+
+msgid "GitHub account verified."
+msgstr "GitHub-Konto bestätigt."
+
+msgid "GitHub token saved."
+msgstr "GitHub-Token gespeichert."
+
+msgid "GitHub token removed."
+msgstr "GitHub-Token entfernt."

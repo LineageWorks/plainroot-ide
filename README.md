@@ -227,6 +227,48 @@ English at 390×844, German and Russian at 768×1024, and Arabic and Hebrew at
 removed a synthetic key, then verified the next send stopped at the missing
 key. The local-only configuration built without linking either library.
 
+## Review Git operations and connect a GitHub profile
+
+Open a Git worktree at its root and select **GitHub**. **Review File for
+Staging** displays the selected saved UTF-8 file up to 128 KiB. **Stage Reviewed File**
+stages the displayed bytes and leaves the other staged paths in place.
+**Review Commit** shows the staged changes and commit message.
+**Create Reviewed Commit** uses that snapshot and the configured Git author.
+The adapter disables repository hooks for these operations.
+
+To connect an account, save a GitHub personal access token under a profile
+name. **Check GitHub Account** reads the identity for that profile. **Remove
+GitHub Token** deletes its local credential.
+[GitHub personal access token documentation](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+
+Enter `owner/repository` and choose **Review Push**. The preview shows the
+destination, profile, branch, and exact commit. **Push Reviewed Commit**
+pushes that commit and its reachable history to the named GitHub repository
+using HTTPS. Git enforces its normal fast-forward rules. Use **Cancel Request**
+to discard a review. Changing the selected file, index, or branch invalidates
+the corresponding review.
+
+```sh
+meson test -C build --print-errorlogs \
+  'Separate approvals for Git stage, commit and push' \
+  'Isolated GitHub account lookup and revoked token' \
+  'GitHub push credential and reviewed destination isolation'
+```
+
+The Git fixture preserves unrelated index entries, verifies the commit author
+and message, rejects the wrong approval and stale review, then pushes to a
+disposable bare repository. The loopback and private D-Bus fixtures verify
+the authenticated account, a rejected token, removal, and the destination
+and commit passed to the push transport. The push fixture verifies Git reads
+the token exclusively from the ephemeral authorization configuration. These
+tests use Git 2.54.0 and synthetic credentials.
+
+Installed keyboard checks passed in English at 390×844, German and Russian
+at 768×1024, and Arabic and Hebrew at 1366×768. Each used an independent worktree
+to decline staging, stage and commit with separate approvals, cancel a push
+review, and verify that a confirmed push stopped when its secret store was
+unavailable. Live GitHub acceptance is a separate opt-in run.
+
 ## Debug a local program
 
 Select the **Debug** build profile, configure it, and build the project.

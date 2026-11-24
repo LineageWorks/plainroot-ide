@@ -859,3 +859,105 @@ msgstr "Подключение к хранилищу секретов рабоч
 
 msgid "Edit Request"
 msgstr "Изменить запрос"
+
+msgid "Git operation completed."
+msgstr "Операция Git завершена."
+
+msgid "Check the Git request and its inputs."
+msgstr "Проверьте запрос Git и его параметры."
+
+msgid "Git operation declined."
+msgstr "Операция Git отклонена."
+
+msgid "The repository or selected file changed. Review it again."
+msgstr "Репозиторий или выбранный файл изменился. Проверьте операцию ещё раз."
+
+msgid "There are no staged changes to commit."
+msgstr "Нет подготовленных изменений для коммита."
+
+msgid "Open a Git worktree at its root on a branch."
+msgstr "Откройте корень рабочего дерева Git с выбранной веткой."
+
+msgid "Finish the Git operation already in progress."
+msgstr "Завершите уже начатую операцию Git."
+
+msgid "The Git operation failed."
+msgstr "Операция Git завершилась ошибкой."
+
+msgid "This profile has no GitHub token."
+msgstr "Для этого профиля не сохранён токен GitHub."
+
+msgid "GitHub did not accept the request."
+msgstr "GitHub отклонил запрос."
+
+msgid "Stage Reviewed File"
+msgstr "Подготовить проверенный файл"
+
+msgid "Create Reviewed Commit"
+msgstr "Создать проверенный коммит"
+
+msgid "Push Reviewed Commit"
+msgstr "Отправить проверенный коммит"
+
+msgid "GitHub"
+msgstr "GitHub"
+
+msgid "GitHub personal access token"
+msgstr "Персональный токен доступа GitHub"
+
+msgid "Save GitHub Token"
+msgstr "Сохранить токен GitHub"
+
+msgid "Remove GitHub Token"
+msgstr "Удалить токен GitHub"
+
+msgid "Check GitHub Account"
+msgstr "Проверить аккаунт GitHub"
+
+msgid "GitHub repository"
+msgstr "Репозиторий GitHub"
+
+msgid "Enter the owner and repository name, separated by a slash."
+msgstr "Введите владельца и имя репозитория через косую черту."
+
+msgid "Commit message"
+msgstr "Сообщение коммита"
+
+msgid "Review File for Staging"
+msgstr "Проверить файл перед подготовкой"
+
+msgid "Review Commit"
+msgstr "Проверить коммит"
+
+msgid "Review Push"
+msgstr "Проверить отправку"
+
+msgid "Preparing Git review…"
+msgstr "Подготовка проверки Git…"
+
+msgid "Review the selected file before staging it."
+msgstr "Проверьте выбранный файл перед подготовкой."
+
+msgid "Review the exact staged changes and commit message."
+msgstr "Проверьте точные подготовленные изменения и сообщение коммита."
+
+msgid "Pushing sends this commit and its reachable history to GitHub."
+msgstr "При отправке в GitHub передаётся этот коммит и вся доступная из него история."
+
+msgid "Git operation running…"
+msgstr "Выполняется операция Git…"
+
+msgid "Enter a valid profile name and GitHub token."
+msgstr "Введите допустимое имя профиля и токен GitHub."
+
+msgid "Checking GitHub account…"
+msgstr "Проверка аккаунта GitHub…"
+
+msgid "GitHub account verified."
+msgstr "Аккаунт GitHub подтверждён."
+
+msgid "GitHub token saved."
+msgstr "Токен GitHub сохранён."
+
+msgid "GitHub token removed."
+msgstr "Токен GitHub удалён."
