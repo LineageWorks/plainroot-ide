@@ -138,6 +138,9 @@ void Workbench::set_workspace(Path path, int lease, BuildSystem initial) {
   (void)plainroot_ui_widget_set_text_v1(language_.interpreter, "python3", 7);
   (void)plainroot_ui_widget_set_text_v1(language_.recipe, "", 0);
   if (process_.joinable()) process_.request_stop();
+#ifdef PLAINROOT_IDE_CONNECTIONS
+  reset_connections();
+#endif
   nodes_.clear();
   if (root_lease_ >= 0) close(root_lease_);
   root_lease_ = lease;

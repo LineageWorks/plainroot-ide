@@ -766,3 +766,96 @@ msgstr "לא ניתן לקרוא את המטא־נתונים של בניית CMa
 
 msgid "Export a compilation database when configuring CMake."
 msgstr "יש לייצא מסד פקודות הידור בעת הגדרת CMake."
+
+msgid "API key removed."
+msgstr "מפתח ה־API הוסר."
+
+msgid "API key saved."
+msgstr "מפתח ה־API נשמר."
+
+msgid "This profile has no API key."
+msgstr "לפרופיל הזה אין מפתח API."
+
+msgid "The desktop secret store is unavailable or locked."
+msgstr "מאגר הסודות של שולחן העבודה אינו זמין או נעול."
+
+msgid "Request canceled."
+msgstr "הבקשה בוטלה."
+
+msgid "Enter a valid profile name and API key."
+msgstr "יש להזין שם פרופיל ומפתח API תקינים."
+
+msgid "Response complete."
+msgstr "התשובה התקבלה במלואה."
+
+msgid "OpenAI rejected this API key."
+msgstr "המפתח הזה נדחה על ידי OpenAI."
+
+msgid "Check the profile name, model, and prompt."
+msgstr "יש לבדוק את שם הפרופיל, המודל וההנחיה."
+
+msgid "OpenAI returned an incomplete or invalid stream."
+msgstr "הזרם שהתקבל מ־OpenAI חלקי או שגוי."
+
+msgid "The response exceeded the display limit."
+msgstr "התשובה חרגה ממגבלת התצוגה."
+
+msgid "OpenAI could not complete the request."
+msgstr "לא היה באפשרות OpenAI להשלים את הבקשה."
+
+msgid "The connection to OpenAI failed."
+msgstr "החיבור ל־OpenAI נכשל."
+
+msgid "OpenAI"
+msgstr "OpenAI"
+
+msgid "Review the edited request before sending."
+msgstr "יש לבדוק את הבקשה הערוכה לפני השליחה."
+
+msgid "Profile name"
+msgstr "שם פרופיל"
+
+msgid "OpenAI API key"
+msgstr "מפתח API של OpenAI"
+
+msgid "API key"
+msgstr "מפתח API"
+
+msgid "Save API Key"
+msgstr "שמירת מפתח API"
+
+msgid "Remove API Key"
+msgstr "הסרת מפתח API"
+
+msgid "OpenAI model ID"
+msgstr "מזהה מודל של OpenAI"
+
+msgid "Prompt to OpenAI"
+msgstr "הנחיה ל־OpenAI"
+
+msgid "Review the prompt and model before sending them to OpenAI."
+msgstr "יש לבדוק את ההנחיה ואת המודל לפני שליחתם ל־OpenAI."
+
+msgid "OpenAI request"
+msgstr "בקשת OpenAI"
+
+msgid "Review Request"
+msgstr "סקירת בקשה"
+
+msgid "Send to OpenAI"
+msgstr "שליחה ל־OpenAI"
+
+msgid "Cancel Request"
+msgstr "ביטול בקשה"
+
+msgid "Send to OpenAI to approve this request."
+msgstr "אפשר לאשר את הבקשה באמצעות ״שליחה ל־OpenAI״."
+
+msgid "Waiting for OpenAI…"
+msgstr "ממתין ל־OpenAI…"
+
+msgid "Contacting the desktop secret store…"
+msgstr "נוצר חיבור למאגר הסודות של שולחן העבודה…"
+
+msgid "Edit Request"
+msgstr "עריכת בקשה"

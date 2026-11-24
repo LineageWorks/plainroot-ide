@@ -191,6 +191,42 @@ representative Make and CMake targets in English at 390×844, German and
 Russian at 768×1024, and Arabic and Hebrew at 1366×768. The right-to-left
 flows checked the C++ language label and preview paths in reading order.
 
+## Send a direct OpenAI request
+
+Build with `-Dconnections=enabled` and the installed `plainroot-net` SDK and
+`libsecret-1`. In **OpenAI**, choose a profile name and save its API key in
+the desktop's default Secret Service collection. Use **Remove API Key** to
+delete the local key for the selected profile. Replacing a key uses the same
+profile name. Use `-Dconnections=disabled` for a local-only build.
+
+Enter an OpenAI model ID and a prompt. **Review Request** displays the
+destination, profile, model and prompt. **Send to OpenAI** authorizes that
+request and streams the reply into the pane. **Cancel Request** discards the
+review or stops the local stream. The request uses the entered prompt and model,
+sets `store: false`, and requests up to 2,048 output tokens. The IDE keeps the
+displayed reply in the current session.
+[OpenAI Responses API](https://developers.openai.com/api/docs/guides/streaming-responses)
+
+```sh
+meson test -C build --print-errorlogs \
+  'Isolated OpenAI streaming, cancellation and credential removal' \
+  'Secret Service provider isolation and removal' \
+  'Provider secret store unavailable'
+```
+
+The loopback test checks streaming over the installed network library,
+cancellation, rejected credentials, redirect handling, and absent credentials.
+The private D-Bus fixtures exercise provider-scoped saving, replacement,
+lookup and removal, plus a session without Secret Service. They use synthetic
+keys and prompts. Live provider verification is a separate opt-in run.
+
+The installed SDK check used `plainroot-net` 0.1.0 and libsecret 0.21.7.
+Keyboard review, cancellation, and the unavailable-store state passed in
+English at 390×844, German and Russian at 768×1024, and Arabic and Hebrew at
+1366×768. The laptop run with a disposable Secret Service also saved and
+removed a synthetic key, then verified the next send stopped at the missing
+key. The local-only configuration built without linking either library.
+
 ## Debug a local program
 
 Select the **Debug** build profile, configure it, and build the project.

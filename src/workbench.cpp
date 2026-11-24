@@ -285,6 +285,9 @@ bool Workbench::initialize(const char* language) {
   refresh_debug_panel();
   make_review_panel(navigation);
   make_owner_panel();
+#ifdef PLAINROOT_IDE_CONNECTIONS
+  make_connections(navigation);
+#endif
 
   auto* tasks = plainroot_ui_toolbar_create_v1(context_, _("Project tasks"), length(_("Project tasks")), 0);
   project_tasks_ = tasks;
@@ -426,6 +429,9 @@ void Workbench::update() {
   update_debug_controls();
   update_review_controls();
   update_owner_controls();
+#ifdef PLAINROOT_IDE_CONNECTIONS
+  update_connections();
+#endif
   if (file_ready) {
     const Path path(plainroot_editor_document_path_v1(document_.get()));
     text(filename_, display_text(path.filename().string()) + (dirty ? " *" : ""));
@@ -441,7 +447,7 @@ void Workbench::show(Page page) {
   if (page != Page::language) (void)plainroot_ui_menu_set_open_v1(language_.mode_menu, 0);
   page_ = page;
   const bool dedicated = page == Page::debugger || page == Page::review || page == Page::owner ||
-      page == Page::build_setup;
+      page == Page::build_setup || page == Page::connections;
   visible(tree_panel_, page == Page::files || (!compact_ && !dedicated));
   visible(document_panel_, page == Page::editor || page == Page::preview || (!compact_ && page == Page::files));
   visible(editor_, page != Page::preview);
@@ -452,6 +458,9 @@ void Workbench::show(Page page) {
   visible(review_.panel, page == Page::review);
   visible(owner_review_.panel, page == Page::owner);
   visible(build_setup_.panel, page == Page::build_setup);
+#ifdef PLAINROOT_IDE_CONNECTIONS
+  visible(connections_.panel, page == Page::connections);
+#endif
   visible(project_tasks_, !dedicated && (!compact_ || page != Page::language));
   if (window_) (void)plainroot_toolkit_window_request_redraw(window_);
 }

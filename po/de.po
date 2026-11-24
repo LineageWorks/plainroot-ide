@@ -766,3 +766,96 @@ msgstr "Die Metadaten des ausgewählten CMake-Builds konnten nicht gelesen werde
 
 msgid "Export a compilation database when configuring CMake."
 msgstr "Exportieren Sie beim Konfigurieren von CMake eine Kompilierungsdatenbank."
+
+msgid "API key removed."
+msgstr "API-Schlüssel entfernt."
+
+msgid "API key saved."
+msgstr "API-Schlüssel gespeichert."
+
+msgid "This profile has no API key."
+msgstr "Für dieses Profil ist kein API-Schlüssel gespeichert."
+
+msgid "The desktop secret store is unavailable or locked."
+msgstr "Der Schlüsselspeicher des Desktops ist nicht verfügbar oder gesperrt."
+
+msgid "Request canceled."
+msgstr "Anfrage abgebrochen."
+
+msgid "Enter a valid profile name and API key."
+msgstr "Geben Sie einen gültigen Profilnamen und API-Schlüssel ein."
+
+msgid "Response complete."
+msgstr "Antwort vollständig."
+
+msgid "OpenAI rejected this API key."
+msgstr "OpenAI hat diesen API-Schlüssel abgelehnt."
+
+msgid "Check the profile name, model, and prompt."
+msgstr "Prüfen Sie den Profilnamen, das Modell und die Eingabe."
+
+msgid "OpenAI returned an incomplete or invalid stream."
+msgstr "OpenAI hat einen unvollständigen oder ungültigen Datenstrom zurückgegeben."
+
+msgid "The response exceeded the display limit."
+msgstr "Die Antwort überschreitet das Anzeigelimit."
+
+msgid "OpenAI could not complete the request."
+msgstr "OpenAI konnte die Anfrage nicht abschließen."
+
+msgid "The connection to OpenAI failed."
+msgstr "Die Verbindung zu OpenAI ist fehlgeschlagen."
+
+msgid "OpenAI"
+msgstr "OpenAI"
+
+msgid "Review the edited request before sending."
+msgstr "Prüfen Sie die geänderte Anfrage vor dem Senden."
+
+msgid "Profile name"
+msgstr "Profilname"
+
+msgid "OpenAI API key"
+msgstr "OpenAI-API-Schlüssel"
+
+msgid "API key"
+msgstr "API-Schlüssel"
+
+msgid "Save API Key"
+msgstr "API-Schlüssel speichern"
+
+msgid "Remove API Key"
+msgstr "API-Schlüssel entfernen"
+
+msgid "OpenAI model ID"
+msgstr "OpenAI-Modell-ID"
+
+msgid "Prompt to OpenAI"
+msgstr "Eingabe für OpenAI"
+
+msgid "Review the prompt and model before sending them to OpenAI."
+msgstr "Prüfen Sie die Eingabe und das Modell vor dem Senden an OpenAI."
+
+msgid "OpenAI request"
+msgstr "OpenAI-Anfrage"
+
+msgid "Review Request"
+msgstr "Anfrage prüfen"
+
+msgid "Send to OpenAI"
+msgstr "An OpenAI senden"
+
+msgid "Cancel Request"
+msgstr "Anfrage abbrechen"
+
+msgid "Send to OpenAI to approve this request."
+msgstr "Bestätigen Sie die Anfrage mit „An OpenAI senden“."
+
+msgid "Waiting for OpenAI…"
+msgstr "Warten auf OpenAI…"
+
+msgid "Contacting the desktop secret store…"
+msgstr "Verbindung zum Schlüsselspeicher wird hergestellt…"
+
+msgid "Edit Request"
+msgstr "Anfrage bearbeiten"

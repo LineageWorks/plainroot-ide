@@ -1,0 +1,2 @@
+option('connections', type: 'feature', value: 'auto',
+       description: 'Provider connections through the installed network SDK and Secret Service')

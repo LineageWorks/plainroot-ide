@@ -7,6 +7,9 @@
 #include "debug_worker.hpp"
 #include "language_worker.hpp"
 #include "source_analysis.hpp"
+#ifdef PLAINROOT_IDE_CONNECTIONS
+#include "openai_responses.hpp"
+#endif
 
 #include "design/generated/application.hpp"
 
@@ -52,7 +55,7 @@ class Workbench {
   static int close_requested(void*, plainroot_toolkit_window*);
 
  private:
-  enum class Page { files, editor, preview, output, language, debugger, review, owner, build_setup };
+  enum class Page { files, editor, preview, output, language, debugger, review, owner, build_setup, connections };
   static constexpr uint32_t editor_byte_limit = 8 * 1024 * 1024;
   using Path = std::filesystem::path;
   using Document = std::shared_ptr<plainroot_editor_document>;
@@ -89,6 +92,16 @@ class Workbench {
   void update_project_form();
   void preview_project();
   void create_project();
+#ifdef PLAINROOT_IDE_CONNECTIONS
+  void make_connections(plainroot_ui_widget* navigation);
+  void update_connections();
+  void reset_connections();
+  void review_openai_request();
+  void send_openai_request();
+  void change_openai_key(bool remove);
+  void show_connection_text(std::string_view message);
+  OpenAIRequest current_openai_request() const;
+#endif
   void make_build_setup(plainroot_ui_widget* tasks);
   void reset_build_setup(BuildSystem initial = BuildSystem::meson);
   void update_build_setup();
@@ -165,6 +178,16 @@ class Workbench {
     std::array<plainroot_ui_widget*, 5> fields{}, groups{};
     BuildBackend active;
   } build_setup_;
+#ifdef PLAINROOT_IDE_CONNECTIONS
+  struct {
+    plainroot_ui_widget *panel = nullptr, *form = nullptr, *profile = nullptr, *key = nullptr, *model = nullptr,
+        *prompt = nullptr, *save = nullptr, *forget = nullptr, *review = nullptr, *send = nullptr,
+        *cancel = nullptr, *edit = nullptr, *message = nullptr, *output = nullptr, *text = nullptr;
+    std::optional<OpenAIRequest> draft;
+    std::string response;
+    bool busy = false, showing_response = false;
+  } connections_;
+#endif
   plainroot_ui_widget* preview_button_ = nullptr;
   plainroot_ui_widget* preview_scroll_ = nullptr;
   plainroot_ui_widget* preview_content_ = nullptr;

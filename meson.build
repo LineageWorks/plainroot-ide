@@ -18,6 +18,16 @@ document = dependency('plainroot-editor-document', method: 'pkg-config')
 threads = dependency('threads')
 json = dependency('jansson')
 glib = dependency('glib-2.0')
+net = dependency('plainroot-net', version: '>= 0.1.0', method: 'pkg-config', required: get_option('connections'))
+secret = dependency('libsecret-1', version: '>= 0.19.0', method: 'pkg-config', required: get_option('connections'))
+connection_sources = []
+connection_deps = []
+connection_args = []
+if net.found() and secret.found()
+  connection_sources = files('src/credentials.cpp', 'src/openai_responses.cpp')
+  connection_deps = [net, secret]
+  connection_args = ['-DPLAINROOT_IDE_CONNECTIONS']
+endif
 python = import('python').find_installation()
 app_root = 'templates/plainroot-app'
 widget_root = 'templates/plainroot-widget'
@@ -66,8 +76,10 @@ executable(
                          'src/language_worker.cpp', 'src/language_tools.cpp',
                          'src/source_task.cpp', 'src/source_tool_actions.cpp', 'src/source_document.cpp',
                          'src/debug_tools.cpp', 'src/debug_worker.cpp', 'src/review_tools.cpp',
-                         'src/owner_review.cpp') + clangd_sources + debug_protocol + patch_sources + owner_protocol,
-  dependencies: project_dependencies + [toolkit, ui, i18n, document, source, markdown],
+                         'src/owner_review.cpp') + clangd_sources + debug_protocol + patch_sources + owner_protocol +
+                         connection_sources + files('src/connections.cpp'),
+  dependencies: project_dependencies + [toolkit, ui, i18n, document, source, markdown] + connection_deps,
+  cpp_args: connection_args,
   install: true,
 )
 
@@ -217,3 +229,24 @@ owner_test = executable(
   dependencies: [json, glib, threads],
 )
 test('Offline MCP owner lifecycle and proposal decisions', owner_test, args: files('tests/owner_mcp_fixture.py'))
+
+if connection_deps.length() > 0
+  responses_test = executable(
+    'plainroot-ide-openai-test',
+    connection_sources + files('tests/openai_responses.cpp'),
+    include_directories: include_directories('src'),
+    dependencies: connection_deps + [json, threads],
+  )
+  test('Isolated OpenAI streaming, cancellation and credential removal', python,
+    args: [files('tests/openai_fixture.py'), responses_test], timeout: 20)
+  bus_session = find_program('dbus-run-session', required: false)
+  if bus_session.found()
+    empty_services = meson.current_build_dir() / 'empty-secret-services'
+    private_secret_env = ['XDG_DATA_HOME=' + empty_services, 'XDG_DATA_DIRS=' + empty_services]
+    test('Secret Service provider isolation and removal', bus_session,
+      args: ['--', python.full_path(), files('tests/secret_service_fixture.py'), responses_test],
+      env: private_secret_env, timeout: 15)
+    test('Provider secret store unavailable', bus_session,
+      args: ['--', responses_test, '--absent'], env: private_secret_env, timeout: 15)
+  endif
+endif

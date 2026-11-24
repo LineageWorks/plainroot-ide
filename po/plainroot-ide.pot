@@ -766,3 +766,96 @@ msgstr ""
 
 msgid "Export a compilation database when configuring CMake."
 msgstr ""
+
+msgid "API key removed."
+msgstr ""
+
+msgid "API key saved."
+msgstr ""
+
+msgid "This profile has no API key."
+msgstr ""
+
+msgid "The desktop secret store is unavailable or locked."
+msgstr ""
+
+msgid "Request canceled."
+msgstr ""
+
+msgid "Enter a valid profile name and API key."
+msgstr ""
+
+msgid "Response complete."
+msgstr ""
+
+msgid "OpenAI rejected this API key."
+msgstr ""
+
+msgid "Check the profile name, model, and prompt."
+msgstr ""
+
+msgid "OpenAI returned an incomplete or invalid stream."
+msgstr ""
+
+msgid "The response exceeded the display limit."
+msgstr ""
+
+msgid "OpenAI could not complete the request."
+msgstr ""
+
+msgid "The connection to OpenAI failed."
+msgstr ""
+
+msgid "OpenAI"
+msgstr ""
+
+msgid "Review the edited request before sending."
+msgstr ""
+
+msgid "Profile name"
+msgstr ""
+
+msgid "OpenAI API key"
+msgstr ""
+
+msgid "API key"
+msgstr ""
+
+msgid "Save API Key"
+msgstr ""
+
+msgid "Remove API Key"
+msgstr ""
+
+msgid "OpenAI model ID"
+msgstr ""
+
+msgid "Prompt to OpenAI"
+msgstr ""
+
+msgid "Review the prompt and model before sending them to OpenAI."
+msgstr ""
+
+msgid "OpenAI request"
+msgstr ""
+
+msgid "Review Request"
+msgstr ""
+
+msgid "Send to OpenAI"
+msgstr ""
+
+msgid "Cancel Request"
+msgstr ""
+
+msgid "Send to OpenAI to approve this request."
+msgstr ""
+
+msgid "Waiting for OpenAI…"
+msgstr ""
+
+msgid "Contacting the desktop secret store…"
+msgstr ""
+
+msgid "Edit Request"
+msgstr ""

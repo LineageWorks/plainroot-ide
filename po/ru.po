@@ -766,3 +766,96 @@ msgstr "Не удалось прочитать метаданные выбран
 
 msgid "Export a compilation database when configuring CMake."
 msgstr "Экспортируйте базу данных компиляции при настройке CMake."
+
+msgid "API key removed."
+msgstr "Ключ API удалён."
+
+msgid "API key saved."
+msgstr "Ключ API сохранён."
+
+msgid "This profile has no API key."
+msgstr "Для этого профиля не сохранён ключ API."
+
+msgid "The desktop secret store is unavailable or locked."
+msgstr "Хранилище секретов рабочего стола недоступно или заблокировано."
+
+msgid "Request canceled."
+msgstr "Запрос отменён."
+
+msgid "Enter a valid profile name and API key."
+msgstr "Введите допустимое имя профиля и ключ API."
+
+msgid "Response complete."
+msgstr "Ответ получен полностью."
+
+msgid "OpenAI rejected this API key."
+msgstr "OpenAI отклонила этот ключ API."
+
+msgid "Check the profile name, model, and prompt."
+msgstr "Проверьте имя профиля, модель и запрос."
+
+msgid "OpenAI returned an incomplete or invalid stream."
+msgstr "OpenAI вернула неполный или недопустимый поток."
+
+msgid "The response exceeded the display limit."
+msgstr "Размер ответа превышает предел отображения."
+
+msgid "OpenAI could not complete the request."
+msgstr "OpenAI не удалось завершить запрос."
+
+msgid "The connection to OpenAI failed."
+msgstr "Подключение к OpenAI не удалось."
+
+msgid "OpenAI"
+msgstr "OpenAI"
+
+msgid "Review the edited request before sending."
+msgstr "Проверьте изменённый запрос перед отправкой."
+
+msgid "Profile name"
+msgstr "Имя профиля"
+
+msgid "OpenAI API key"
+msgstr "Ключ API OpenAI"
+
+msgid "API key"
+msgstr "Ключ API"
+
+msgid "Save API Key"
+msgstr "Сохранить ключ API"
+
+msgid "Remove API Key"
+msgstr "Удалить ключ API"
+
+msgid "OpenAI model ID"
+msgstr "Идентификатор модели OpenAI"
+
+msgid "Prompt to OpenAI"
+msgstr "Запрос для OpenAI"
+
+msgid "Review the prompt and model before sending them to OpenAI."
+msgstr "Проверьте запрос и модель перед отправкой в OpenAI."
+
+msgid "OpenAI request"
+msgstr "Запрос OpenAI"
+
+msgid "Review Request"
+msgstr "Проверить запрос"
+
+msgid "Send to OpenAI"
+msgstr "Отправить в OpenAI"
+
+msgid "Cancel Request"
+msgstr "Отменить запрос"
+
+msgid "Send to OpenAI to approve this request."
+msgstr "Подтвердите запрос, нажав «Отправить в OpenAI»."
+
+msgid "Waiting for OpenAI…"
+msgstr "Ожидание OpenAI…"
+
+msgid "Contacting the desktop secret store…"
+msgstr "Подключение к хранилищу секретов рабочего стола…"
+
+msgid "Edit Request"
+msgstr "Изменить запрос"

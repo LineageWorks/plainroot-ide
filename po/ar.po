@@ -766,3 +766,96 @@ msgstr "تعذّرت قراءة البيانات الوصفية لبناء CMake
 
 msgid "Export a compilation database when configuring CMake."
 msgstr "صدّر قاعدة بيانات الترجمة البرمجية عند إعداد CMake."
+
+msgid "API key removed."
+msgstr "أُزيل مفتاح API."
+
+msgid "API key saved."
+msgstr "حُفظ مفتاح API."
+
+msgid "This profile has no API key."
+msgstr "لا يوجد مفتاح API لهذا الملف الشخصي."
+
+msgid "The desktop secret store is unavailable or locked."
+msgstr "مخزن الأسرار لسطح المكتب غير متاح أو مقفل."
+
+msgid "Request canceled."
+msgstr "أُلغي الطلب."
+
+msgid "Enter a valid profile name and API key."
+msgstr "أدخِل اسم ملف شخصي ومفتاح API صالحين."
+
+msgid "Response complete."
+msgstr "اكتمل الرد."
+
+msgid "OpenAI rejected this API key."
+msgstr "رفضت OpenAI مفتاح API هذا."
+
+msgid "Check the profile name, model, and prompt."
+msgstr "تحقّق من اسم الملف الشخصي والنموذج والموجّه."
+
+msgid "OpenAI returned an incomplete or invalid stream."
+msgstr "أعادت OpenAI تدفقًا ناقصًا أو غير صالح."
+
+msgid "The response exceeded the display limit."
+msgstr "تجاوز الرد حد العرض."
+
+msgid "OpenAI could not complete the request."
+msgstr "تعذّر على OpenAI إكمال الطلب."
+
+msgid "The connection to OpenAI failed."
+msgstr "فشل الاتصال بـ OpenAI."
+
+msgid "OpenAI"
+msgstr "OpenAI"
+
+msgid "Review the edited request before sending."
+msgstr "راجع الطلب المعدّل قبل إرساله."
+
+msgid "Profile name"
+msgstr "اسم الملف الشخصي"
+
+msgid "OpenAI API key"
+msgstr "مفتاح API لـ OpenAI"
+
+msgid "API key"
+msgstr "مفتاح API"
+
+msgid "Save API Key"
+msgstr "حفظ مفتاح API"
+
+msgid "Remove API Key"
+msgstr "إزالة مفتاح API"
+
+msgid "OpenAI model ID"
+msgstr "معرّف نموذج OpenAI"
+
+msgid "Prompt to OpenAI"
+msgstr "موجّه إلى OpenAI"
+
+msgid "Review the prompt and model before sending them to OpenAI."
+msgstr "راجع الموجّه والنموذج قبل إرسالهما إلى OpenAI."
+
+msgid "OpenAI request"
+msgstr "طلب OpenAI"
+
+msgid "Review Request"
+msgstr "مراجعة الطلب"
+
+msgid "Send to OpenAI"
+msgstr "إرسال إلى OpenAI"
+
+msgid "Cancel Request"
+msgstr "إلغاء الطلب"
+
+msgid "Send to OpenAI to approve this request."
+msgstr "أكِّد الطلب بالضغط على «إرسال إلى OpenAI»."
+
+msgid "Waiting for OpenAI…"
+msgstr "بانتظار OpenAI…"
+
+msgid "Contacting the desktop secret store…"
+msgstr "جارٍ الاتصال بمخزن الأسرار لسطح المكتب…"
+
+msgid "Edit Request"
+msgstr "تحرير الطلب"
