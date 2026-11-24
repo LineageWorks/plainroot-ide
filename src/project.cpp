@@ -136,9 +136,13 @@ std::error_code generate_project(const fs::path& parent, const std::string& name
   return {};
 }
 
-namespace {
+BuildSystem build_system(const BuildBackend& backend) {
+  if (std::holds_alternative<MakeProfile>(backend)) return BuildSystem::make;
+  if (std::holds_alternative<CMakeProfile>(backend)) return BuildSystem::cmake;
+  return BuildSystem::meson;
+}
 
-fs::path build_path(const BuildProfile& profile) {
+fs::path project_build_directory(const BuildProfile& profile) {
   const fs::path build(profile.build_directory);
   if (build.empty() || build.is_absolute() || build.has_parent_path() || build == "." || build == "..")
     return {};
@@ -146,6 +150,8 @@ fs::path build_path(const BuildProfile& profile) {
   const auto directory = fs::weakly_canonical(profile.root / build, error);
   return !error && child_of(directory, profile.root) ? directory : fs::path{};
 }
+
+namespace {
 
 RunnableTarget runnable_target(const fs::path& abs_build) {
   std::error_code error;
@@ -179,23 +185,29 @@ RunnableTarget runnable_target(const fs::path& abs_build) {
 }  // namespace
 
 RunnableTarget resolve_runnable_target(const BuildProfile& profile) {
-  if (profile.make) return {{}, ENOTSUP};
-  const auto directory = build_path(profile);
+  if (build_system(profile.backend) != BuildSystem::meson) return {{}, ENOTSUP};
+  const auto directory = project_build_directory(profile);
   return directory.empty() ? RunnableTarget{{}, EINVAL} : runnable_target(directory);
 }
 
 fs::path compile_commands_directory(const BuildProfile& profile) {
-  if (!profile.make) return profile.root / profile.build_directory;
-  const auto database = make_compile_database(profile.root, *profile.make);
-  return database.empty() ? fs::path{} : profile.root / profile.make->compile_directory;
+  if (const auto* make = std::get_if<MakeProfile>(&profile.backend)) {
+    const auto database = make_compile_database(profile.root, *make);
+    return database.empty() ? fs::path{} : profile.root / make->compile_directory;
+  }
+  if (const auto* cmake = std::get_if<CMakeProfile>(&profile.backend))
+    return cmake_compile_commands_directory(profile, *cmake);
+  return profile.root / profile.build_directory;
 }
 
 ProcessResult build_project(const BuildProfile& profile, BuildAction action,
                             std::stop_token stop) {
   const auto& root = profile.root;
-  if (profile.make) {
+  if (const auto* cmake = std::get_if<CMakeProfile>(&profile.backend))
+    return build_cmake_project(profile, *cmake, action, stop);
+  if (const auto* make = std::get_if<MakeProfile>(&profile.backend)) {
     if (action != BuildAction::build && action != BuildAction::test) return invalid(ENOTSUP);
-    auto task = make_task(root, *profile.make, action == BuildAction::test);
+    auto task = make_task(root, *make, action == BuildAction::test);
     if (!task) return invalid(EINVAL);
     auto result = run_process(task->directory, task->arguments, stop);
     std::string command;
@@ -207,7 +219,8 @@ ProcessResult build_project(const BuildProfile& profile, BuildAction action,
     result.output = task->directory.string() + "\n\n" + command + "\n\n" + result.output;
     return result;
   }
-  const auto abs_build = build_path(profile);
+  if (action == BuildAction::discover) return invalid(ENOTSUP);
+  const auto abs_build = project_build_directory(profile);
   if (abs_build.empty()) return invalid(EINVAL);
   std::error_code error;
   if (action == BuildAction::configure) {
@@ -242,7 +255,8 @@ ProcessResult build_project(const BuildProfile& profile, BuildAction action,
 std::optional<Diagnostic> first_diagnostic(std::string_view output,
                                            const BuildProfile& profile) {
   const auto& root = profile.root;
-  const auto directory = root / (profile.make ? profile.make->directory : fs::path(profile.build_directory));
+  const auto* make = std::get_if<MakeProfile>(&profile.backend);
+  const auto directory = root / (make ? make->directory : fs::path(profile.build_directory));
   static const std::regex location(R"(^(.+):([0-9]+):([0-9]+): )");
   while (!output.empty()) {
     const auto end = output.find('\n');

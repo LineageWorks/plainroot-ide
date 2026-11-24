@@ -2,10 +2,12 @@
 
 #include "process.hpp"
 #include "make_project.hpp"
+#include "cmake_project.hpp"
 
 #include <filesystem>
 #include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 namespace plainroot::ide {
@@ -13,7 +15,11 @@ namespace plainroot::ide {
 enum class Language { c, cpp, lua };
 enum class TargetKind { executable, shared_library, static_library, plainroot_app, plainroot_widget };
 enum class Compiler { system, gcc, clang };
-enum class BuildAction { configure, build, test, run, stage };
+enum class BuildAction { configure, build, test, run, stage, discover };
+enum class BuildSystem { meson, make, cmake };
+using BuildBackend = std::variant<std::monostate, MakeProfile, CMakeProfile>;
+
+BuildSystem build_system(const BuildBackend& backend);
 
 struct ProjectSpec {
   std::string name;
@@ -40,13 +46,14 @@ struct BuildProfile {
   std::string meson = "meson";
   std::string build_type = "debug";
   Compiler compiler = Compiler::system;
-  std::optional<MakeProfile> make{};
+  BuildBackend backend{};
 };
 struct RunnableTarget {
   std::filesystem::path executable;
   int error = 0;
 };
 RunnableTarget resolve_runnable_target(const BuildProfile& profile);
+std::filesystem::path project_build_directory(const BuildProfile& profile);
 std::filesystem::path compile_commands_directory(const BuildProfile& profile);
 ProcessResult build_project(const BuildProfile& profile, BuildAction action,
                             std::stop_token stop = {});

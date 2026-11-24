@@ -48,7 +48,7 @@ project_templates = custom_target(
   command: [python, files('tools/embed-project-templates.py'), '@OUTPUT@',
             meson.current_source_dir() / 'templates', '@INPUT@'],
 )
-project_sources = files('src/project.cpp', 'src/make_project.cpp', 'src/process.cpp',
+project_sources = files('src/project.cpp', 'src/make_project.cpp', 'src/cmake_project.cpp', 'src/process.cpp',
                         'src/plainroot_templates.cpp') + [project_templates]
 project_dependencies = [core, json, glib, threads]
 clangd_sources = files('src/clangd_client.cpp', 'src/lsp_positions.cpp', 'src/lsp_transport.cpp', 'src/interactive_process.cpp')
@@ -91,6 +91,18 @@ if find_program('make', required: false).found()
   )
   test('Real Make project targets, diagnostics, and test cancellation', make_project_test,
     args: meson.current_source_dir() / 'tests/fixtures/make-project', timeout: 30)
+endif
+
+if find_program('cmake', required: false).found() and find_program('ctest', required: false).found()
+  cmake_project_test = executable(
+    'plainroot-ide-cmake-project-test',
+    project_sources + files('tests/cmake_project.cpp'),
+    include_directories: include_directories('src'),
+    dependencies: project_dependencies,
+  )
+  test('CMake File API and real Ninja and CTest workflow', cmake_project_test,
+    args: [meson.current_source_dir() / 'tests/fixtures/cmake-project',
+           meson.current_source_dir() / 'tests/fixtures/cmake-replies'], timeout: 60)
 endif
 
 source_test = executable(

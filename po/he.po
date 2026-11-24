@@ -730,3 +730,39 @@ msgstr "יש לבחור תיקייה למסד פקודות ההידור בסבי
 
 msgid "Select an available compilation database in Build Setup."
 msgstr "יש לבחור מסד פקודות הידור זמין בהגדרות הבנייה."
+
+msgid "CMake and Ninja"
+msgstr "CMake ו־Ninja"
+
+msgid "CMake source directory"
+msgstr "תיקיית מקורות CMake"
+
+msgid "Export compilation database"
+msgstr "ייצוא מסד פקודות הידור"
+
+msgid "CMake is active for this workspace."
+msgstr "מערכת CMake פעילה בסביבת העבודה הזאת."
+
+msgid "Select a folder with CMakeLists.txt inside this workspace."
+msgstr "יש לבחור תיקייה עם CMakeLists.txt בסביבת העבודה הזאת."
+
+msgid "Discover CTest Tests"
+msgstr "איתור בדיקות CTest"
+
+msgid "CMake targets"
+msgstr "יעדי CMake"
+
+msgid "CTest tests"
+msgstr "בדיקות CTest"
+
+msgid "No tests discovered."
+msgstr "לא נמצאו בדיקות."
+
+msgid "Configure the selected CMake build first."
+msgstr "יש להגדיר תחילה את בניית CMake שנבחרה."
+
+msgid "Unable to read the selected CMake build metadata."
+msgstr "לא ניתן לקרוא את המטא־נתונים של בניית CMake שנבחרה."
+
+msgid "Export a compilation database when configuring CMake."
+msgstr "יש לייצא מסד פקודות הידור בעת הגדרת CMake."

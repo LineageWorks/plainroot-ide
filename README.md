@@ -122,6 +122,43 @@ keyboard, applied the profile, built both fixture targets, canceled the
 running test and rebuilt. The runs used English at 390×844, German and
 Russian at 768×1024, and Arabic and Hebrew at 1366×768.
 
+## Open an existing CMake project
+
+In **Build Setup**, choose **CMake and Ninja**. Use `.` for a workspace with
+`CMakeLists.txt` at its root, or enter the directory containing the
+`CMakeLists.txt` you want to configure. **Use Build System** applies the
+selection to this workspace session.
+
+Use **Configure** to create the selected build. Debug and Release default to
+`build-cmake/` and `build-cmake-release/`. Explicit GCC and Clang profiles
+have their own directories. **Build** compiles the project, **Test** runs the
+CTest suite and **Stage Install** stages the project's install rules under
+the build directory's `stage/` folder.
+
+**Discover CTest Tests** lists the configured Ninja build's targets and
+tests in **Output**. It reads the CMake File API codemodel and CTest's JSON
+test list. It also reports whether a compilation database is available.
+Select **Export compilation database** in **Build Setup** and reconfigure
+to use the selected profile in **Language Tools**.
+
+```sh
+meson test -C build --print-errorlogs 'CMake File API and real Ninja and CTest workflow'
+```
+
+The test exercises the checked-in File API replies, rejects a newer failed
+configuration and a reply pointing outside the reply directory, and configures
+and builds the native fixture from a source directory with spaces. It discovers
+two tests, runs CTest, stages the executable and runs it independently. It also
+verifies that a separate Release build with database export disabled leaves the
+Debug database usable.
+
+Installed acceptance used CMake and CTest 4.3.4, Ninja 1.13.2 and GCC 16.1.0
+with Toolkit 0.22.15 and UI 0.34.15. The staged IDE selected a nested source
+directory by keyboard, reported the unconfigured build, then configured,
+built, discovered both tests, ran CTest and staged the executable. The runs
+used English at 390×844, German and Russian at 768×1024, and Arabic and Hebrew
+at 1366×768. The Hebrew run turned off database export and verified its absence.
+
 ## Debug a local program
 
 Select the **Debug** build profile, configure it, and build the project.

@@ -28,9 +28,9 @@ void exercise(const fs::path& parent, const fs::path& fixture) {
   fs::copy(fixture, root, fs::copy_options::recursive);
   const auto directory = root / "native sources";
   BuildProfile profile{root};
-  profile.make = MakeProfile{"Build Rules.mk", directory.filename(), {"application", "receipt"},
+  profile.backend = MakeProfile{"Build Rules.mk", directory.filename(), {"application", "receipt"},
                               {"sh", "checkout.sh", "one argument $literal ; still one"}, directory.filename()};
-  const auto& config = *profile.make;
+  auto& config = std::get<MakeProfile>(profile.backend);
   check(validate_make_profile(root, config) == MakeIssue::none, "select explicit existing Make profile");
   const auto arguments = parse_task_arguments("sh checkout.sh 'one argument $literal ; still one'");
   check(arguments == config.test_command && !parse_task_arguments("sh '"),
@@ -81,7 +81,7 @@ void exercise(const fs::path& parent, const fs::path& fixture) {
   expect(test, "invoke project test command");
   check(test.output.ends_with("Make fixture\n"), "pass arguments literally to project test command");
 
-  profile.make->test_command = {"make", "--file=" + (root / config.makefile).string(), "slow"};
+  config.test_command = {"make", "--file=" + (root / config.makefile).string(), "slow"};
   std::stop_source cancel;
   ProcessResult stopped;
   std::jthread running([&] { stopped = build_project(profile, BuildAction::test, cancel.get_token()); });

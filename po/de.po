@@ -730,3 +730,39 @@ msgstr "Wählen Sie ein Verzeichnis für die Kompilierungsdatenbank in diesem Ar
 
 msgid "Select an available compilation database in Build Setup."
 msgstr "Wählen Sie eine verfügbare Kompilierungsdatenbank in den Build-Einstellungen."
+
+msgid "CMake and Ninja"
+msgstr "CMake und Ninja"
+
+msgid "CMake source directory"
+msgstr "CMake-Quellverzeichnis"
+
+msgid "Export compilation database"
+msgstr "Kompilierungsdatenbank exportieren"
+
+msgid "CMake is active for this workspace."
+msgstr "CMake ist für diesen Arbeitsbereich aktiv."
+
+msgid "Select a folder with CMakeLists.txt inside this workspace."
+msgstr "Wählen Sie einen Ordner mit CMakeLists.txt in diesem Arbeitsbereich."
+
+msgid "Discover CTest Tests"
+msgstr "CTest-Tests auflisten"
+
+msgid "CMake targets"
+msgstr "CMake-Ziele"
+
+msgid "CTest tests"
+msgstr "CTest-Tests"
+
+msgid "No tests discovered."
+msgstr "Keine Tests gefunden."
+
+msgid "Configure the selected CMake build first."
+msgstr "Konfigurieren Sie zuerst den ausgewählten CMake-Build."
+
+msgid "Unable to read the selected CMake build metadata."
+msgstr "Die Metadaten des ausgewählten CMake-Builds konnten nicht gelesen werden."
+
+msgid "Export a compilation database when configuring CMake."
+msgstr "Exportieren Sie beim Konfigurieren von CMake eine Kompilierungsdatenbank."

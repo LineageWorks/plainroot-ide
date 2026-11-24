@@ -1,6 +1,7 @@
 #pragma once
 
 #include "clangd_client.hpp"
+#include "project.hpp"
 
 #include <atomic>
 #include <condition_variable>
@@ -13,7 +14,8 @@ namespace plainroot::ide {
 enum class LanguageAction { clear, diagnostics, completion, definition };
 
 struct LanguageRequest {
-  std::filesystem::path root, build, file;
+  BuildProfile profile;
+  std::filesystem::path file;
   std::string text;
   LanguageAction action = LanguageAction::clear;
   size_t offset = 0;

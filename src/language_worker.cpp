@@ -5,7 +5,8 @@
 namespace plainroot::ide {
 namespace {
 
-LanguageResult perform(ClangdClient& client, const LanguageRequest& request, std::stop_token stop) {
+LanguageResult perform(ClangdClient& client, const LanguageRequest& request,
+                        const std::filesystem::path& build, std::stop_token stop) {
   LanguageResult result{};
   result.action = request.action;
   result.offset = request.offset;
@@ -13,7 +14,7 @@ LanguageResult perform(ClangdClient& client, const LanguageRequest& request, std
     result.status = client.clear_document(stop);
     return result;
   }
-  if (!client.running()) result.status = client.start(request.root, request.build, stop);
+  if (!client.running()) result.status = client.start(request.profile.root, build, stop);
   if (result.status == LspStatus::ok) result.status = client.set_document(request.file, request.text, stop, request.mode);
   if (result.status != LspStatus::ok) return result;
   switch (request.action) {
@@ -86,15 +87,17 @@ void LanguageWorker::run(std::stop_token stop) {
     const auto operation = operation_.get_token();
     lock.unlock();
     try {
+      const auto build = request.action == LanguageAction::clear ? std::filesystem::path{}
+          : compile_commands_directory(request.profile);
       if (request.action != LanguageAction::clear &&
-          (request.root != active_root || request.build != active_build)) {
+          (request.profile.root != active_root || build != active_build)) {
         client.reset();
-        active_root = request.root;
-        active_build = request.build;
+        active_root = request.profile.root;
+        active_build = build;
       }
       if (!client && request.action != LanguageAction::clear) client = std::make_unique<ClangdClient>();
       if (client) {
-        auto result = perform(*client, request, operation);
+        auto result = perform(*client, request, build, operation);
         if (request.action != LanguageAction::clear && current(revision) && !operation.stop_requested())
           deliver_(revision, std::move(result));
       }

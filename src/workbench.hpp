@@ -94,6 +94,7 @@ class Workbench {
   void update_build_setup();
   void apply_build_setup();
   void inspect_make_profile();
+  const char* active_build_message() const;
   void build(BuildAction action);
   BuildProfile active_profile() const;
   void finish_process(ProcessResult result, BuildAction action, const BuildProfile& profile);
@@ -158,9 +159,10 @@ class Workbench {
   std::vector<std::pair<BuildAction, plainroot_ui_widget*>> build_buttons_;
   struct {
     plainroot_ui_widget *panel = nullptr, *open = nullptr, *backend = nullptr, *make_form = nullptr,
-        *message = nullptr, *apply = nullptr, *database = nullptr;
+        *message = nullptr, *apply = nullptr, *database = nullptr, *cmake_form = nullptr,
+        *cmake_source_group = nullptr, *cmake_source = nullptr, *cmake_database = nullptr;
     std::array<plainroot_ui_widget*, 5> fields{}, groups{};
-    std::optional<MakeProfile> make;
+    BuildBackend active;
   } build_setup_;
   plainroot_ui_widget* preview_button_ = nullptr;
   plainroot_ui_widget* preview_scroll_ = nullptr;

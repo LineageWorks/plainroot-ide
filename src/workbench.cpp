@@ -308,6 +308,7 @@ bool Workbench::initialize(const char* language) {
   task(_("Configure"), BuildAction::configure);
   task(_("Build"), BuildAction::build);
   task(_("Test"), BuildAction::test);
+  task(_("Discover CTest Tests"), BuildAction::discover);
   task(_("Run"), BuildAction::run);
   task(_("Stage Install"), BuildAction::stage);
   cancel_button_ = button(tasks, _("Cancel Task"), [this] {
@@ -404,16 +405,20 @@ void Workbench::update() {
   enabled(redo_button_, file_ready);
   enabled(diff_button_, file_ready && !process_active_);
   const bool build_ready = !root_.empty() && !process_active_ && !debug_.active;
+  const auto* make = std::get_if<MakeProfile>(&build_setup_.active);
+  const bool cmake = std::holds_alternative<CMakeProfile>(build_setup_.active);
   for (const auto& [action, button] : build_buttons_) {
-    const bool supported = !build_setup_.make || action == BuildAction::build ||
-        (action == BuildAction::test && !build_setup_.make->test_command.empty());
+    bool supported = action != BuildAction::discover;
+    if (make)
+      supported = action == BuildAction::build || (action == BuildAction::test && !make->test_command.empty());
+    if (cmake) supported = action != BuildAction::run;
     visible(button, supported);
     enabled(button, build_ready && supported);
   }
-  visible(profile_menu_, !build_setup_.make);
-  visible(compiler_menu_, !build_setup_.make);
-  enabled(profile_menu_, build_ready && !build_setup_.make);
-  enabled(compiler_menu_, build_ready && !build_setup_.make);
+  visible(profile_menu_, !make);
+  visible(compiler_menu_, !make);
+  enabled(profile_menu_, build_ready && !make);
+  enabled(compiler_menu_, build_ready && !make);
   enabled(build_setup_.open, build_ready);
   enabled(build_setup_.apply, build_ready);
   enabled(cancel_button_, process_active_);

@@ -730,3 +730,39 @@ msgstr "Выберите каталог базы данных компиляци
 
 msgid "Select an available compilation database in Build Setup."
 msgstr "Выберите доступную базу данных компиляции в настройках сборки."
+
+msgid "CMake and Ninja"
+msgstr "CMake и Ninja"
+
+msgid "CMake source directory"
+msgstr "Каталог исходников CMake"
+
+msgid "Export compilation database"
+msgstr "Экспортировать базу данных компиляции"
+
+msgid "CMake is active for this workspace."
+msgstr "В этой рабочей области используется CMake."
+
+msgid "Select a folder with CMakeLists.txt inside this workspace."
+msgstr "Выберите папку с CMakeLists.txt в этой рабочей области."
+
+msgid "Discover CTest Tests"
+msgstr "Найти тесты CTest"
+
+msgid "CMake targets"
+msgstr "Цели CMake"
+
+msgid "CTest tests"
+msgstr "Тесты CTest"
+
+msgid "No tests discovered."
+msgstr "Тесты не найдены."
+
+msgid "Configure the selected CMake build first."
+msgstr "Сначала настройте выбранную сборку CMake."
+
+msgid "Unable to read the selected CMake build metadata."
+msgstr "Не удалось прочитать метаданные выбранной сборки CMake."
+
+msgid "Export a compilation database when configuring CMake."
+msgstr "Экспортируйте базу данных компиляции при настройке CMake."

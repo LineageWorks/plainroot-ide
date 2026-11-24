@@ -20,11 +20,11 @@ std::string field_text(plainroot_ui_widget* widget) {
   return {value, size};
 }
 
-bool selects_make(plainroot_ui_widget* menu) {
+BuildSystem selected_system(plainroot_ui_widget* menu) {
   int32_t value = 0;
   uint32_t selected = 0;
-  return plainroot_ui_dropdown_get_value_v1(menu, &value, &selected) == PLAINROOT_UI_RESULT_OK &&
-      selected && value == 1;
+  (void)plainroot_ui_dropdown_get_value_v1(menu, &value, &selected);
+  return selected ? static_cast<BuildSystem>(value) : BuildSystem::meson;
 }
 
 }  // namespace
@@ -55,23 +55,29 @@ void Workbench::make_build_setup(plainroot_ui_widget* tasks) {
       [](void* data, plainroot_ui_widget*) { static_cast<Workbench*>(data)->update_build_setup(); },
       this);
   append(backend_group, setup.backend);
-  const auto option = [&](std::string_view label, int32_t value) {
-    append(setup.backend, plainroot_ui_list_box_option_create_v1(context_, label.data(), label.size(), value, 0));
+  const auto option = [&](std::string_view label, BuildSystem value) {
+    append(setup.backend, plainroot_ui_list_box_option_create_v1(
+        context_, label.data(), label.size(), static_cast<int32_t>(value), 0));
   };
-  option(_("Meson and Ninja"), 0);
-  option("Make", 1);
+  option(_("Meson and Ninja"), BuildSystem::meson);
+  option("Make", BuildSystem::make);
+  option(_("CMake and Ninja"), BuildSystem::cmake);
   setup.make_form = box(PLAINROOT_UI_AXIS_VERTICAL);
   append(body, setup.make_form);
-  const auto field = [&](MakeField index, std::string_view label, std::string_view example) {
-    auto* group = field_group(setup.make_form, label);
-    setup.groups[index] = group;
+  const auto input_field = [&](plainroot_ui_widget* group, std::string_view label,
+                               std::string_view example) {
     auto* input = plainroot_ui_text_field_create_v1(
         context_, "", 0, example.data(), example.size(), 4096, 0,
         [](void* data, plainroot_ui_widget*) { static_cast<Workbench*>(data)->update_build_setup(); }, this);
     (void)plainroot_ui_widget_set_accessible_name_v1(input, label.data(), label.size());
     (void)plainroot_ui_widget_set_text_direction_v1(input, PLAINROOT_UI_TEXT_LTR);
     append(group, input);
-    setup.fields[index] = input;
+    return input;
+  };
+  const auto field = [&](MakeField index, std::string_view label, std::string_view example) {
+    auto* group = field_group(setup.make_form, label);
+    setup.groups[index] = group;
+    setup.fields[index] = input_field(group, label, example);
   };
   field(file, _("Makefile path"), "Makefile");
   field(directory, _("Working directory"), ".");
@@ -80,6 +86,15 @@ void Workbench::make_build_setup(plainroot_ui_widget* tasks) {
   field(compile_directory, _("Compilation database directory (optional)"), "build");
   setup.database = plainroot_ui_label_create_v1(context_, "", 0, PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0);
   append(setup.make_form, setup.database);
+  setup.cmake_form = box(PLAINROOT_UI_AXIS_VERTICAL);
+  append(body, setup.cmake_form);
+  const std::string_view source_name = _("CMake source directory");
+  setup.cmake_source_group = field_group(setup.cmake_form, source_name);
+  setup.cmake_source = input_field(setup.cmake_source_group, source_name, ".");
+  const std::string_view database_name = _("Export compilation database");
+  setup.cmake_database = plainroot_ui_checkbox_create_v1(
+      context_, database_name.data(), database_name.size(), 1, 0, nullptr, nullptr);
+  append(setup.cmake_form, setup.cmake_database);
   setup.message = plainroot_ui_label_create_v1(context_, "", 0, PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0);
   append(setup.panel, setup.message);
   auto* actions = plainroot_ui_toolbar_create_v1(context_, name.data(), name.size(), 0);
@@ -91,25 +106,37 @@ void Workbench::make_build_setup(plainroot_ui_widget* tasks) {
 }
 
 void Workbench::reset_build_setup() {
-  build_setup_.make.reset();
-  (void)plainroot_ui_dropdown_set_value_v1(build_setup_.backend, 0);
+  build_setup_.active = std::monostate{};
+  (void)plainroot_ui_dropdown_set_value_v1(build_setup_.backend, static_cast<int32_t>(BuildSystem::meson));
   const std::array<std::string_view, 5> initial{"Makefile", ".", "", "", ""};
   for (size_t i = 0; i < initial.size(); ++i) set_text(build_setup_.fields[i], initial[i]);
+  set_text(build_setup_.cmake_source, ".");
+  (void)plainroot_ui_checkbox_set_checked_v1(build_setup_.cmake_database, 1);
   update_build_setup();
 }
 
+const char* Workbench::active_build_message() const {
+  switch (build_system(build_setup_.active)) {
+    case BuildSystem::make: return _("Make is active for this workspace.");
+    case BuildSystem::cmake: return _("CMake is active for this workspace.");
+    default: return _("Meson is active for this workspace.");
+  }
+}
+
 void Workbench::update_build_setup() {
-  (void)plainroot_ui_widget_set_visible_v1(build_setup_.make_form, selects_make(build_setup_.backend));
+  const auto system = selected_system(build_setup_.backend);
+  (void)plainroot_ui_widget_set_visible_v1(build_setup_.make_form, system == BuildSystem::make);
+  (void)plainroot_ui_widget_set_visible_v1(build_setup_.cmake_form, system == BuildSystem::cmake);
   for (auto* group : build_setup_.groups) (void)plainroot_ui_form_field_set_error_v1(group, "", 0);
-  set_text(build_setup_.message, build_setup_.make ? _("Make is active for this workspace.")
-                                                  : _("Meson is active for this workspace."));
+  (void)plainroot_ui_form_field_set_error_v1(build_setup_.cmake_source_group, "", 0);
+  set_text(build_setup_.message, active_build_message());
   inspect_make_profile();
   if (window_) (void)plainroot_toolkit_window_request_redraw(window_);
 }
 
 void Workbench::inspect_make_profile() {
   const auto& setup = build_setup_;
-  if (!selects_make(setup.backend)) return;
+  if (selected_system(setup.backend) != BuildSystem::make) return;
   const auto config = field_text(setup.fields[compile_directory]);
   MakeProfile draft;
   draft.compile_directory = config;
@@ -122,12 +149,17 @@ void Workbench::inspect_make_profile() {
 void Workbench::apply_build_setup() {
   if (root_.empty() || process_active_ || debug_.active) return;
   auto& setup = build_setup_;
-  if (selects_make(setup.backend)) {
-    const auto error = [&](MakeField index, std::string_view message) {
-      (void)plainroot_ui_form_field_set_error_v1(setup.groups[index], message.data(), message.size());
+  const auto field_error = [&](plainroot_ui_widget* group, plainroot_ui_widget* input,
+                                std::string_view message) {
+      (void)plainroot_ui_form_field_set_error_v1(group, message.data(), message.size());
       (void)plainroot_ui_widget_accessibility_perform_action_v1(
-          setup.fields[index], PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
+          input, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
       (void)plainroot_toolkit_window_request_redraw(window_);
+  };
+  const auto system = selected_system(setup.backend);
+  if (system == BuildSystem::make) {
+    const auto error = [&](MakeField index, std::string_view message) {
+      field_error(setup.groups[index], setup.fields[index], message);
     };
     auto goals = parse_task_arguments(field_text(setup.fields[targets]));
     if (!goals) return error(targets, _("Check the quoting in the build targets."));
@@ -144,16 +176,24 @@ void Workbench::apply_build_setup() {
         return error(compile_directory, _("Select a compilation database directory inside this workspace."));
       case MakeIssue::none: break;
     }
-    setup.make = std::move(candidate);
+    setup.active = std::move(candidate);
+  } else if (system == BuildSystem::cmake) {
+    uint32_t export_database = 0;
+    (void)plainroot_ui_checkbox_get_checked_v1(setup.cmake_database, &export_database);
+    CMakeProfile candidate{field_text(setup.cmake_source), export_database != 0};
+    if (cmake_source_directory(root_, candidate).empty())
+      return field_error(setup.cmake_source_group, setup.cmake_source,
+                         _("Select a folder with CMakeLists.txt inside this workspace."));
+    setup.active = std::move(candidate);
   } else {
-    setup.make.reset();
+    setup.active = std::monostate{};
   }
   update_build_setup();
   change_language_profile();
   show(Page::files);
   update();
   focus_tree();
-  status(setup.make ? _("Make is active for this workspace.") : _("Meson is active for this workspace."));
+  status(active_build_message());
 }
 
 }  // namespace plainroot::ide

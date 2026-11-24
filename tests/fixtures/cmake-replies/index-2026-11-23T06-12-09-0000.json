@@ -1,0 +1,12 @@
+{
+  "cmake": {"generator": {"name": "Ninja", "multiConfig": false}},
+  "reply": {
+    "client-plainroot-ide": {
+      "codemodel-v2": {
+        "kind": "codemodel",
+        "version": {"major": 2, "minor": 4},
+        "jsonFile": "codemodel-fixture.json"
+      }
+    }
+  }
+}

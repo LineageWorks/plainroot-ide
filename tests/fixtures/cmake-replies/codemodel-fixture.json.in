@@ -1,0 +1,12 @@
+{
+  "kind": "codemodel",
+  "version": {"major": 2, "minor": 4},
+  "paths": {"source": @SOURCE@, "build": @BUILD@},
+  "configurations": [{
+    "name": "Debug",
+    "targets": [
+      {"name": "fixture-exe", "id": "fixture-exe::@a", "jsonFile": "target-fixture-exe.json"},
+      {"name": "fixture-lib", "id": "fixture-lib::@b", "jsonFile": "target-fixture-lib.json"}
+    ]
+  }]
+}

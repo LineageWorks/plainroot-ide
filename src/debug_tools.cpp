@@ -95,7 +95,8 @@ void Workbench::set_debug_breakpoint() {
 }
 
 void Workbench::start_debugging() {
-  if (root_.empty() || build_setup_.make || process_active_ || debug_.active ||
+  if (root_.empty() || build_system(build_setup_.active) != BuildSystem::meson ||
+      process_active_ || debug_.active ||
       !debug_.breakpoint.line || !can_leave()) return;
   if (!debug_worker_.start(generation_, active_profile(), debug_.breakpoint)) return;
   debug_.active = true;
@@ -143,8 +144,8 @@ void Workbench::update_debug_controls() {
   };
   enable(debug_.open, ready);
   enable(debug_.set_breakpoint, ready && saved && source && !debug_.active);
-  enable(debug_.launch, ready && !build_setup_.make && debug_.breakpoint.line && !debug_.active && !process_active_ &&
-      (!document_ || saved));
+  enable(debug_.launch, ready && build_system(build_setup_.active) == BuildSystem::meson &&
+      debug_.breakpoint.line && !debug_.active && !process_active_ && (!document_ || saved));
   enable(debug_.next, stopped);
   enable(debug_.step, stopped);
   enable(debug_.resume, stopped);

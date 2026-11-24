@@ -730,3 +730,39 @@ msgstr "اختر مجلد قاعدة بيانات الترجمة البرمجي�
 
 msgid "Select an available compilation database in Build Setup."
 msgstr "اختر قاعدة بيانات متاحة للترجمة البرمجية في إعداد البناء."
+
+msgid "CMake and Ninja"
+msgstr "CMake وNinja"
+
+msgid "CMake source directory"
+msgstr "مجلد مصادر CMake"
+
+msgid "Export compilation database"
+msgstr "تصدير قاعدة بيانات الترجمة البرمجية"
+
+msgid "CMake is active for this workspace."
+msgstr "يُستخدم CMake في مساحة العمل هذه."
+
+msgid "Select a folder with CMakeLists.txt inside this workspace."
+msgstr "اختر مجلدًا يحتوي على ملف CMakeLists.txt داخل مساحة العمل هذه."
+
+msgid "Discover CTest Tests"
+msgstr "عرض اختبارات CTest"
+
+msgid "CMake targets"
+msgstr "أهداف CMake"
+
+msgid "CTest tests"
+msgstr "اختبارات CTest"
+
+msgid "No tests discovered."
+msgstr "لم يُعثر على اختبارات."
+
+msgid "Configure the selected CMake build first."
+msgstr "اضبط إعدادات بناء CMake المحدد أولًا."
+
+msgid "Unable to read the selected CMake build metadata."
+msgstr "تعذّرت قراءة البيانات الوصفية لبناء CMake المحدد."
+
+msgid "Export a compilation database when configuring CMake."
+msgstr "صدّر قاعدة بيانات الترجمة البرمجية عند إعداد CMake."

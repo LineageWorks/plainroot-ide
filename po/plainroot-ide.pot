@@ -730,3 +730,39 @@ msgstr ""
 
 msgid "Select an available compilation database in Build Setup."
 msgstr ""
+
+msgid "CMake and Ninja"
+msgstr ""
+
+msgid "CMake source directory"
+msgstr ""
+
+msgid "Export compilation database"
+msgstr ""
+
+msgid "CMake is active for this workspace."
+msgstr ""
+
+msgid "Select a folder with CMakeLists.txt inside this workspace."
+msgstr ""
+
+msgid "Discover CTest Tests"
+msgstr ""
+
+msgid "CMake targets"
+msgstr ""
+
+msgid "CTest tests"
+msgstr ""
+
+msgid "No tests discovered."
+msgstr ""
+
+msgid "Configure the selected CMake build first."
+msgstr ""
+
+msgid "Unable to read the selected CMake build metadata."
+msgstr ""
+
+msgid "Export a compilation database when configuring CMake."
+msgstr ""
