@@ -571,3 +571,96 @@ msgstr "Vorher"
 
 msgid "After"
 msgstr "Nachher"
+
+msgid "Document Review"
+msgstr "Dokumentprüfung"
+
+msgid "Read Owner Selection"
+msgstr "Auswahl aus der Anwendung lesen"
+
+msgid "Next Page"
+msgstr "Nächste Seite"
+
+msgid "Check Owner Decision"
+msgstr "Entscheidung abrufen"
+
+msgid "Cancel Draft"
+msgstr "Entwurf verwerfen"
+
+msgid "Document draft canceled."
+msgstr "Der Dokumententwurf wurde verworfen."
+
+msgid "Disconnect"
+msgstr "Verbindung trennen"
+
+msgid "Previous Item"
+msgstr "Vorheriges Element"
+
+msgid "Next Item"
+msgstr "Nächstes Element"
+
+msgid "Proposed Name"
+msgstr "Vorgeschlagener Name"
+
+msgid "Prepare Rename"
+msgstr "Umbenennung vorbereiten"
+
+msgid "Send to Owner"
+msgstr "An die Anwendung senden"
+
+msgid "Review the proposal in its owning application."
+msgstr "Prüfen Sie den Vorschlag in der zugehörigen Anwendung."
+
+msgid "The owner accepted the proposal."
+msgstr "Die Anwendung hat den Vorschlag angenommen."
+
+msgid "The owner rejected the proposal."
+msgstr "Die Anwendung hat den Vorschlag abgelehnt."
+
+msgid "The owner document changed. Read a new selection."
+msgstr "Das Dokument wurde geändert. Lesen Sie die Auswahl erneut."
+
+msgid "The owner found an invalid edit."
+msgstr "Die Anwendung hat eine ungültige Änderung erkannt."
+
+msgid "The owner session is closed or still opening."
+msgstr "Die Sitzung ist geschlossen oder wird noch geöffnet."
+
+msgid "The owner connection is unavailable."
+msgstr "Die Verbindung zur Anwendung ist nicht verfügbar."
+
+msgid "The owner does not expose the required document tools."
+msgstr "Die Anwendung stellt die erforderlichen Dokumentwerkzeuge nicht bereit."
+
+msgid "The owner declined this request."
+msgstr "Die Anwendung hat diese Anfrage abgelehnt."
+
+msgid "The document request was canceled."
+msgstr "Die Dokumentanfrage wurde abgebrochen."
+
+msgid "The owner did not respond in time."
+msgstr "Die Anwendung hat nicht rechtzeitig geantwortet."
+
+msgid "The owner returned an unsupported response."
+msgstr "Die Anwendung hat eine nicht unterstützte Antwort zurückgegeben."
+
+msgid "Unable to start a private owner session."
+msgstr "Eine private Sitzung mit der Anwendung konnte nicht gestartet werden."
+
+msgid "Read a selection from the owner window."
+msgstr "Lesen Sie die Auswahl im Fenster der Anwendung."
+
+msgid "Review the draft before sending it."
+msgstr "Prüfen Sie den Entwurf vor dem Senden."
+
+msgid "Enter a different name."
+msgstr "Geben Sie einen anderen Namen ein."
+
+msgid "Contacting the owner…"
+msgstr "Verbindung zur Anwendung wird hergestellt …"
+
+msgid "The owner returned an empty selection."
+msgstr "Die Anwendung hat eine leere Auswahl zurückgegeben."
+
+msgid "Choose an item to rename."
+msgstr "Wählen Sie ein Element zum Umbenennen."

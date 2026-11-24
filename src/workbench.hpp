@@ -3,6 +3,7 @@
 #include "project.hpp"
 #include "patch_review.hpp"
 #include "document_owner.hpp"
+#include "owner_mcp.hpp"
 #include "debug_worker.hpp"
 #include "language_worker.hpp"
 #include "source_analysis.hpp"
@@ -50,7 +51,7 @@ class Workbench {
   static int close_requested(void*, plainroot_toolkit_window*);
 
  private:
-  enum class Page { files, editor, preview, output, language, debugger, review };
+  enum class Page { files, editor, preview, output, language, debugger, review, owner };
   static constexpr uint32_t editor_byte_limit = 8 * 1024 * 1024;
   using Path = std::filesystem::path;
   using Document = std::shared_ptr<plainroot_editor_document>;
@@ -94,6 +95,14 @@ class Workbench {
   void make_review_panel(plainroot_ui_widget* navigation);
   void choose_patch_proposal();
   void open_in_document_owner();
+  void make_owner_panel();
+  void open_document_review();
+  void clear_owner_review();
+  void prepare_owner_rename();
+  enum class OwnerAction { read, submit, status };
+  void request_owner(OwnerAction action, size_t offset = 0);
+  void update_owner_controls();
+  void refresh_owner_review();
   void load_patch_proposal(Path path);
   void decide_patch_hunk(int decision);
   void apply_review();
@@ -169,7 +178,7 @@ class Workbench {
   struct {
     plainroot_ui_widget *panel = nullptr, *open = nullptr, *import = nullptr, *previous = nullptr,
         *next = nullptr, *accept = nullptr, *reject = nullptr, *apply = nullptr, *cancel = nullptr,
-        *message = nullptr, *path = nullptr, *decision = nullptr, *content = nullptr, *text = nullptr, *owner = nullptr;
+        *message = nullptr, *path = nullptr, *decision = nullptr, *content = nullptr, *text = nullptr, *owner = nullptr, *live = nullptr;
     std::optional<PatchProposal> proposal;
     std::optional<PatchResult> result;
     std::vector<int> decisions;
@@ -177,6 +186,24 @@ class Workbench {
     uint64_t chooser_workspace = 0;
     bool busy = false, applying = false;
   } review_;
+  struct OwnerEndpoint {
+    ~OwnerEndpoint();
+    DocumentOwner kind = DocumentOwner::none;
+    Path file, socket;
+  };
+  struct {
+    plainroot_ui_widget *panel = nullptr, *source = nullptr, *status = nullptr, *content = nullptr,
+        *read = nullptr, *next_page = nullptr, *previous = nullptr, *next = nullptr, *name = nullptr,
+        *prepare = nullptr, *submit = nullptr, *cancel = nullptr, *check = nullptr, *disconnect = nullptr,
+        *text = nullptr;
+    std::shared_ptr<OwnerEndpoint> endpoint;
+    std::optional<OwnerSelection> selection;
+    std::optional<OwnerRename> draft;
+    std::optional<OwnerDecision> decision;
+    std::string message;
+    size_t index = 0;
+    bool busy = false, attempted = false;
+  } owner_review_;
   std::deque<Button> buttons_;
   std::unordered_map<uint64_t, Node> nodes_;
   uint64_t next_node_ = 1, root_node_ = 0, generation_ = 0, open_generation_ = 0;
@@ -200,5 +227,6 @@ class Workbench {
 };
 
 std::string display_text(std::string_view bytes);
+std::string visible_review_bytes(std::string_view text);
 
 }  // namespace plainroot::ide

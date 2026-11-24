@@ -44,6 +44,23 @@ std::string display_text(std::string_view bytes) {
   return result;
 }
 
+std::string visible_review_bytes(std::string_view text) {
+  std::string output;
+  for (size_t p = 0; p < text.size();) {
+    const char* start = text.data() + p;
+    const auto character = g_utf8_get_char(start);
+    const auto count = static_cast<size_t>(g_utf8_next_char(start) - start);
+    if ((g_unichar_iscntrl(character) && character != '\n' && character != '\t') ||
+        g_unichar_type(character) == G_UNICODE_FORMAT) {
+      char escaped[16];
+      g_snprintf(escaped, sizeof(escaped), "\\u{%04X}", character);
+      output += escaped;
+    } else output.append(start, count);
+    p += count;
+  }
+  return output;
+}
+
 FileWorker::FileWorker() : thread_([this](std::stop_token stop) {
   while (true) {
     std::function<void()> task;
@@ -267,6 +284,7 @@ bool Workbench::initialize(const char* language) {
   make_debug_panel(navigation);
   refresh_debug_panel();
   make_review_panel(navigation);
+  make_owner_panel();
 
   auto* tasks = plainroot_ui_toolbar_create_v1(context_, _("Project tasks"), length(_("Project tasks")), 0);
   project_tasks_ = tasks;
@@ -392,6 +410,7 @@ void Workbench::update() {
   update_language_controls();
   update_debug_controls();
   update_review_controls();
+  update_owner_controls();
   if (file_ready) {
     const Path path(plainroot_editor_document_path_v1(document_.get()));
     text(filename_, display_text(path.filename().string()) + (dirty ? " *" : ""));
@@ -406,7 +425,8 @@ void Workbench::show(Page page) {
     page = Page::editor;
   if (page != Page::language) (void)plainroot_ui_menu_set_open_v1(language_.mode_menu, 0);
   page_ = page;
-  visible(tree_panel_, page == Page::files || (!compact_ && page != Page::debugger && page != Page::review));
+  const bool dedicated = page == Page::debugger || page == Page::review || page == Page::owner;
+  visible(tree_panel_, page == Page::files || (!compact_ && !dedicated));
   visible(document_panel_, page == Page::editor || page == Page::preview || (!compact_ && page == Page::files));
   visible(editor_, page != Page::preview);
   visible(preview_scroll_, page == Page::preview);
@@ -414,7 +434,8 @@ void Workbench::show(Page page) {
   visible(language_.panel, page == Page::language);
   visible(debug_.panel, page == Page::debugger);
   visible(review_.panel, page == Page::review);
-  visible(project_tasks_, page != Page::debugger && page != Page::review && (!compact_ || page != Page::language));
+  visible(owner_review_.panel, page == Page::owner);
+  visible(project_tasks_, !dedicated && (!compact_ || page != Page::language));
   if (window_) (void)plainroot_toolkit_window_request_redraw(window_);
 }
 

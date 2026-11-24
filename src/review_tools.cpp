@@ -25,23 +25,6 @@ std::shared_ptr<int> copy_lease(int lease) {
   }};
 }
 
-std::string visible_bytes(std::string_view text) {
-  std::string output;
-  for (size_t p = 0; p < text.size();) {
-    const char* start = text.data() + p;
-    const auto character = g_utf8_get_char(start);
-    const auto count = static_cast<size_t>(g_utf8_next_char(start) - start);
-    if ((g_unichar_iscntrl(character) && character != '\n' && character != '\t') ||
-        g_unichar_type(character) == G_UNICODE_FORMAT) {
-      char escaped[16];
-      g_snprintf(escaped, sizeof(escaped), "\\u{%04X}", character);
-      output += escaped;
-    } else output.append(start, count);
-    p += count;
-  }
-  return output;
-}
-
 const char* result_text(PatchStatus result) {
   switch (result) {
     case PatchStatus::ready: return _("Review each proposed change.");
@@ -70,6 +53,7 @@ void Workbench::make_review_panel(plainroot_ui_widget* navigation) {
   auto* toolbar = plainroot_ui_toolbar_create_v1(context_, title.data(), title.size(), 0);
   append(review_.panel, toolbar);
   review_.owner = button(toolbar, _("Open in Designer"), [this] { open_in_document_owner(); });
+  review_.live = button(toolbar, _("Document Review"), [this] { open_document_review(); });
   review_.import = button(toolbar, _("Import Proposal"), [this] { choose_patch_proposal(); });
   review_.previous = button(toolbar, _("Previous Hunk"), [this] {
     if (review_.current > 0) {
@@ -284,7 +268,7 @@ void Workbench::refresh_review() {
       const auto decision = review_.decisions[review_.current];
       label(review_.decision, decision > 0 ? _("Hunk accepted.") :
           decision < 0 ? _("Hunk rejected.") : _("Hunk awaiting review."));
-      preview = std::string(_("Before")) + "\n" + visible_bytes(hunk.before) + "\n\n" + _("After") + "\n" + visible_bytes(hunk.after);
+      preview = std::string(_("Before")) + "\n" + visible_review_bytes(hunk.before) + "\n\n" + _("After") + "\n" + visible_review_bytes(hunk.after);
       break;
     }
   } else if (review_.result) {

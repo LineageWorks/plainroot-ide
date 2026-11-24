@@ -167,6 +167,46 @@ five locales at phone, tablet, and laptop sizes. The English run also
 exercised rejection, cancellation, and stale detection. Installed Designer
 and Modeler windows opened the selected Settings form and Notes diagram.
 
+
+### Live document review
+
+With Designer or Modeler installed on PATH, open a saved form or diagram in
+the IDE. Choose **Review Edits → Document Review** to start a private owner
+window for the selected file. **Read Owner Selection** discovers the owner's
+document tools and reads up to eight items from the open document. Use
+**Next Page** to read further items and **Previous Item** or **Next Item** to
+choose a target.
+
+Enter a name and choose **Prepare Rename**. The draft retains the document
+ID and revision from the read. **Cancel Draft** discards it before it is sent.
+**Send to Owner** queues the rename in the owner window. Review it there, then
+use **Check Owner Decision** in the IDE. After an older revision is rejected as
+stale, read the selection again to draft a change against the current document.
+The owner application handles approval, rejection, save, and undo. **Disconnect**
+closes the IDE session and leaves the owner window available for regular editing.
+
+The IDE connects to the selected session using the application's local
+MCP stdio adapter. Requests have a bounded page size, response size, and
+timeout. The request ID stays the same for a retried submission, so the owner
+can return its recorded decision.
+
+Run the deterministic, account-free contract test with local Unix sockets
+available.
+
+```sh
+meson test -C build --print-errorlogs 'Offline MCP owner lifecycle and proposal decisions'
+```
+
+Gate G passed with the installed SDK and local owner tools. The Settings
+form opened via Designer's normal window entry point, accepted a rename
+through its proposal dialog, saved the result, and made the next draft stale
+through Undo. The Notes diagram opened in Modeler, rejected a pending rename
+in its proposal dialog, preserved the saved file, and reported a closed owner
+session after the window closed. The IDE discarded unsent drafts in both
+sessions. The installed review controls were exercised in English at
+390×844, German and Russian at 768×1024, and Arabic and Hebrew at 1366×768.
+All 18 staged IDE tests passed on the host.
+
 ## Plainroot application projects
 
 Select **Plainroot application (C++)** and enter a project name, a display

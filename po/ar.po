@@ -571,3 +571,96 @@ msgstr "قبل التعديل"
 
 msgid "After"
 msgstr "بعد التعديل"
+
+msgid "Document Review"
+msgstr "مراجعة المستند"
+
+msgid "Read Owner Selection"
+msgstr "قراءة التحديد من التطبيق"
+
+msgid "Next Page"
+msgstr "الصفحة التالية"
+
+msgid "Check Owner Decision"
+msgstr "التحقق من القرار"
+
+msgid "Cancel Draft"
+msgstr "إلغاء المسوّدة"
+
+msgid "Document draft canceled."
+msgstr "أُلغيت مسوّدة المستند."
+
+msgid "Disconnect"
+msgstr "قطع الاتصال"
+
+msgid "Previous Item"
+msgstr "العنصر السابق"
+
+msgid "Next Item"
+msgstr "العنصر التالي"
+
+msgid "Proposed Name"
+msgstr "الاسم المقترح"
+
+msgid "Prepare Rename"
+msgstr "تحضير تغيير الاسم"
+
+msgid "Send to Owner"
+msgstr "إرسال إلى التطبيق"
+
+msgid "Review the proposal in its owning application."
+msgstr "راجع المقترح في التطبيق الخاص بالمستند."
+
+msgid "The owner accepted the proposal."
+msgstr "قُبل المقترح في التطبيق."
+
+msgid "The owner rejected the proposal."
+msgstr "رُفض المقترح في التطبيق."
+
+msgid "The owner document changed. Read a new selection."
+msgstr "تغيّر المستند. اقرأ تحديدًا جديدًا."
+
+msgid "The owner found an invalid edit."
+msgstr "وجد التطبيق تعديلًا غير صالح."
+
+msgid "The owner session is closed or still opening."
+msgstr "جلسة التطبيق مغلقة أو لا تزال قيد الفتح."
+
+msgid "The owner connection is unavailable."
+msgstr "الاتصال بالتطبيق غير متاح."
+
+msgid "The owner does not expose the required document tools."
+msgstr "لا يوفّر التطبيق أدوات المستند المطلوبة."
+
+msgid "The owner declined this request."
+msgstr "رفض التطبيق هذا الطلب."
+
+msgid "The document request was canceled."
+msgstr "أُلغي طلب المستند."
+
+msgid "The owner did not respond in time."
+msgstr "لم يردّ التطبيق في الوقت المحدد."
+
+msgid "The owner returned an unsupported response."
+msgstr "أعاد التطبيق ردًا غير مدعوم."
+
+msgid "Unable to start a private owner session."
+msgstr "تعذّر بدء جلسة خاصة مع التطبيق."
+
+msgid "Read a selection from the owner window."
+msgstr "اقرأ التحديد من نافذة التطبيق."
+
+msgid "Review the draft before sending it."
+msgstr "راجع المسوّدة قبل إرسالها."
+
+msgid "Enter a different name."
+msgstr "أدخل اسمًا مختلفًا."
+
+msgid "Contacting the owner…"
+msgstr "جارٍ الاتصال بالتطبيق…"
+
+msgid "The owner returned an empty selection."
+msgstr "أعاد التطبيق تحديدًا فارغًا."
+
+msgid "Choose an item to rename."
+msgstr "اختر عنصرًا لتغيير اسمه."

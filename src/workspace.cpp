@@ -126,6 +126,7 @@ void Workbench::set_workspace(Path path, int lease) {
   ++generation_;
   ++open_generation_;
   clear_debug_workspace();
+  clear_owner_review();
   review_.proposal.reset();
   review_.result.reset();
   review_.decisions.clear();

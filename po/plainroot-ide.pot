@@ -571,3 +571,96 @@ msgstr ""
 
 msgid "After"
 msgstr ""
+
+msgid "Document Review"
+msgstr ""
+
+msgid "Read Owner Selection"
+msgstr ""
+
+msgid "Next Page"
+msgstr ""
+
+msgid "Check Owner Decision"
+msgstr ""
+
+msgid "Cancel Draft"
+msgstr ""
+
+msgid "Document draft canceled."
+msgstr ""
+
+msgid "Disconnect"
+msgstr ""
+
+msgid "Previous Item"
+msgstr ""
+
+msgid "Next Item"
+msgstr ""
+
+msgid "Proposed Name"
+msgstr ""
+
+msgid "Prepare Rename"
+msgstr ""
+
+msgid "Send to Owner"
+msgstr ""
+
+msgid "Review the proposal in its owning application."
+msgstr ""
+
+msgid "The owner accepted the proposal."
+msgstr ""
+
+msgid "The owner rejected the proposal."
+msgstr ""
+
+msgid "The owner document changed. Read a new selection."
+msgstr ""
+
+msgid "The owner found an invalid edit."
+msgstr ""
+
+msgid "The owner session is closed or still opening."
+msgstr ""
+
+msgid "The owner connection is unavailable."
+msgstr ""
+
+msgid "The owner does not expose the required document tools."
+msgstr ""
+
+msgid "The owner declined this request."
+msgstr ""
+
+msgid "The document request was canceled."
+msgstr ""
+
+msgid "The owner did not respond in time."
+msgstr ""
+
+msgid "The owner returned an unsupported response."
+msgstr ""
+
+msgid "Unable to start a private owner session."
+msgstr ""
+
+msgid "Read a selection from the owner window."
+msgstr ""
+
+msgid "Review the draft before sending it."
+msgstr ""
+
+msgid "Enter a different name."
+msgstr ""
+
+msgid "Contacting the owner…"
+msgstr ""
+
+msgid "The owner returned an empty selection."
+msgstr ""
+
+msgid "Choose an item to rename."
+msgstr ""

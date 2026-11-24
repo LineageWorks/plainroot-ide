@@ -571,3 +571,96 @@ msgstr "לפני העריכה"
 
 msgid "After"
 msgstr "אחרי העריכה"
+
+msgid "Document Review"
+msgstr "סקירת מסמך"
+
+msgid "Read Owner Selection"
+msgstr "קריאת הבחירה מהיישום"
+
+msgid "Next Page"
+msgstr "הדף הבא"
+
+msgid "Check Owner Decision"
+msgstr "בדיקת ההחלטה"
+
+msgid "Cancel Draft"
+msgstr "ביטול הטיוטה"
+
+msgid "Document draft canceled."
+msgstr "טיוטת המסמך בוטלה."
+
+msgid "Disconnect"
+msgstr "ניתוק"
+
+msgid "Previous Item"
+msgstr "הפריט הקודם"
+
+msgid "Next Item"
+msgstr "הפריט הבא"
+
+msgid "Proposed Name"
+msgstr "השם המוצע"
+
+msgid "Prepare Rename"
+msgstr "הכנת שינוי השם"
+
+msgid "Send to Owner"
+msgstr "שליחה ליישום"
+
+msgid "Review the proposal in its owning application."
+msgstr "יש לסקור את ההצעה ביישום של המסמך."
+
+msgid "The owner accepted the proposal."
+msgstr "ההצעה התקבלה ביישום."
+
+msgid "The owner rejected the proposal."
+msgstr "ההצעה נדחתה ביישום."
+
+msgid "The owner document changed. Read a new selection."
+msgstr "המסמך השתנה. יש לקרוא את הבחירה מחדש."
+
+msgid "The owner found an invalid edit."
+msgstr "היישום מצא עריכה לא תקינה."
+
+msgid "The owner session is closed or still opening."
+msgstr "ההפעלה של היישום נסגרה או עדיין נפתחת."
+
+msgid "The owner connection is unavailable."
+msgstr "החיבור ליישום אינו זמין."
+
+msgid "The owner does not expose the required document tools."
+msgstr "היישום אינו מספק את כלי המסמך הנדרשים."
+
+msgid "The owner declined this request."
+msgstr "היישום דחה את הבקשה."
+
+msgid "The document request was canceled."
+msgstr "בקשת המסמך בוטלה."
+
+msgid "The owner did not respond in time."
+msgstr "היישום לא השיב בזמן."
+
+msgid "The owner returned an unsupported response."
+msgstr "היישום החזיר תשובה שאינה נתמכת."
+
+msgid "Unable to start a private owner session."
+msgstr "לא ניתן לפתוח הפעלה פרטית עם היישום."
+
+msgid "Read a selection from the owner window."
+msgstr "יש לקרוא את הבחירה מחלון היישום."
+
+msgid "Review the draft before sending it."
+msgstr "יש לסקור את הטיוטה לפני השליחה."
+
+msgid "Enter a different name."
+msgstr "יש להזין שם אחר."
+
+msgid "Contacting the owner…"
+msgstr "מתבצע חיבור ליישום…"
+
+msgid "The owner returned an empty selection."
+msgstr "היישום החזיר בחירה ריקה."
+
+msgid "Choose an item to rename."
+msgstr "יש לבחור פריט לשינוי השם."

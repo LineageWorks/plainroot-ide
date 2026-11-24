@@ -54,6 +54,8 @@ clangd_sources = files('src/clangd_client.cpp', 'src/lsp_positions.cpp', 'src/ls
 
 patch_sources = files('src/patch_proposal.cpp', 'src/patch_review.cpp', 'src/document_owner.cpp')
 
+owner_protocol = files('src/owner_mcp.cpp')
+
 debug_protocol = files('src/gdb_mi.cpp', 'src/debug_session.cpp')
 
 executable(
@@ -62,7 +64,8 @@ executable(
                          'src/project_wizard.cpp', 'src/source_analysis.cpp', 'src/markdown_preview.cpp',
                          'src/language_worker.cpp', 'src/language_tools.cpp',
                          'src/source_task.cpp', 'src/source_tool_actions.cpp', 'src/source_document.cpp',
-                         'src/debug_tools.cpp', 'src/debug_worker.cpp', 'src/review_tools.cpp') + clangd_sources + debug_protocol + patch_sources,
+                         'src/debug_tools.cpp', 'src/debug_worker.cpp', 'src/review_tools.cpp',
+                         'src/owner_review.cpp') + clangd_sources + debug_protocol + patch_sources + owner_protocol,
   dependencies: project_dependencies + [toolkit, ui, i18n, document, source, markdown],
   install: true,
 )
@@ -178,3 +181,11 @@ patch_review_test = executable(
   dependencies: [json, glib],
 )
 test('Offline multi-file patch review and recovery', patch_review_test)
+
+owner_test = executable(
+  'plainroot-ide-owner-test',
+  owner_protocol + files('tests/owner_mcp.cpp', 'src/document_owner.cpp', 'src/interactive_process.cpp'),
+  include_directories: include_directories('src'),
+  dependencies: [json, glib, threads],
+)
+test('Offline MCP owner lifecycle and proposal decisions', owner_test, args: files('tests/owner_mcp_fixture.py'))

@@ -571,3 +571,96 @@ msgstr "До изменения"
 
 msgid "After"
 msgstr "После изменения"
+
+msgid "Document Review"
+msgstr "Проверка документа"
+
+msgid "Read Owner Selection"
+msgstr "Прочитать выбор в приложении"
+
+msgid "Next Page"
+msgstr "Следующая страница"
+
+msgid "Check Owner Decision"
+msgstr "Узнать решение"
+
+msgid "Cancel Draft"
+msgstr "Отменить черновик"
+
+msgid "Document draft canceled."
+msgstr "Черновик отменён."
+
+msgid "Disconnect"
+msgstr "Отключиться"
+
+msgid "Previous Item"
+msgstr "Предыдущий элемент"
+
+msgid "Next Item"
+msgstr "Следующий элемент"
+
+msgid "Proposed Name"
+msgstr "Предлагаемое имя"
+
+msgid "Prepare Rename"
+msgstr "Подготовить переименование"
+
+msgid "Send to Owner"
+msgstr "Отправить в приложение"
+
+msgid "Review the proposal in its owning application."
+msgstr "Проверьте предложение в приложении документа."
+
+msgid "The owner accepted the proposal."
+msgstr "Предложение принято в приложении."
+
+msgid "The owner rejected the proposal."
+msgstr "Предложение отклонено в приложении."
+
+msgid "The owner document changed. Read a new selection."
+msgstr "Документ изменился. Прочитайте выбор заново."
+
+msgid "The owner found an invalid edit."
+msgstr "Приложение обнаружило недопустимую правку."
+
+msgid "The owner session is closed or still opening."
+msgstr "Сеанс приложения закрыт или ещё открывается."
+
+msgid "The owner connection is unavailable."
+msgstr "Связь с приложением недоступна."
+
+msgid "The owner does not expose the required document tools."
+msgstr "В приложении нет необходимых инструментов для документа."
+
+msgid "The owner declined this request."
+msgstr "Приложение отклонило запрос."
+
+msgid "The document request was canceled."
+msgstr "Запрос к документу отменён."
+
+msgid "The owner did not respond in time."
+msgstr "Приложение не ответило вовремя."
+
+msgid "The owner returned an unsupported response."
+msgstr "Приложение вернуло неподдерживаемый ответ."
+
+msgid "Unable to start a private owner session."
+msgstr "Не удалось начать закрытый сеанс приложения."
+
+msgid "Read a selection from the owner window."
+msgstr "Прочитайте выбор из окна приложения."
+
+msgid "Review the draft before sending it."
+msgstr "Проверьте черновик перед отправкой."
+
+msgid "Enter a different name."
+msgstr "Введите другое имя."
+
+msgid "Contacting the owner…"
+msgstr "Подключение к приложению…"
+
+msgid "The owner returned an empty selection."
+msgstr "Приложение вернуло пустой выбор."
+
+msgid "Choose an item to rename."
+msgstr "Выберите элемент для переименования."
