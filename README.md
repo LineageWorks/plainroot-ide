@@ -83,6 +83,45 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
   executables, the single built executable. **Test** runs the Meson test suite.
   **Cancel Task** stops the current process group.
 
+## Open an existing Make project
+
+Open the project folder and choose **Build Setup**, then **Make**. Enter the
+Makefile path, working directory, and one or more targets. Relative paths
+start at the workspace root. The IDE reads no Make recipes while setting up
+the profile. **Use Build System** applies the selection for the current
+workspace session.
+
+**Build** runs GNU Make with the selected file and targets. For **Test**, enter
+the command declared by the project, such as `make check` or
+`./check 'one argument'`. Quotes keep an argument together and the IDE launches
+the executable directly. **Output** records the working directory and command.
+Both tasks support **Cancel Task**.
+
+For C and C++ assistance, select the workspace directory containing the
+project's `compile_commands.json` in **Build Setup** and enable clangd in
+**Language Tools**. The setup view shows whether the selected database is
+available.
+
+To reproduce the adapter check against the installed SDK, build the IDE with
+GNU Make and a C compiler on `PATH`, then run:
+
+```sh
+meson test -C build --print-errorlogs 'Real Make project targets, diagnostics, and test cancellation'
+```
+
+The test copies `tests/fixtures/make-project` to a temporary workspace,
+checks profile selection without recipe execution, builds two explicit goals
+from a directory with spaces, verifies compiler diagnostic navigation data and
+literal test arguments, then cancels a live recipe and rebuilds. It also checks
+database availability and rejects Makefiles and databases linked outside the
+workspace.
+
+Installed acceptance used GNU Make 4.4.1, GCC 16.1.0, Toolkit 0.22.15 and
+UI 0.34.15. In isolated Wayland sessions the staged IDE selected Make by
+keyboard, applied the profile, built both fixture targets, canceled the
+running test and rebuilt. The runs used English at 390×844, German and
+Russian at 768×1024, and Arabic and Hebrew at 1366×768.
+
 ## Debug a local program
 
 Select the **Debug** build profile, configure it, and build the project.

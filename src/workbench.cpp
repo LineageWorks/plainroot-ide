@@ -303,7 +303,7 @@ bool Workbench::initialize(const char* language) {
   profile_menu_ = dropdown(_("Build profile"), {_("Debug"), _("Release")});
   compiler_menu_ = dropdown(_("Compiler"), {_("System"), "GCC", "Clang"});
   auto task = [&](const char* title, BuildAction action) {
-    build_buttons_.push_back(button(tasks, title, [this, action] { build(action); }));
+    build_buttons_.emplace_back(action, button(tasks, title, [this, action] { build(action); }));
   };
   task(_("Configure"), BuildAction::configure);
   task(_("Build"), BuildAction::build);
@@ -313,6 +313,7 @@ bool Workbench::initialize(const char* language) {
   cancel_button_ = button(tasks, _("Cancel Task"), [this] {
     if (process_active_) process_.request_stop();
   });
+  make_build_setup(tasks);
   message_ = label(_("Open a folder or create a project."), PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3);
   struct Mount {
     ShellRegions regions;
@@ -403,9 +404,18 @@ void Workbench::update() {
   enabled(redo_button_, file_ready);
   enabled(diff_button_, file_ready && !process_active_);
   const bool build_ready = !root_.empty() && !process_active_ && !debug_.active;
-  for (auto* button : build_buttons_) enabled(button, build_ready);
-  enabled(profile_menu_, build_ready);
-  enabled(compiler_menu_, build_ready);
+  for (const auto& [action, button] : build_buttons_) {
+    const bool supported = !build_setup_.make || action == BuildAction::build ||
+        (action == BuildAction::test && !build_setup_.make->test_command.empty());
+    visible(button, supported);
+    enabled(button, build_ready && supported);
+  }
+  visible(profile_menu_, !build_setup_.make);
+  visible(compiler_menu_, !build_setup_.make);
+  enabled(profile_menu_, build_ready && !build_setup_.make);
+  enabled(compiler_menu_, build_ready && !build_setup_.make);
+  enabled(build_setup_.open, build_ready);
+  enabled(build_setup_.apply, build_ready);
   enabled(cancel_button_, process_active_);
   update_language_controls();
   update_debug_controls();
@@ -425,7 +435,8 @@ void Workbench::show(Page page) {
     page = Page::editor;
   if (page != Page::language) (void)plainroot_ui_menu_set_open_v1(language_.mode_menu, 0);
   page_ = page;
-  const bool dedicated = page == Page::debugger || page == Page::review || page == Page::owner;
+  const bool dedicated = page == Page::debugger || page == Page::review || page == Page::owner ||
+      page == Page::build_setup;
   visible(tree_panel_, page == Page::files || (!compact_ && !dedicated));
   visible(document_panel_, page == Page::editor || page == Page::preview || (!compact_ && page == Page::files));
   visible(editor_, page != Page::preview);
@@ -435,6 +446,7 @@ void Workbench::show(Page page) {
   visible(debug_.panel, page == Page::debugger);
   visible(review_.panel, page == Page::review);
   visible(owner_review_.panel, page == Page::owner);
+  visible(build_setup_.panel, page == Page::build_setup);
   visible(project_tasks_, !dedicated && (!compact_ || page != Page::language));
   if (window_) (void)plainroot_toolkit_window_request_redraw(window_);
 }

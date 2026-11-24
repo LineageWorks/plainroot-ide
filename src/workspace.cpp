@@ -142,6 +142,7 @@ void Workbench::set_workspace(Path path, int lease) {
   if (root_lease_ >= 0) close(root_lease_);
   root_lease_ = lease;
   root_ = std::move(path);
+  reset_build_setup();
   root_node_ = next_node_++;
   nodes_.emplace(root_node_, Node{root_, true});
   const auto label = display_text(root_.filename().empty() ? root_.string() : root_.filename().string());

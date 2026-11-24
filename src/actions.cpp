@@ -65,6 +65,8 @@ BuildProfile Workbench::active_profile() const {
   uint32_t selected = 0;
   (void)plainroot_ui_dropdown_get_value_v1(profile_menu_, &choice, &selected);
   BuildProfile profile{root_};
+  profile.make = build_setup_.make;
+  if (profile.make) return profile;
   if (selected && choice == 1) {
     profile.build_directory = "build-release";
     profile.build_type = "release";

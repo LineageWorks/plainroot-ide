@@ -9,3 +9,4 @@ src/source_tool_actions.cpp
 src/debug_tools.cpp
 src/review_tools.cpp
 src/owner_review.cpp
+src/build_setup.cpp

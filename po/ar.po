@@ -664,3 +664,69 @@ msgstr "أعاد التطبيق تحديدًا فارغًا."
 
 msgid "Choose an item to rename."
 msgstr "اختر عنصرًا لتغيير اسمه."
+
+msgid "Build Setup"
+msgstr "إعداد البناء"
+
+msgid "Build system"
+msgstr "نظام البناء"
+
+msgid "Makefile path"
+msgstr "مسار ملف Makefile"
+
+msgid "Working directory"
+msgstr "مجلد العمل"
+
+msgid "Build targets"
+msgstr "أهداف البناء"
+
+msgid "Test command (optional)"
+msgstr "أمر الاختبار (اختياري)"
+
+msgid "Compilation database directory (optional)"
+msgstr "مجلد قاعدة بيانات الترجمة البرمجية (اختياري)"
+
+msgid "Use Build System"
+msgstr "استخدام نظام البناء"
+
+msgid "Back to Files"
+msgstr "العودة إلى الملفات"
+
+msgid "Make is active for this workspace."
+msgstr "يُستخدم Make في مساحة العمل هذه."
+
+msgid "Meson is active for this workspace."
+msgstr "يُستخدم Meson في مساحة العمل هذه."
+
+msgid "No compilation database selected."
+msgstr "لم تُحدَّد قاعدة بيانات للترجمة البرمجية."
+
+msgid "Compilation database unavailable."
+msgstr "قاعدة بيانات الترجمة البرمجية غير متاحة."
+
+msgid "Compilation database available."
+msgstr "قاعدة بيانات الترجمة البرمجية متاحة."
+
+msgid "Check the quoting in the build targets."
+msgstr "تحقّق من علامات الاقتباس في أهداف البناء."
+
+msgid "Check the quoting in the test command."
+msgstr "تحقّق من علامات الاقتباس في أمر الاختبار."
+
+msgid "Select a Makefile inside this workspace."
+msgstr "اختر ملف Makefile داخل مساحة العمل هذه."
+
+msgid "Select a working directory inside this workspace."
+msgstr "اختر مجلد عمل داخل مساحة العمل هذه."
+
+msgid "Enter one or more Make targets."
+msgstr "أدخِل هدفًا واحدًا أو أكثر من أهداف Make."
+
+msgid "Enter a test executable followed by its arguments."
+msgstr "أدخِل ملف اختبار قابلًا للتنفيذ ثم وسيطاته."
+
+msgid "Select a compilation database directory inside this workspace."
+msgstr "اختر مجلد قاعدة بيانات الترجمة البرمجية داخل مساحة العمل هذه."
+
+msgid "Select an available compilation database in Build Setup."
+msgstr "اختر قاعدة بيانات متاحة للترجمة البرمجية في إعداد البناء."

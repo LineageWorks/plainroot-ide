@@ -664,3 +664,69 @@ msgstr "Die Anwendung hat eine leere Auswahl zurückgegeben."
 
 msgid "Choose an item to rename."
 msgstr "Wählen Sie ein Element zum Umbenennen."
+
+msgid "Build Setup"
+msgstr "Build konfigurieren"
+
+msgid "Build system"
+msgstr "Buildsystem"
+
+msgid "Makefile path"
+msgstr "Pfad zur Makefile"
+
+msgid "Working directory"
+msgstr "Arbeitsverzeichnis"
+
+msgid "Build targets"
+msgstr "Buildziele"
+
+msgid "Test command (optional)"
+msgstr "Testbefehl (optional)"
+
+msgid "Compilation database directory (optional)"
+msgstr "Verzeichnis der Kompilierungsdatenbank (optional)"
+
+msgid "Use Build System"
+msgstr "Buildsystem übernehmen"
+
+msgid "Back to Files"
+msgstr "Zurück zu den Dateien"
+
+msgid "Make is active for this workspace."
+msgstr "Make ist für diesen Arbeitsbereich aktiv."
+
+msgid "Meson is active for this workspace."
+msgstr "Meson ist für diesen Arbeitsbereich aktiv."
+
+msgid "No compilation database selected."
+msgstr "Keine Kompilierungsdatenbank ausgewählt."
+
+msgid "Compilation database unavailable."
+msgstr "Kompilierungsdatenbank nicht verfügbar."
+
+msgid "Compilation database available."
+msgstr "Kompilierungsdatenbank verfügbar."
+
+msgid "Check the quoting in the build targets."
+msgstr "Prüfen Sie die Anführungszeichen in den Buildzielen."
+
+msgid "Check the quoting in the test command."
+msgstr "Prüfen Sie die Anführungszeichen im Testbefehl."
+
+msgid "Select a Makefile inside this workspace."
+msgstr "Wählen Sie eine Makefile in diesem Arbeitsbereich."
+
+msgid "Select a working directory inside this workspace."
+msgstr "Wählen Sie ein Arbeitsverzeichnis in diesem Arbeitsbereich."
+
+msgid "Enter one or more Make targets."
+msgstr "Geben Sie mindestens ein Make-Ziel ein."
+
+msgid "Enter a test executable followed by its arguments."
+msgstr "Geben Sie ein Testprogramm gefolgt von dessen Argumenten ein."
+
+msgid "Select a compilation database directory inside this workspace."
+msgstr "Wählen Sie ein Verzeichnis für die Kompilierungsdatenbank in diesem Arbeitsbereich."
+
+msgid "Select an available compilation database in Build Setup."
+msgstr "Wählen Sie eine verfügbare Kompilierungsdatenbank in den Build-Einstellungen."

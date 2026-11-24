@@ -3,6 +3,7 @@
 #include <plainroot/core/filesystem.hpp>
 
 #include <jansson.h>
+#include <glib.h>
 
 #include <algorithm>
 #include <cerrno>
@@ -178,13 +179,34 @@ RunnableTarget runnable_target(const fs::path& abs_build) {
 }  // namespace
 
 RunnableTarget resolve_runnable_target(const BuildProfile& profile) {
+  if (profile.make) return {{}, ENOTSUP};
   const auto directory = build_path(profile);
   return directory.empty() ? RunnableTarget{{}, EINVAL} : runnable_target(directory);
+}
+
+fs::path compile_commands_directory(const BuildProfile& profile) {
+  if (!profile.make) return profile.root / profile.build_directory;
+  const auto database = make_compile_database(profile.root, *profile.make);
+  return database.empty() ? fs::path{} : profile.root / profile.make->compile_directory;
 }
 
 ProcessResult build_project(const BuildProfile& profile, BuildAction action,
                             std::stop_token stop) {
   const auto& root = profile.root;
+  if (profile.make) {
+    if (action != BuildAction::build && action != BuildAction::test) return invalid(ENOTSUP);
+    auto task = make_task(root, *profile.make, action == BuildAction::test);
+    if (!task) return invalid(EINVAL);
+    auto result = run_process(task->directory, task->arguments, stop);
+    std::string command;
+    for (const auto& argument : task->arguments) {
+      const std::unique_ptr<char, decltype(&g_free)> quoted(g_shell_quote(argument.c_str()), g_free);
+      if (!command.empty()) command += ' ';
+      command += quoted.get();
+    }
+    result.output = task->directory.string() + "\n\n" + command + "\n\n" + result.output;
+    return result;
+  }
   const auto abs_build = build_path(profile);
   if (abs_build.empty()) return invalid(EINVAL);
   std::error_code error;
@@ -220,6 +242,7 @@ ProcessResult build_project(const BuildProfile& profile, BuildAction action,
 std::optional<Diagnostic> first_diagnostic(std::string_view output,
                                            const BuildProfile& profile) {
   const auto& root = profile.root;
+  const auto directory = root / (profile.make ? profile.make->directory : fs::path(profile.build_directory));
   static const std::regex location(R"(^(.+):([0-9]+):([0-9]+): )");
   while (!output.empty()) {
     const auto end = output.find('\n');
@@ -230,9 +253,9 @@ std::optional<Diagnostic> first_diagnostic(std::string_view output,
       std::size_t row = 0;
       const auto parsed = std::from_chars(number.data(), number.data() + number.size(), row);
       if (parsed.ec == std::errc{} && row) {
-        for (const auto& directory : {root / profile.build_directory, root}) {
+        for (const auto& base : {directory, root}) {
           std::error_code error;
-          auto path = fs::weakly_canonical(directory / match[1].str(), error);
+          auto path = fs::weakly_canonical(base / match[1].str(), error);
           if (!error && child_of(path, root) && fs::is_regular_file(path, error))
             return Diagnostic{std::move(path), row};
         }

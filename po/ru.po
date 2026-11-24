@@ -664,3 +664,69 @@ msgstr "Приложение вернуло пустой выбор."
 
 msgid "Choose an item to rename."
 msgstr "Выберите элемент для переименования."
+
+msgid "Build Setup"
+msgstr "Настройка сборки"
+
+msgid "Build system"
+msgstr "Система сборки"
+
+msgid "Makefile path"
+msgstr "Путь к Makefile"
+
+msgid "Working directory"
+msgstr "Рабочий каталог"
+
+msgid "Build targets"
+msgstr "Цели сборки"
+
+msgid "Test command (optional)"
+msgstr "Команда тестирования (необязательно)"
+
+msgid "Compilation database directory (optional)"
+msgstr "Каталог базы данных компиляции (необязательно)"
+
+msgid "Use Build System"
+msgstr "Применить систему сборки"
+
+msgid "Back to Files"
+msgstr "Вернуться к файлам"
+
+msgid "Make is active for this workspace."
+msgstr "В этой рабочей области используется Make."
+
+msgid "Meson is active for this workspace."
+msgstr "В этой рабочей области используется Meson."
+
+msgid "No compilation database selected."
+msgstr "База данных компиляции не выбрана."
+
+msgid "Compilation database unavailable."
+msgstr "База данных компиляции недоступна."
+
+msgid "Compilation database available."
+msgstr "База данных компиляции доступна."
+
+msgid "Check the quoting in the build targets."
+msgstr "Проверьте кавычки в целях сборки."
+
+msgid "Check the quoting in the test command."
+msgstr "Проверьте кавычки в команде тестирования."
+
+msgid "Select a Makefile inside this workspace."
+msgstr "Выберите Makefile в этой рабочей области."
+
+msgid "Select a working directory inside this workspace."
+msgstr "Выберите рабочий каталог в этой рабочей области."
+
+msgid "Enter one or more Make targets."
+msgstr "Укажите одну или несколько целей Make."
+
+msgid "Enter a test executable followed by its arguments."
+msgstr "Укажите исполняемый файл теста, а затем его аргументы."
+
+msgid "Select a compilation database directory inside this workspace."
+msgstr "Выберите каталог базы данных компиляции в этой рабочей области."
+
+msgid "Select an available compilation database in Build Setup."
+msgstr "Выберите доступную базу данных компиляции в настройках сборки."

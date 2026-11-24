@@ -1,6 +1,7 @@
 #pragma once
 
 #include "process.hpp"
+#include "make_project.hpp"
 
 #include <filesystem>
 #include <optional>
@@ -39,12 +40,14 @@ struct BuildProfile {
   std::string meson = "meson";
   std::string build_type = "debug";
   Compiler compiler = Compiler::system;
+  std::optional<MakeProfile> make{};
 };
 struct RunnableTarget {
   std::filesystem::path executable;
   int error = 0;
 };
 RunnableTarget resolve_runnable_target(const BuildProfile& profile);
+std::filesystem::path compile_commands_directory(const BuildProfile& profile);
 ProcessResult build_project(const BuildProfile& profile, BuildAction action,
                             std::stop_token stop = {});
 

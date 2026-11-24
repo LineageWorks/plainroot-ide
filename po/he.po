@@ -664,3 +664,69 @@ msgstr "היישום החזיר בחירה ריקה."
 
 msgid "Choose an item to rename."
 msgstr "יש לבחור פריט לשינוי השם."
+
+msgid "Build Setup"
+msgstr "הגדרת בנייה"
+
+msgid "Build system"
+msgstr "מערכת בנייה"
+
+msgid "Makefile path"
+msgstr "נתיב לקובץ Makefile"
+
+msgid "Working directory"
+msgstr "תיקיית עבודה"
+
+msgid "Build targets"
+msgstr "יעדי בנייה"
+
+msgid "Test command (optional)"
+msgstr "פקודת בדיקה (רשות)"
+
+msgid "Compilation database directory (optional)"
+msgstr "תיקיית מסד פקודות ההידור (רשות)"
+
+msgid "Use Build System"
+msgstr "החלת מערכת הבנייה"
+
+msgid "Back to Files"
+msgstr "חזרה לקבצים"
+
+msgid "Make is active for this workspace."
+msgstr "מערכת Make פעילה בסביבת העבודה הזאת."
+
+msgid "Meson is active for this workspace."
+msgstr "מערכת Meson פעילה בסביבת העבודה הזאת."
+
+msgid "No compilation database selected."
+msgstr "לא נבחר מסד פקודות הידור."
+
+msgid "Compilation database unavailable."
+msgstr "מסד פקודות ההידור אינו זמין."
+
+msgid "Compilation database available."
+msgstr "מסד פקודות ההידור זמין."
+
+msgid "Check the quoting in the build targets."
+msgstr "יש לבדוק את המירכאות ביעדי הבנייה."
+
+msgid "Check the quoting in the test command."
+msgstr "יש לבדוק את המירכאות בפקודת הבדיקה."
+
+msgid "Select a Makefile inside this workspace."
+msgstr "יש לבחור קובץ Makefile בסביבת העבודה הזאת."
+
+msgid "Select a working directory inside this workspace."
+msgstr "יש לבחור תיקיית עבודה בסביבת העבודה הזאת."
+
+msgid "Enter one or more Make targets."
+msgstr "יש להזין יעד Make אחד או יותר."
+
+msgid "Enter a test executable followed by its arguments."
+msgstr "יש להזין קובץ בדיקה להפעלה ואחריו את הארגומנטים שלו."
+
+msgid "Select a compilation database directory inside this workspace."
+msgstr "יש לבחור תיקייה למסד פקודות ההידור בסביבת העבודה הזאת."
+
+msgid "Select an available compilation database in Build Setup."
+msgstr "יש לבחור מסד פקודות הידור זמין בהגדרות הבנייה."

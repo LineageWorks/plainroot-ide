@@ -664,3 +664,69 @@ msgstr ""
 
 msgid "Choose an item to rename."
 msgstr ""
+
+msgid "Build Setup"
+msgstr ""
+
+msgid "Build system"
+msgstr ""
+
+msgid "Makefile path"
+msgstr ""
+
+msgid "Working directory"
+msgstr ""
+
+msgid "Build targets"
+msgstr ""
+
+msgid "Test command (optional)"
+msgstr ""
+
+msgid "Compilation database directory (optional)"
+msgstr ""
+
+msgid "Use Build System"
+msgstr ""
+
+msgid "Back to Files"
+msgstr ""
+
+msgid "Make is active for this workspace."
+msgstr ""
+
+msgid "Meson is active for this workspace."
+msgstr ""
+
+msgid "No compilation database selected."
+msgstr ""
+
+msgid "Compilation database unavailable."
+msgstr ""
+
+msgid "Compilation database available."
+msgstr ""
+
+msgid "Check the quoting in the build targets."
+msgstr ""
+
+msgid "Check the quoting in the test command."
+msgstr ""
+
+msgid "Select a Makefile inside this workspace."
+msgstr ""
+
+msgid "Select a working directory inside this workspace."
+msgstr ""
+
+msgid "Enter one or more Make targets."
+msgstr ""
+
+msgid "Enter a test executable followed by its arguments."
+msgstr ""
+
+msgid "Select a compilation database directory inside this workspace."
+msgstr ""
+
+msgid "Select an available compilation database in Build Setup."
+msgstr ""

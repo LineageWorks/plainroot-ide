@@ -15,6 +15,7 @@
 #include <plainroot/ui/tree.h>
 
 #include <condition_variable>
+#include <array>
 #include <deque>
 #include <functional>
 #include <memory>
@@ -51,7 +52,7 @@ class Workbench {
   static int close_requested(void*, plainroot_toolkit_window*);
 
  private:
-  enum class Page { files, editor, preview, output, language, debugger, review, owner };
+  enum class Page { files, editor, preview, output, language, debugger, review, owner, build_setup };
   static constexpr uint32_t editor_byte_limit = 8 * 1024 * 1024;
   using Path = std::filesystem::path;
   using Document = std::shared_ptr<plainroot_editor_document>;
@@ -88,6 +89,11 @@ class Workbench {
   void update_project_form();
   void preview_project();
   void create_project();
+  void make_build_setup(plainroot_ui_widget* tasks);
+  void reset_build_setup();
+  void update_build_setup();
+  void apply_build_setup();
+  void inspect_make_profile();
   void build(BuildAction action);
   BuildProfile active_profile() const;
   void finish_process(ProcessResult result, BuildAction action, const BuildProfile& profile);
@@ -149,7 +155,13 @@ class Workbench {
       *undo_button_ = nullptr, *redo_button_ = nullptr, *discard_button_ = nullptr,
       *diff_button_ = nullptr, *cancel_button_ = nullptr, *diagnostic_button_ = nullptr,
       *profile_menu_ = nullptr, *compiler_menu_ = nullptr, *project_tasks_ = nullptr;
-  std::vector<plainroot_ui_widget*> build_buttons_;
+  std::vector<std::pair<BuildAction, plainroot_ui_widget*>> build_buttons_;
+  struct {
+    plainroot_ui_widget *panel = nullptr, *open = nullptr, *backend = nullptr, *make_form = nullptr,
+        *message = nullptr, *apply = nullptr, *database = nullptr;
+    std::array<plainroot_ui_widget*, 5> fields{}, groups{};
+    std::optional<MakeProfile> make;
+  } build_setup_;
   plainroot_ui_widget* preview_button_ = nullptr;
   plainroot_ui_widget* preview_scroll_ = nullptr;
   plainroot_ui_widget* preview_content_ = nullptr;

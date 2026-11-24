@@ -239,7 +239,7 @@ void Workbench::request_language(LanguageAction action) {
   const auto profile = active_profile();
   size_t size = 0;
   const auto* text = plainroot_editor_document_text_v1(document_.get(), &size);
-  language_worker_.submit({root_, root_ / profile.build_directory,
+  language_worker_.submit({root_, compile_commands_directory(profile),
       Path(plainroot_editor_document_path_v1(document_.get())), std::string(text, size),
       action, cursor_at(editor_), source_mode_});
   set_language_message(_("Waiting for clangd…"));
@@ -250,7 +250,8 @@ void Workbench::show_language_result(LanguageResult result) {
   if (!language_.enabled || !language_document() || opening_) return;
   if (result.status != LspStatus::ok) {
     set_language_message(result.status == LspStatus::ineligible
-        ? _("Configure the selected build profile for clangd.")
+        ? build_setup_.make ? _("Select an available compilation database in Build Setup.")
+                            : _("Configure the selected build profile for clangd.")
         : result.status == LspStatus::unavailable ? _("clangd is unavailable.")
         : _("The clangd request failed."));
     return;
