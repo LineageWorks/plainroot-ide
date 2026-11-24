@@ -15,6 +15,13 @@ clangd 22.1.3, GDB 16.3, GNU Make 4.4.1, and CMake 4.3.4.
 Some first-pass GUI checks used the SDK revisions recorded with their
 individual acceptance notes.
 
+The folder-path creation regression at `4f077b3` passed all 29 tests and
+the installed keyboard workflow in five locales. A C project saved under
+a parent path containing spaces configured, built, and passed its test.
+IDE `8a422fd` then passed all 30 installed-SDK tests with connections and
+the Designer export freshness check enabled. That run used UI 0.34.31,
+Toolkit 0.22.21, Toolkit Lua 0.9.28, Render 0.16.4, and Source 0.1.2.
+
 | Gate | Evidence and reproduction |
 | --- | --- |
 | A | The staged Designer exported the committed project twice. All four tracked C++ and Lua files matched both exports. `Designer shell focus and action parity` mounts the six native regions and checks keyboard behavior in both hosts. The installed workflow with the private FileChooser portal opened a nested file by keyboard and switched roots during a pending listing. [Shell and workflow](README.md#designer-workbench) |
@@ -41,6 +48,8 @@ Record the IDE and adapter version, profile alias, exact approved scope, result,
 and revocation or sign-out outcome. A GitHub push receipt also records the
 authorized destination and observed commit. Keep credentials, device codes, and
 private content out of the receipt. Each provider run requires explicit opt-in.
+The live GitHub push is deferred by the user and remains separate from
+the account check.
 
 ## Gate H Agent Memory evidence
 
