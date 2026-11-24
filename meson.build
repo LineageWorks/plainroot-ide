@@ -232,6 +232,15 @@ owner_test = executable(
 )
 test('Offline MCP owner lifecycle and proposal decisions', owner_test, args: files('tests/owner_mcp_fixture.py'))
 
+codex_session_test = executable(
+  'plainroot-ide-codex-session-test',
+  'src/codex_session.cpp', 'src/interactive_process.cpp', 'tests/codex_session.cpp',
+  include_directories: include_directories('src'),
+  dependencies: [json, threads],
+)
+test('Offline Codex app-server session, login, streaming, and interruption', codex_session_test,
+  args: [python.full_path(), files('tests/codex_fixture.py')], timeout: 30)
+
 if connection_deps.length() > 0
   responses_test = executable(
     'plainroot-ide-openai-test',

@@ -269,6 +269,27 @@ to decline staging, stage and commit with separate approvals, cancel a push
 review, and verify that a confirmed push stopped when its secret store was
 unavailable. Live GitHub acceptance is a separate opt-in run.
 
+## Verify the Codex app-server client
+
+The protocol client uses stdio JSONL. The offline fixture verifies device
+sign-in and cancellation, logout, a fresh ephemeral thread, exact text
+submission, streaming, interruption, and refusal of tools and approvals.
+The client checks the returned profile, working directory, and thread policy.
+This is protocol evidence for Gate H. The IDE launcher and user interface
+still need integration and acceptance.
+
+~~~sh
+meson test -C build --print-errorlogs 'Offline Codex app-server session, login, streaming, and interruption'
+build/plainroot-ide-codex-session-test --local /usr/bin/bwrap /absolute/path/to/native-static-codex
+~~~
+
+The second command was verified with Codex CLI 0.171.0. It mounts only the
+native executable and a new temporary profile inside a network-disabled
+Bubblewrap namespace, initializes the server, checks the signed-out state,
+and verifies that it receives no user prompt. Managed login and provider
+responses in the first command come from the local protocol fixture.
+[Codex app-server protocol](https://developers.openai.com/codex/app-server)
+
 ## Debug a local program
 
 Select the **Debug** build profile, configure it, and build the project.
