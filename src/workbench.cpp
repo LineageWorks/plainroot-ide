@@ -89,9 +89,14 @@ Workbench::Workbench(plainroot_toolkit_application* application)
         post([this, revision, result = std::move(result)]() mutable {
           if (language_worker_.current(revision)) show_language_result(std::move(result));
         });
+      }), debug_worker_([this](uint64_t generation, DebugSnapshot snapshot) {
+        post([this, generation, snapshot = std::move(snapshot)]() mutable {
+          show_debug_result(generation, std::move(snapshot));
+        });
       }) {}
 
 Workbench::~Workbench() {
+  debug_worker_.stop();
   language_worker_.stop();
   source_analysis_.stop();
   folders_.stop();
@@ -259,6 +264,8 @@ bool Workbench::initialize(const char* language) {
   append(output_panel_, output_scroll_);
   set_output(_("Build output and Git changes appear here."));
   make_language_panel(navigation);
+  make_debug_panel(navigation);
+  refresh_debug_panel();
 
   auto* tasks = plainroot_ui_toolbar_create_v1(context_, _("Project tasks"), length(_("Project tasks")), 0);
   project_tasks_ = tasks;
@@ -376,11 +383,13 @@ void Workbench::update() {
   enabled(undo_button_, file_ready);
   enabled(redo_button_, file_ready);
   enabled(diff_button_, file_ready && !process_active_);
-  for (auto* button : build_buttons_) enabled(button, !root_.empty() && !process_active_);
-  enabled(profile_menu_, !root_.empty() && !process_active_);
-  enabled(compiler_menu_, !root_.empty() && !process_active_);
+  const bool build_ready = !root_.empty() && !process_active_ && !debug_.active;
+  for (auto* button : build_buttons_) enabled(button, build_ready);
+  enabled(profile_menu_, build_ready);
+  enabled(compiler_menu_, build_ready);
   enabled(cancel_button_, process_active_);
   update_language_controls();
+  update_debug_controls();
   if (file_ready) {
     const Path path(plainroot_editor_document_path_v1(document_.get()));
     text(filename_, display_text(path.filename().string()) + (dirty ? " *" : ""));
@@ -395,13 +404,14 @@ void Workbench::show(Page page) {
     page = Page::editor;
   if (page != Page::language) (void)plainroot_ui_menu_set_open_v1(language_.mode_menu, 0);
   page_ = page;
-  visible(tree_panel_, !compact_ || page == Page::files);
+  visible(tree_panel_, page == Page::files || (!compact_ && page != Page::debugger));
   visible(document_panel_, page == Page::editor || page == Page::preview || (!compact_ && page == Page::files));
   visible(editor_, page != Page::preview);
   visible(preview_scroll_, page == Page::preview);
   visible(output_panel_, page == Page::output);
   visible(language_.panel, page == Page::language);
-  visible(project_tasks_, page != Page::language || !compact_);
+  visible(debug_.panel, page == Page::debugger);
+  visible(project_tasks_, page != Page::debugger && (!compact_ || page != Page::language));
   if (window_) (void)plainroot_toolkit_window_request_redraw(window_);
 }
 

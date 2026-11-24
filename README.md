@@ -83,6 +83,46 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
   executables, the single built executable. **Test** runs the Meson test suite.
   **Cancel Task** stops the current process group.
 
+## Debug a local program
+
+Select the **Debug** build profile, configure it, and build the project.
+Open a saved C or C++ file and put the caret on an executable line.
+In **Debugger**, choose **Set Breakpoint at Cursor** and **Start Debugging**.
+The IDE uses GDB and the runnable executable from the selected Meson build.
+A single installed executable takes priority when the build also produces tests.
+
+When the program pauses, the debugger shows the source location and local
+variables. Use **Open Debug Location** to move the editor to that source,
+**Step Over** or **Step Into** to step, **Continue** to resume, and
+**Terminate Debugging** to end the session. Opening another workspace ends the
+current session. The debugger pane uses the full work area.
+
+Debug sessions run a local noninteractive program. GDB starts with startup
+scripts, project auto-loading, and debuginfod disabled. The program's standard
+input and output go to the null device so its output stays outside the GDB/MI
+connection. Builds and external source tasks are disabled during a session.
+
+Run the debugger tests with the installed staged SDK and GDB on PATH.
+
+```sh
+meson test -C build --print-errorlogs 'Local debugger protocol records'
+meson test -C build --print-errorlogs 'Real GDB local breakpoint, step, locals and termination'
+```
+
+The native test builds a disposable Meson C project, hits its breakpoint,
+inspects the local variable before and after a single step, continues to
+normal exit, and terminates a second session. It also checks a missing GDB
+and a binary stripped of debug symbols. Running the launch portion requires
+a host that permits debugger ptrace.
+
+
+Gate F passed with GDB 16.3 and the installed Plainroot SDK. The native test
+observed the local integer change from 41 to 42 and verified that the second
+inferior was gone after termination while running. The staged workbench
+exercised the breakpoint, step, locals, continue, and termination controls
+at 390×844 in English, 768×1024 in German and Russian, and 1366×768 in Arabic
+and Hebrew.
+
 ## Plainroot application projects
 
 Select **Plainroot application (C++)** and enter a project name, a display

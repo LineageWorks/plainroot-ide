@@ -135,15 +135,59 @@ std::error_code generate_project(const fs::path& parent, const std::string& name
   return {};
 }
 
+namespace {
+
+fs::path build_path(const BuildProfile& profile) {
+  const fs::path build(profile.build_directory);
+  if (build.empty() || build.is_absolute() || build.has_parent_path() || build == "." || build == "..")
+    return {};
+  std::error_code error;
+  const auto directory = fs::weakly_canonical(profile.root / build, error);
+  return !error && child_of(directory, profile.root) ? directory : fs::path{};
+}
+
+RunnableTarget runnable_target(const fs::path& abs_build) {
+  std::error_code error;
+  using Json = std::unique_ptr<json_t, decltype(&json_decref)>;
+  plainroot::core::filesystem::Buffer info;
+  const auto introspection = abs_build / "meson-info/intro-targets.json";
+  if (plainroot::core::filesystem::read_utf8(
+          introspection.string(), info, {.maximum_bytes = 4 * 1024 * 1024}) != PLAINROOT_CORE_FS_OK)
+    return {{}, ENOENT};
+  Json targets(json_loadb(info.text().data(), info.text().size(), 0, nullptr), json_decref);
+  if (!json_is_array(targets.get())) return {{}, ENOENT};
+  size_t index;
+  json_t* target;
+  std::vector<fs::path> installed, local;
+  json_array_foreach(targets.get(), index, target) {
+    const auto* kind = json_string_value(json_object_get(target, "type"));
+    const auto* filename = json_string_value(json_array_get(json_object_get(target, "filename"), 0));
+    if (!kind || std::string_view(kind) != "executable" || !filename) continue;
+    auto path = fs::weakly_canonical(abs_build / filename, error);
+    if (!error && child_of(path, abs_build) && fs::is_regular_file(path, error)) {
+      auto& candidates = json_is_true(json_object_get(target, "installed")) ? installed : local;
+      candidates.push_back(std::move(path));
+    }
+  }
+  const auto& candidates = installed.empty() ? local : installed;
+  if (candidates.size() > 1) return {{}, ENOTUNIQ};
+  if (candidates.empty()) return {{}, ENOENT};
+  return {candidates.front()};
+}
+
+}  // namespace
+
+RunnableTarget resolve_runnable_target(const BuildProfile& profile) {
+  const auto directory = build_path(profile);
+  return directory.empty() ? RunnableTarget{{}, EINVAL} : runnable_target(directory);
+}
+
 ProcessResult build_project(const BuildProfile& profile, BuildAction action,
                             std::stop_token stop) {
   const auto& root = profile.root;
-  const fs::path build(profile.build_directory);
+  const auto abs_build = build_path(profile);
+  if (abs_build.empty()) return invalid(EINVAL);
   std::error_code error;
-  if (build.empty() || build.is_absolute() || build.has_parent_path() || build == "." || build == "..")
-    return invalid(EINVAL);
-  const auto abs_build = fs::weakly_canonical(root / build, error);
-  if (error || !child_of(abs_build, root)) return invalid(EINVAL);
   if (action == BuildAction::configure) {
     const bool configured = fs::is_regular_file(abs_build / "meson-private/coredata.dat", error);
     std::vector<std::string> args;
@@ -164,35 +208,13 @@ ProcessResult build_project(const BuildProfile& profile, BuildAction action,
     return run_process(root, {profile.meson, "install", "-C", abs_build.string(), "--destdir", stage.string()}, stop);
   }
 
-  using Json = std::unique_ptr<json_t, decltype(&json_decref)>;
-  plainroot::core::filesystem::Buffer info;
-  const auto introspection = abs_build / "meson-info/intro-targets.json";
-  if (plainroot::core::filesystem::read_utf8(
-          introspection.string(), info, {.maximum_bytes = 4 * 1024 * 1024}) != PLAINROOT_CORE_FS_OK)
-    return invalid(ENOENT);
-  Json targets(json_loadb(info.text().data(), info.text().size(), 0, nullptr), json_decref);
-  if (!json_is_array(targets.get())) return invalid(ENOENT);
-  size_t index;
-  json_t* target;
-  std::vector<fs::path> installed, local;
-  json_array_foreach(targets.get(), index, target) {
-    const auto* kind = json_string_value(json_object_get(target, "type"));
-    const auto* filename = json_string_value(json_array_get(json_object_get(target, "filename"), 0));
-    if (!kind || std::string_view(kind) != "executable" || !filename) continue;
-    auto path = fs::weakly_canonical(abs_build / filename, error);
-    if (!error && child_of(path, abs_build) && fs::is_regular_file(path, error)) {
-      auto& candidates = json_is_true(json_object_get(target, "installed")) ? installed : local;
-      candidates.push_back(std::move(path));
-    }
-  }
-  const auto& candidates = installed.empty() ? local : installed;
-  if (candidates.size() > 1) return invalid(ENOTUNIQ);
-  if (candidates.empty()) return invalid(ENOENT);
+  auto target = runnable_target(abs_build);
+  if (target.error) return invalid(target.error);
   const auto catalogs = abs_build / "po";
   if (fs::is_directory(catalogs, error))
     return run_process(root, {"env", "PLAINROOT_I18N_LOCALE_DIR=" + catalogs.string(),
-                             candidates.front().string()}, stop);
-  return run_process(root, {candidates.front().string()}, stop);
+                             target.executable.string()}, stop);
+  return run_process(root, {target.executable.string()}, stop);
 }
 
 std::optional<Diagnostic> first_diagnostic(std::string_view output,

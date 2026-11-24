@@ -26,7 +26,7 @@ void Workbench::run_source_task() {
     check_source_document(false);
     return;
   }
-  if (!document_ || opening_ || saving_ || process_active_ ||
+  if (!document_ || opening_ || saving_ || process_active_ || debug_.active ||
       plainroot_editor_document_dirty_v1(document_.get()) || !has_source_task(source_mode_))
     return;
   const auto mode = source_mode_;

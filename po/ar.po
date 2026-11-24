@@ -412,3 +412,69 @@ msgstr "تعذّر بدء تشغيل أداة الملفات المصدرية."
 
 msgid "Use a command name or an absolute path for the Python interpreter."
 msgstr "استخدم اسم أمر أو مسارًا مطلقًا لمفسّر Python."
+
+msgid "Debugger"
+msgstr "مصحّح الأخطاء"
+
+msgid "Set Breakpoint at Cursor"
+msgstr "ضبط نقطة توقف عند المؤشر"
+
+msgid "Start Debugging"
+msgstr "بدء التصحيح"
+
+msgid "Step Over"
+msgstr "تخطّي الاستدعاء"
+
+msgid "Step Into"
+msgstr "الدخول في الاستدعاء"
+
+msgid "Continue"
+msgstr "متابعة"
+
+msgid "Terminate Debugging"
+msgstr "إنهاء التصحيح"
+
+msgid "Open Debug Location"
+msgstr "فتح موقع التصحيح"
+
+msgid "GDB is unavailable."
+msgstr "GDB غير متاح."
+
+msgid "Select a saved source file in this workspace."
+msgstr "اختر ملفًا مصدريًا محفوظًا في مساحة العمل هذه."
+
+msgid "GDB could not set the breakpoint. Check the line and build with debug symbols."
+msgstr "تعذّر على GDB ضبط نقطة التوقف. تحقّق من السطر وابنِ المشروع مع رموز التصحيح."
+
+msgid "Build the selected Debug profile before launching."
+msgstr "استخدم ملف تعريف التصحيح المحدد لبناء المشروع قبل التشغيل."
+
+msgid "The selected build has multiple executables."
+msgstr "يتضمن البناء المحدد عدة ملفات تنفيذية."
+
+msgid "The debugger session failed."
+msgstr "فشلت جلسة التصحيح."
+
+msgid "Starting GDB…"
+msgstr "جارٍ بدء GDB…"
+
+msgid "Debuggee running."
+msgstr "البرنامج قيد التشغيل."
+
+msgid "Debuggee paused."
+msgstr "البرنامج متوقف مؤقتًا."
+
+msgid "Debuggee exited."
+msgstr "انتهى تشغيل البرنامج."
+
+msgid "Debug session terminated."
+msgstr "أُنهِيت جلسة التصحيح."
+
+msgid "Breakpoint set."
+msgstr "ضُبطت نقطة التوقف."
+
+msgid "Set a breakpoint in a saved C or C++ file."
+msgstr "اضبط نقطة توقف في ملف C أو C++ محفوظ."
+
+msgid "No local variables."
+msgstr "لا توجد متغيرات محلية."

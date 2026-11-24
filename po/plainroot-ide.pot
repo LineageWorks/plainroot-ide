@@ -412,3 +412,69 @@ msgstr ""
 
 msgid "Use a command name or an absolute path for the Python interpreter."
 msgstr ""
+
+msgid "Debugger"
+msgstr ""
+
+msgid "Set Breakpoint at Cursor"
+msgstr ""
+
+msgid "Start Debugging"
+msgstr ""
+
+msgid "Step Over"
+msgstr ""
+
+msgid "Step Into"
+msgstr ""
+
+msgid "Continue"
+msgstr ""
+
+msgid "Terminate Debugging"
+msgstr ""
+
+msgid "Open Debug Location"
+msgstr ""
+
+msgid "GDB is unavailable."
+msgstr ""
+
+msgid "Select a saved source file in this workspace."
+msgstr ""
+
+msgid "GDB could not set the breakpoint. Check the line and build with debug symbols."
+msgstr ""
+
+msgid "Build the selected Debug profile before launching."
+msgstr ""
+
+msgid "The selected build has multiple executables."
+msgstr ""
+
+msgid "The debugger session failed."
+msgstr ""
+
+msgid "Starting GDB…"
+msgstr ""
+
+msgid "Debuggee running."
+msgstr ""
+
+msgid "Debuggee paused."
+msgstr ""
+
+msgid "Debuggee exited."
+msgstr ""
+
+msgid "Debug session terminated."
+msgstr ""
+
+msgid "Breakpoint set."
+msgstr ""
+
+msgid "Set a breakpoint in a saved C or C++ file."
+msgstr ""
+
+msgid "No local variables."
+msgstr ""

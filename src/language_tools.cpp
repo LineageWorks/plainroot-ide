@@ -163,7 +163,7 @@ void Workbench::update_language_controls() {
   label(language_.source_task, source_mode_ == PLAINROOT_SOURCE_JUST
       ? _("Run Just Recipe") : css ? _("Check Plainroot CSS") : json ? _("Check JSON")
       : source_mode_ == PLAINROOT_SOURCE_LUA ? _("Check Lua Syntax") : _("Check Saved File"));
-  enabled(language_.source_task, task_visible && file_ready && (local || (!process_active_ && !dirty)));
+  enabled(language_.source_task, task_visible && file_ready && (local || (!process_active_ && !debug_.active && !dirty)));
   shown(language_.server_actions, eligible);
   enabled(language_.toggle, ready || language_.enabled);
   label(language_.toggle, language_.enabled ? _("Disable clangd") : _("Enable clangd"));

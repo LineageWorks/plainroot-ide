@@ -40,6 +40,11 @@ struct BuildProfile {
   std::string build_type = "debug";
   Compiler compiler = Compiler::system;
 };
+struct RunnableTarget {
+  std::filesystem::path executable;
+  int error = 0;
+};
+RunnableTarget resolve_runnable_target(const BuildProfile& profile);
 ProcessResult build_project(const BuildProfile& profile, BuildAction action,
                             std::stop_token stop = {});
 

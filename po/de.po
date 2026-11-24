@@ -412,3 +412,69 @@ msgstr "Das Quelltextwerkzeug konnte nicht gestartet werden."
 
 msgid "Use a command name or an absolute path for the Python interpreter."
 msgstr "Geben Sie den Befehlsnamen oder den absoluten Pfad zum Python-Interpreter an."
+
+msgid "Debugger"
+msgstr "Debugger"
+
+msgid "Set Breakpoint at Cursor"
+msgstr "Haltepunkt am Cursor setzen"
+
+msgid "Start Debugging"
+msgstr "Debuggen starten"
+
+msgid "Step Over"
+msgstr "Prozedurschritt"
+
+msgid "Step Into"
+msgstr "Einzelschritt"
+
+msgid "Continue"
+msgstr "Fortsetzen"
+
+msgid "Terminate Debugging"
+msgstr "Debuggen beenden"
+
+msgid "Open Debug Location"
+msgstr "Aktuelle Quellzeile öffnen"
+
+msgid "GDB is unavailable."
+msgstr "GDB ist nicht verfügbar."
+
+msgid "Select a saved source file in this workspace."
+msgstr "Wählen Sie eine gespeicherte Quelldatei in diesem Arbeitsbereich."
+
+msgid "GDB could not set the breakpoint. Check the line and build with debug symbols."
+msgstr "GDB konnte den Haltepunkt nicht setzen. Prüfen Sie die Zeile und bauen Sie mit Debugsymbolen."
+
+msgid "Build the selected Debug profile before launching."
+msgstr "Bauen Sie vor dem Start mit dem gewählten Debugprofil."
+
+msgid "The selected build has multiple executables."
+msgstr "Der gewählte Build enthält mehrere ausführbare Dateien."
+
+msgid "The debugger session failed."
+msgstr "Die Debugsitzung ist fehlgeschlagen."
+
+msgid "Starting GDB…"
+msgstr "GDB wird gestartet …"
+
+msgid "Debuggee running."
+msgstr "Das Programm läuft."
+
+msgid "Debuggee paused."
+msgstr "Das Programm wurde angehalten."
+
+msgid "Debuggee exited."
+msgstr "Das Programm wurde beendet."
+
+msgid "Debug session terminated."
+msgstr "Die Debugsitzung wurde beendet."
+
+msgid "Breakpoint set."
+msgstr "Haltepunkt gesetzt."
+
+msgid "Set a breakpoint in a saved C or C++ file."
+msgstr "Setzen Sie einen Haltepunkt in einer gespeicherten C- oder C++-Datei."
+
+msgid "No local variables."
+msgstr "Keine lokalen Variablen."

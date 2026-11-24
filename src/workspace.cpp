@@ -125,6 +125,7 @@ void Workbench::set_workspace(Path path, int lease) {
   }
   ++generation_;
   ++open_generation_;
+  clear_debug_workspace();
   language_.enabled = false;
   (void)plainroot_ui_menu_set_open_v1(language_.mode_menu, 0);
   language_worker_.reset();
@@ -214,7 +215,8 @@ void Workbench::list_children(uint64_t node, uint64_t token) {
   }
 }
 
-void Workbench::open_file(Path path, std::size_t line, std::optional<ClangdDefinition> target) {
+void Workbench::open_file(Path path, std::size_t line, std::optional<ClangdDefinition> target,
+                          bool verify_local) {
   if (opening_ || saving_) return;
   const auto current = ++open_generation_;
   opening_ = true;
@@ -224,13 +226,14 @@ void Workbench::open_file(Path path, std::size_t line, std::optional<ClangdDefin
     clear_language_result();
   }
   update();
-  if (!files_.submit([this, path = std::move(path), line, current, root = root_, target = std::move(target)] {
+  if (!files_.submit([this, path = std::move(path), line, current, root = root_, target = std::move(target), verify_local] {
         const std::string path_string = path.string();
         plainroot::core::filesystem::Metadata info;
         auto result = plainroot::core::filesystem::stat(path_string, info);
-        if (target) {
+        if (target || verify_local) {
           std::error_code error;
-          if (fs::canonical(path, error) != path || error)
+          const auto relative = path.lexically_relative(root);
+          if (fs::canonical(path, error) != path || error || relative.empty() || *relative.begin() == "..")
             result = PLAINROOT_CORE_FS_INVALID_ARGUMENT;
         }
         if (result == PLAINROOT_CORE_FS_OK && info.kind != PLAINROOT_CORE_FS_ENTRY_REGULAR_FILE)

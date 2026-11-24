@@ -412,3 +412,69 @@ msgstr "Не удалось запустить инструмент для ис�
 
 msgid "Use a command name or an absolute path for the Python interpreter."
 msgstr "Укажите имя команды или абсолютный путь к интерпретатору Python."
+
+msgid "Debugger"
+msgstr "Отладчик"
+
+msgid "Set Breakpoint at Cursor"
+msgstr "Поставить точку останова у курсора"
+
+msgid "Start Debugging"
+msgstr "Начать отладку"
+
+msgid "Step Over"
+msgstr "Шаг с обходом"
+
+msgid "Step Into"
+msgstr "Шаг с заходом"
+
+msgid "Continue"
+msgstr "Продолжить"
+
+msgid "Terminate Debugging"
+msgstr "Завершить отладку"
+
+msgid "Open Debug Location"
+msgstr "Открыть текущую строку"
+
+msgid "GDB is unavailable."
+msgstr "GDB недоступен."
+
+msgid "Select a saved source file in this workspace."
+msgstr "Выберите сохранённый исходный файл в этой рабочей области."
+
+msgid "GDB could not set the breakpoint. Check the line and build with debug symbols."
+msgstr "GDB не смог поставить точку останова. Проверьте строку и выполните сборку с отладочными символами."
+
+msgid "Build the selected Debug profile before launching."
+msgstr "Перед запуском выполните сборку с выбранным отладочным профилем."
+
+msgid "The selected build has multiple executables."
+msgstr "В выбранной сборке несколько исполняемых файлов."
+
+msgid "The debugger session failed."
+msgstr "Сеанс отладки завершился с ошибкой."
+
+msgid "Starting GDB…"
+msgstr "Запуск GDB…"
+
+msgid "Debuggee running."
+msgstr "Отлаживаемая программа выполняется."
+
+msgid "Debuggee paused."
+msgstr "Отлаживаемая программа приостановлена."
+
+msgid "Debuggee exited."
+msgstr "Отлаживаемая программа завершилась."
+
+msgid "Debug session terminated."
+msgstr "Сеанс отладки завершён."
+
+msgid "Breakpoint set."
+msgstr "Точка останова поставлена."
+
+msgid "Set a breakpoint in a saved C or C++ file."
+msgstr "Поставьте точку останова в сохранённом файле C или C++."
+
+msgid "No local variables."
+msgstr "Локальных переменных нет."

@@ -41,7 +41,7 @@ void Workbench::git_diff() {
 }
 
 void Workbench::build(BuildAction action) {
-  if (root_.empty() || process_active_) return;
+  if (root_.empty() || process_active_ || debug_.active) return;
   process_active_ = true;
   diagnostic_.reset();
   (void)plainroot_ui_widget_set_visible_v1(diagnostic_button_, false);
