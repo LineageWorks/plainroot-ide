@@ -27,6 +27,7 @@ struct ProjectSpec {
   TargetKind kind;
   std::string display_name{};
   std::string identity{};
+  BuildSystem build_system = BuildSystem::meson;
 };
 
 struct GeneratedFile {

@@ -105,11 +105,18 @@ void Workbench::make_build_setup(plainroot_ui_widget* tasks) {
   reset_build_setup();
 }
 
-void Workbench::reset_build_setup() {
+void Workbench::reset_build_setup(BuildSystem initial_system) {
   build_setup_.active = std::monostate{};
-  (void)plainroot_ui_dropdown_set_value_v1(build_setup_.backend, static_cast<int32_t>(BuildSystem::meson));
+  const bool make = initial_system == BuildSystem::make;
+  if (make) build_setup_.active = MakeProfile{"Makefile", ".", {"all"}, {"make", "check"}, {}};
+  if (initial_system == BuildSystem::cmake) build_setup_.active = CMakeProfile{};
+  (void)plainroot_ui_dropdown_set_value_v1(build_setup_.backend, static_cast<int32_t>(initial_system));
   const std::array<std::string_view, 5> initial{"Makefile", ".", "", "", ""};
   for (size_t i = 0; i < initial.size(); ++i) set_text(build_setup_.fields[i], initial[i]);
+  if (make) {
+    set_text(build_setup_.fields[targets], "all");
+    set_text(build_setup_.fields[tests], "make check");
+  }
   set_text(build_setup_.cmake_source, ".");
   (void)plainroot_ui_checkbox_set_checked_v1(build_setup_.cmake_database, 1);
   update_build_setup();

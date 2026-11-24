@@ -19,6 +19,7 @@ namespace fs = std::filesystem;
 
 bool append_plainroot_app_files(const ProjectSpec& spec, ProjectFiles& files);
 bool append_plainroot_widget_files(const ProjectSpec& spec, ProjectFiles& files);
+void append_native_project_files(const ProjectSpec& spec, ProjectFiles& files);
 
 namespace {
 
@@ -58,47 +59,22 @@ std::optional<ProjectFiles> plan_project(const ProjectSpec& spec) {
       {".gitignore", "/build/\n/build-release/\n/build-gcc/\n/build-clang/\n/build-release-gcc/\n/build-release-clang/\n"},
   };
   if (spec.kind == TargetKind::plainroot_app) {
-    if (!append_plainroot_app_files(spec, files)) return std::nullopt;
+    if (spec.build_system != BuildSystem::meson || !append_plainroot_app_files(spec, files))
+      return std::nullopt;
     return files;
   }
 
   if (spec.kind == TargetKind::plainroot_widget) {
-    if (!append_plainroot_widget_files(spec, files)) return std::nullopt;
+    if (spec.build_system != BuildSystem::meson || !append_plainroot_widget_files(spec, files))
+      return std::nullopt;
     return files;
   }
 
   if (spec.language == Language::lua) return std::nullopt;
-  const bool cpp = spec.language == Language::cpp;
-  const std::string suffix = cpp ? ".cpp" : ".c";
-  const std::string header = cpp ? "sample.hpp" : "sample.h";
-  const std::string source = "src/sample" + suffix;
-  std::string meson = "project('" + spec.name + "', '" + (cpp ? "cpp" : "c") +
-      "', version: '0.1.0', default_options: ['" + (cpp ? "cpp_std=c++23" : "c_std=c11") + "'])\n\n";
-  meson += "headers = include_directories('include')\n";
-  const auto program = "main" + suffix;
-  const auto test_source = "tests/check" + suffix;
-  files.push_back({"include/" + header, "#pragma once\n\nint sample_answer(void);\n"});
-  files.push_back({source, "#include \"" + header + "\"\n\nint sample_answer(void) { return 42; }\n"});
-  files.push_back({test_source, "#include \"" + header + "\"\n\nint main(void) { return sample_answer() != 42; }\n"});
-  if (spec.kind == TargetKind::executable) {
-    files.push_back({"src/" + program, "#include \"" + header +
-        "\"\n#include <stdio.h>\n\nint main(void) { printf(\"%d\\n\", sample_answer()); return 0; }\n"});
-    meson += "executable('" + spec.name + "', ['src/" + program + "', '" + source +
-        "'], include_directories: headers, install: true)\n";
-    meson += "check = executable('" + spec.name + "-test', ['" + test_source + "', '" + source +
-        "'], include_directories: headers)\n";
-  } else {
-    const auto library = spec.kind == TargetKind::shared_library ? "shared_library" : "static_library";
-    meson += std::string("sample = ") + library + "('" + spec.name + "', '" + source +
-        "', include_directories: headers, install: true)\n";
-    meson += "install_headers('include/" + header + "', subdir: '" + spec.name + "')\n";
-    meson += "import('pkgconfig').generate(sample, description: '" + spec.name +
-        " sample library', subdirs: '" + spec.name + "')\n";
-    meson += "check = executable('" + spec.name + "-test', '" + test_source +
-        "', include_directories: headers, link_with: sample)\n";
-  }
-  meson += "test('sample', check)\n";
-  files.push_back({"meson.build", std::move(meson)});
+  if (spec.build_system == BuildSystem::cmake &&
+      (spec.name == "help" || spec.name == "package" || spec.name == "edit_cache" ||
+       spec.name == "rebuild_cache")) return std::nullopt;
+  append_native_project_files(spec, files);
   return files;
 }
 

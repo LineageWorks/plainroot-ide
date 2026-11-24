@@ -47,7 +47,7 @@ class Workbench {
   ~Workbench();
   bool initialize(const char* language);
   void attach(plainroot_toolkit_window* window);
-  void open_workspace(std::filesystem::path path);
+  void open_workspace(std::filesystem::path path, BuildSystem initial = BuildSystem::meson);
   plainroot_ui_context* context() const { return context_; }
   static int close_requested(void*, plainroot_toolkit_window*);
 
@@ -71,7 +71,7 @@ class Workbench {
   void focus_tree();
   plainroot_ui_widget* make_tree();
   void choose_folder(bool create);
-  void set_workspace(Path path, int lease);
+  void set_workspace(Path path, int lease, BuildSystem initial);
   void list_children(uint64_t node, uint64_t token);
   void open_file(Path path, std::size_t line = 0, std::optional<ClangdDefinition> target = {},
                  bool verify_local = false);
@@ -90,7 +90,7 @@ class Workbench {
   void preview_project();
   void create_project();
   void make_build_setup(plainroot_ui_widget* tasks);
-  void reset_build_setup();
+  void reset_build_setup(BuildSystem initial = BuildSystem::meson);
   void update_build_setup();
   void apply_build_setup();
   void inspect_make_profile();
@@ -150,6 +150,7 @@ class Workbench {
       *output_text_ = nullptr, *wizard_ = nullptr, *project_name_ = nullptr,
       *project_language_ = nullptr, *project_kind_ = nullptr, *wizard_preview_ = nullptr,
       *project_language_group_ = nullptr, *project_app_fields_ = nullptr,
+      *project_build_system_ = nullptr, *sdk_build_label_ = nullptr,
       *project_display_name_ = nullptr, *project_app_id_ = nullptr,
       *project_widget_fields_ = nullptr, *project_package_id_ = nullptr,
       *wizard_create_ = nullptr, *save_button_ = nullptr,

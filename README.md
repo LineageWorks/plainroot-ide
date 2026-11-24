@@ -69,10 +69,11 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
   undoable edit. **Go to Definition** opens a matching source location in the
   workspace. **Disable clangd** ends the session.
 - **New Project** or Ctrl+N creates a C or C++ executable, shared library, or
-  static library, a **Plainroot application (C++)**, or a **Plainroot clock
-  widget (Lua)**. Preview the files and
-  choose a parent folder through the FileChooser. The generator places the
-  project in a new directory.
+  static library using Meson and Ninja, GNU Make, or CMake and Ninja. It also
+  creates a **Plainroot application (C++)** or a **Plainroot clock widget
+  (Lua)** using Meson and Ninja. Preview the files and choose a parent folder
+  through the FileChooser. The generator creates the new directory and opens
+  it with the selected build system.
 - Choose **Debug** or **Release** and run **Configure** to set up Meson with
   Ninja. The profiles use `build/` and `build-release/`. Selecting GCC or
   Clang adds a compiler-specific suffix and configures a separate build. Use **Build**,
@@ -158,6 +159,37 @@ directory by keyboard, reported the unconfigured build, then configured,
 built, discovered both tests, ran CTest and staged the executable. The runs
 used English at 390×844, German and Russian at 768×1024, and Arabic and Hebrew
 at 1366×768. The Hebrew run turned off database export and verified its absence.
+
+## Generate C and C++ projects with Make or CMake
+
+In **New Project**, choose a language, target type and build system, then
+use **Preview Files** and **Choose Location**. The generated Make workspace
+opens with the `all` build target and `make check` test command. To stage
+its installation, run `make DESTDIR="$PWD/build/stage" install` from the
+project root. In a generated CMake workspace, use **Configure**, **Build**,
+**Test** and **Stage Install**.
+
+Executables install into the selected prefix's binary directory. Libraries
+install their headers, library file, and pkg-config metadata. A staged prefix
+can be tested using its pkg-config directory and its root as the pkg-config
+sysroot.
+
+```sh
+meson test -C build --print-errorlogs \
+  'Generate and consume all GNU Make C and C++ variants' \
+  'Generate and consume all CMake C and C++ variants'
+```
+
+Each backend's test builds and tests a generated executable, static library,
+and shared library in both C and C++. It checks the exact staged file
+manifest, launches each installed executable from a separate directory and
+uses the staged pkg-config data to compile, link, and run an independent
+consumer of each library.
+
+The installed wizard also previewed, created, built, tested, and staged
+representative Make and CMake targets in English at 390×844, German and
+Russian at 768×1024, and Arabic and Hebrew at 1366×768. The right-to-left
+flows checked the C++ language label and preview paths in reading order.
 
 ## Debug a local program
 

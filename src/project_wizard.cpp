@@ -43,8 +43,10 @@ void Workbench::new_project() {
     append(form, body);
 
     const auto label = [&](plainroot_ui_widget* parent, const char* value) {
-      append(parent, plainroot_ui_label_create_v1(context_, value, std::strlen(value),
-                                                  PLAINROOT_UI_COLOR_PRIMARY_V3, 0));
+      auto* widget = plainroot_ui_label_create_v1(
+          context_, value, std::strlen(value), PLAINROOT_UI_COLOR_PRIMARY_V3, 0);
+      append(parent, widget);
+      return widget;
     };
     const auto invalidate = [](void* data, plainroot_ui_widget*) {
       static_cast<Workbench*>(data)->update_project_form();
@@ -62,6 +64,7 @@ void Workbench::new_project() {
                                std::initializer_list<const char*> items) {
       label(parent, name);
       auto* widget = plainroot_ui_dropdown_create_v1(context_, name, std::strlen(name), 0, invalidate, this);
+      (void)plainroot_ui_widget_set_accessible_name_v1(widget, name, std::strlen(name));
       int32_t value = 0;
       for (auto* item : items)
         append(widget, plainroot_ui_list_box_option_create_v1(context_, item, std::strlen(item), value++, 0));
@@ -78,6 +81,9 @@ void Workbench::new_project() {
     project_language_group_ = box(PLAINROOT_UI_AXIS_VERTICAL);
     append(body, project_language_group_);
     project_language_ = dropdown(project_language_group_, _("Language"), {"C", "C++"});
+    (void)plainroot_ui_widget_set_text_direction_v1(project_language_, PLAINROOT_UI_TEXT_LTR);
+    project_build_system_ = dropdown(project_language_group_, _("Build system"),
+        {_("Meson and Ninja"), "Make", _("CMake and Ninja")});
 
     project_app_fields_ = box(PLAINROOT_UI_AXIS_VERTICAL);
     append(body, project_app_fields_);
@@ -86,8 +92,9 @@ void Workbench::new_project() {
     project_widget_fields_ = box(PLAINROOT_UI_AXIS_VERTICAL);
     append(body, project_widget_fields_);
     project_package_id_ = field(project_widget_fields_, _("Package ID"), "", "com.example.clock", 127);
-    label(body, _("Meson and Ninja"));
+    sdk_build_label_ = label(body, _("Meson and Ninja"));
     auto* preview = plainroot_ui_code_block_create_v1(context_, "", 0, 260, 7, 1);
+    (void)plainroot_ui_widget_set_text_direction_v1(preview, PLAINROOT_UI_TEXT_LTR);
     append(body, preview);
     (void)plainroot_ui_code_block_get_text_widget_v1(preview, &wizard_preview_);
     (void)plainroot_ui_widget_set_accessible_name_v1(preview, _("Preview Files"),
@@ -118,6 +125,7 @@ void Workbench::update_project_form() {
   (void)plainroot_ui_widget_set_visible_v1(project_app_fields_, app);
   (void)plainroot_ui_widget_set_visible_v1(project_widget_fields_, widget);
   (void)plainroot_ui_widget_set_visible_v1(project_language_group_, !app && !widget);
+  (void)plainroot_ui_widget_set_visible_v1(sdk_build_label_, app || widget);
   (void)plainroot_ui_widget_set_enabled_v1(wizard_create_, false);
   (void)set_preview(wizard_preview_, "");
 }
@@ -132,6 +140,8 @@ void Workbench::preview_project() {
   if (app) language = Language::cpp;
   if (widget) language = Language::lua;
   reviewed_ = {field_text(project_name_), language, kind};
+  if (!app && !widget)
+    reviewed_.build_system = static_cast<BuildSystem>(selected_value(project_build_system_));
   if (app) {
     reviewed_.display_name = field_text(project_display_name_);
     reviewed_.identity = field_text(project_app_id_);

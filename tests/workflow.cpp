@@ -3,6 +3,7 @@
 #include <plainroot/editor/document.h>
 
 #include <array>
+#include <algorithm>
 #include <chrono>
 #include <cstdlib>
 #include <fstream>
@@ -156,6 +157,84 @@ void project_checks(const fs::path& root) {
   }
 }
 
+void native_template_checks(const fs::path& root, BuildSystem system) {
+  const bool make = system == BuildSystem::make;
+  const std::string build_file = make ? "Makefile" : "CMakeLists.txt";
+  const std::string other_file = make ? "CMakeLists.txt" : "Makefile";
+  const auto outside = root / "independent consumer";
+  fs::create_directory(outside);
+  int id = 0;
+  for (auto language : {Language::c, Language::cpp}) {
+    for (auto kind : {TargetKind::executable, TargetKind::static_library, TargetKind::shared_library}) {
+      const bool executable = kind == TargetKind::executable;
+      const auto name = "native-" + std::to_string(++id);
+      const ProjectSpec spec{name, language, kind, {}, {}, system};
+      const auto files = plan_project(spec);
+      check(files && !generate_project(root, name, *files), "generate native template");
+      BuildProfile profile{root / name, make ? "build" : "build-cmake"};
+      check(fs::is_regular_file(profile.root / build_file) && !fs::exists(profile.root / other_file) &&
+            !fs::exists(profile.root / "meson.build"), "generate only the requested build backend");
+      if (make) {
+        profile.backend = MakeProfile{"Makefile", ".", {"all"}, {"make", "check"}, {}};
+      } else {
+        profile.backend = CMakeProfile{};
+        expect(build_project(profile, BuildAction::configure), "configure generated CMake project");
+      }
+      expect(build_project(profile, BuildAction::build), "build generated native target");
+      expect(build_project(profile, BuildAction::test), "run generated native test");
+      if (!make) {
+        const auto discovery = build_project(profile, BuildAction::discover);
+        expect(discovery, "discover tests from generated project");
+        check(read_ctest_names(discovery.output) == std::vector<std::string>{"sample"},
+              "generated CMake target supplies a named test");
+      }
+
+      const auto stage = profile.root / profile.build_directory / "stage";
+      if (make) {
+        expect(run_process(outside, {"make", "-C", profile.root.string(),
+            "DESTDIR=" + stage.string(), "install"}), "stage generated Make project");
+      } else {
+        expect(build_project(profile, BuildAction::stage), "stage generated CMake project");
+      }
+      std::vector<fs::path> installed;
+      for (const auto& entry : fs::recursive_directory_iterator(stage)) {
+        if (entry.is_regular_file()) installed.push_back(entry.path());
+      }
+      if (executable) {
+        check(installed.size() == 1 && installed.front().filename() == name,
+              "executable template installs the exact program manifest");
+        const auto run = run_process(outside, {installed.front().string()});
+        check(run.ok() && run.output == "42\n", "run staged executable from another directory");
+        continue;
+      }
+      const bool cpp = language == Language::cpp;
+      const std::string header = cpp ? "sample.hpp" : "sample.h";
+      const auto library = "lib" + name + (kind == TargetKind::shared_library ? ".so" : ".a");
+      const auto contains = [&](const fs::path& name) {
+        return std::ranges::find_if(installed, [&](const fs::path& path) { return path.filename() == name; });
+      };
+      const auto pc = contains(name + ".pc");
+      const auto binary = contains(library);
+      check(installed.size() == 3 && pc != installed.end() && binary != installed.end() &&
+            contains(header) != installed.end(), "library template installs library, header and pkg-config metadata");
+      const auto args = run_process(outside, {"env", "PKG_CONFIG_PATH=",
+          "PKG_CONFIG_LIBDIR=" + pc->parent_path().string(), "PKG_CONFIG_SYSROOT_DIR=" + stage.string(),
+          "pkg-config", "--cflags", "--libs", name});
+      expect(args, "read staged metadata through pkg-config");
+      auto flags = parse_task_arguments(std::string_view(args.output).substr(0, args.output.find('\n')));
+      check(flags && !flags->empty(), "parse installed consumer flags");
+      const auto code = outside / (cpp ? "consumer.cpp" : "consumer.c");
+      const auto program = outside / name;
+      write(code, "#include \"" + header + "\"\nint main(void) { return sample_answer() != 42; }\n");
+      std::vector<std::string> command{cpp ? "c++" : "cc", code.string(), "-o", program.string(),
+          "-Wl,-rpath," + binary->parent_path().string()};
+      command.insert(command.end(), flags->begin(), flags->end());
+      expect(run_process(outside, command), "link unrelated project using staged library metadata");
+      expect(run_process(outside, {program.string()}), "run the independent installed-library consumer");
+    }
+  }
+}
+
 void sdk_app_checks(const fs::path& root) {
   const ProjectSpec spec{"sdk-greeting", Language::cpp, TargetKind::plainroot_app,
                          "Greeting \"Lab\" \\ Demo", "com.example.Greeting_Lab"};
@@ -291,15 +370,19 @@ void cancellation_checks(const fs::path& root) {
 }  // namespace
 
 int main(int argc, char** argv) {
-  const bool sdk_app = argc == 2 && std::string_view(argv[1]) == "--sdk-app";
+  const std::string_view mode = argc == 2 ? argv[1] : "";
   std::string temporary = (fs::temp_directory_path() / "plainroot ide gates-XXXXXX").string();
   if (!mkdtemp(temporary.data())) return 1;
   int result = 0;
   try {
     if (argc == 3 && std::string_view(argv[1]) == "--sdk-widget") {
       sdk_widget_checks(temporary, argv[2]);
-    } else if (sdk_app) {
+    } else if (mode == "--sdk-app") {
       sdk_app_checks(temporary);
+    } else if (mode == "--native-make") {
+      native_template_checks(temporary, BuildSystem::make);
+    } else if (mode == "--native-cmake") {
+      native_template_checks(temporary, BuildSystem::cmake);
     } else {
       document_checks(temporary);
       check(!inspect_diff(temporary, fs::path(temporary) / "notes.txt").available,
