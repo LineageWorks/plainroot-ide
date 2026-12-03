@@ -19,7 +19,8 @@ using Secret = std::unique_ptr<SecretValue, SecretDeleter>;
 
 class ProfileOperation {
  public:
-  ProfileOperation(CredentialProvider provider, std::string_view name, std::stop_token stop);
+  ProfileOperation(CredentialProvider provider, std::string_view name, std::stop_token stop,
+                   bool allow_keyring_prompts = false);
   plainroot_auth_result_v1 status() const { return status_; }
   plainroot_auth_profile* profile() const { return profile_.get(); }
   plainroot_auth_operation* operation() const { return operation_.get(); }
@@ -32,7 +33,7 @@ class ProfileOperation {
   std::unique_ptr<plainroot_auth_profile, decltype(&plainroot_auth_profile_destroy_v1)>
       profile_{nullptr, plainroot_auth_profile_destroy_v1};
   std::unique_ptr<plainroot_auth_operation, decltype(&plainroot_auth_operation_destroy_v1)>
-      operation_{plainroot_auth_operation_create_v1(), plainroot_auth_operation_destroy_v1};
+      operation_;
   std::stop_callback<Cancel> canceled_;
   plainroot_auth_result_v1 status_ = PLAINROOT_AUTH_OK;
 };

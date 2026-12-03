@@ -51,7 +51,7 @@ struct ServiceRequest {
 template <typename Mutation>
 CredentialStatus mutate_credential(CredentialProvider provider, std::string_view name,
                                    std::stop_token stop, Mutation mutation) {
-  const ProfileOperation request(provider, name, stop);
+  const ProfileOperation request(provider, name, stop, true);
   if (request.status() != PLAINROOT_AUTH_OK) return credential_status_from_auth(request.status());
   auto result = mutation(request.profile(), request.operation());
   if (result == PLAINROOT_AUTH_LOCKED) {
@@ -65,8 +65,11 @@ CredentialStatus mutate_credential(CredentialProvider provider, std::string_view
 }  // namespace
 
 ProfileOperation::ProfileOperation(CredentialProvider provider, std::string_view name,
-                                   std::stop_token stop)
-    : canceled_(stop, Cancel{operation_.get()}) {
+                                   std::stop_token stop, bool allow_keyring_prompts)
+    : operation_(allow_keyring_prompts ? plainroot_auth_operation_create_interactive_v1()
+                                       : plainroot_auth_operation_create_v1(),
+                 plainroot_auth_operation_destroy_v1),
+      canceled_(stop, Cancel{operation_.get()}) {
   if (!operation_) {
     status_ = PLAINROOT_AUTH_OUT_OF_MEMORY;
     return;

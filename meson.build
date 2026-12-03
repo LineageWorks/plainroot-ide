@@ -20,7 +20,7 @@ threads = dependency('threads')
 json = dependency('jansson')
 glib = dependency('glib-2.0')
 net = dependency('plainroot-net', version: '>= 0.1.0', method: 'pkg-config', required: get_option('connections'))
-auth = dependency('plainroot-auth', version: '>= 0.2.0', method: 'pkg-config', required: get_option('connections'))
+auth = dependency('plainroot-auth', version: '>= 0.6.0', method: 'pkg-config', required: get_option('connections'))
 secret = dependency('libsecret-1', version: '>= 0.19.0', method: 'pkg-config', required: get_option('connections'))
 connection_sources = []
 github_sources = []
