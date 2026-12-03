@@ -9,7 +9,7 @@ project(
 )
 
 toolkit = dependency('plainroot-toolkit', method: 'pkg-config')
-ui = dependency('plainroot-ui', version: '>= 0.34.16', method: 'pkg-config')
+ui = dependency('plainroot-ui', version: '>= 0.38.0', method: 'pkg-config')
 markdown = dependency('plainroot-ui-mdviewer', version: '>= 0.1.1', method: 'pkg-config')
 render = dependency('plainroot-render', version: '>= 0.16.4', method: 'pkg-config')
 core = dependency('plainroot-core', method: 'pkg-config')

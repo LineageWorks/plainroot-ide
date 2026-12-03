@@ -2,6 +2,7 @@
 
 #include "shell.hpp"
 
+#include <plainroot/core/filesystem.hpp>
 #include <plainroot/i18n/i18n.h>
 #include <plainroot/ui/style.h>
 #include <plainroot/ui/content.h>
@@ -9,6 +10,7 @@
 #include <glib.h>
 
 #include <algorithm>
+#include <charconv>
 #include <cstring>
 #include <stdexcept>
 #include <utility>
@@ -29,6 +31,19 @@ void visible(plainroot_ui_widget* widget, bool state) {
 
 void text(plainroot_ui_widget* widget, std::string_view value) {
   (void)plainroot_ui_widget_set_text_v1(widget, value.data(), length(value));
+}
+
+std::filesystem::path wrap_column_path() {
+  return std::filesystem::path(g_get_user_config_dir()) / "plainroot" / "ide" / "wrap-column";
+}
+
+std::optional<uint32_t> wrap_column_value(std::string_view value) {
+  if (value.empty()) return std::nullopt;
+  uint32_t column = 0;
+  const auto end = value.data() + value.size();
+  const auto [parsed, error] = std::from_chars(value.data(), end, column);
+  if (error != std::errc{} || parsed != end || column > 1000) return std::nullopt;
+  return column;
 }
 
 }  // namespace
@@ -153,6 +168,42 @@ void Workbench::post(std::function<void()> task) {
     delete callback;
 }
 
+void Workbench::show_wrap_column() {
+  uint32_t column = 0;
+  (void)plainroot_ui_text_area_get_wrap_column_v1(editor_, &column);
+  text(wrap_field_, std::to_string(column));
+  plainroot_ui_modal_options_v1 options{};
+  options.struct_size = sizeof(options);
+  options.dismiss_on_escape = 1;
+  options.dismiss_on_backdrop = 1;
+  options.width = 420.0F;
+  if (plainroot_ui_context_show_modal_v1(context_, wrap_dialog_, &options, nullptr, nullptr) ==
+      PLAINROOT_UI_RESULT_OK)
+    (void)plainroot_ui_widget_accessibility_perform_action_v1(
+        wrap_field_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
+}
+
+void Workbench::apply_wrap_column() {
+  const char* value = nullptr;
+  uint32_t bytes = 0;
+  if (plainroot_ui_text_field_get_text_v1(wrap_field_, &value, &bytes) != PLAINROOT_UI_RESULT_OK)
+    return;
+  const auto column = wrap_column_value(std::string_view(value, bytes));
+  (void)plainroot_ui_context_dismiss_modal_v1(context_);
+  if (!column) {
+    status(_("Enter a wrap column from 0 to 1000."));
+    return;
+  }
+  (void)plainroot_ui_text_area_set_wrap_column_v1(editor_, *column);
+  const auto path = wrap_column_path();
+  plainroot::core::filesystem::WriteOptions options;
+  options.flags = PLAINROOT_CORE_FS_WRITE_DURABLE;
+  options.file_mode = 0600;
+  if (plainroot::core::filesystem::create_directories(path.parent_path().native()) != PLAINROOT_CORE_FS_OK ||
+      plainroot::core::filesystem::write_utf8(path.native(), std::to_string(*column), options) != PLAINROOT_CORE_FS_OK)
+    status(_("Unable to save the wrap column."));
+}
+
 plainroot_ui_widget* Workbench::make_tree() {
   return plainroot_ui_tree_create_v1(context_, _("Project files"), length(_("Project files")), 1,
       [](void* data, plainroot_ui_widget*, const plainroot_ui_tree_event_v1* event) {
@@ -217,6 +268,7 @@ bool Workbench::initialize(const char* language) {
     (void)plainroot_ui_widget_accessibility_perform_action_v1(editor_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
   });
   button(navigation, _("Output"), [this] { show(Page::output); });
+  button(navigation, _("Wrap column"), [this] { show_wrap_column(); });
 
   work_area_ = box(PLAINROOT_UI_AXIS_HORIZONTAL, 1);
   tree_panel_ = plainroot_ui_vertical_scroll_area_create_v1(context_, 0, 1, 0.28F);
@@ -248,6 +300,13 @@ bool Workbench::initialize(const char* language) {
       }, this);
   (void)plainroot_ui_widget_set_accessible_name_v1(editor_, _("Source editor"), length(_("Source editor")));
   (void)plainroot_ui_text_area_set_line_numbers_v1(editor_, 1);
+  plainroot::core::filesystem::Buffer wrap_setting;
+  plainroot::core::filesystem::ReadOptions wrap_read;
+  wrap_read.maximum_bytes = 16;
+  if (plainroot::core::filesystem::read_utf8(wrap_column_path().native(), wrap_setting,
+                                            wrap_read) == PLAINROOT_CORE_FS_OK)
+    (void)plainroot_ui_text_area_set_wrap_column_v1(editor_,
+        wrap_column_value(wrap_setting.text()).value_or(0));
   (void)plainroot_ui_widget_set_text_direction_v1(editor_, PLAINROOT_UI_TEXT_LTR);
   (void)plainroot_ui_widget_set_input_callbacks_v1(editor_,
       [](void* data, plainroot_ui_widget*, const plainroot_ui_event_v1* event, uint8_t* handled) {
@@ -260,6 +319,22 @@ bool Workbench::initialize(const char* language) {
         return self.insert_indented_newline(handled);
       }, nullptr, nullptr, this);
   make_document_tabs();
+
+  wrap_dialog_ = box(PLAINROOT_UI_AXIS_VERTICAL);
+  append(wrap_dialog_, label(_("Wrap column (0 uses the editor width)"),
+                            PLAINROOT_UI_COLOR_ON_SURFACE_V3));
+  wrap_field_ = plainroot_ui_text_field_create_v1(context_, "", 0, nullptr, 0,
+                                                 4, 0, nullptr, nullptr);
+  append(wrap_dialog_, wrap_field_);
+  (void)plainroot_ui_widget_set_accessible_name_v1(wrap_field_,
+      _("Wrap column"), length(_("Wrap column")));
+  (void)plainroot_ui_text_field_set_submit_callback_v1(wrap_field_,
+      [](void* data, plainroot_ui_widget*) { static_cast<Workbench*>(data)->apply_wrap_column(); },
+      this);
+  auto* wrap_actions = plainroot_ui_wrap_create_v1(context_, 8, 8, 0);
+  append(wrap_dialog_, wrap_actions);
+  button(wrap_actions, _("Apply"), [this] { apply_wrap_column(); });
+  button(wrap_actions, _("Cancel"), [this] { (void)plainroot_ui_context_dismiss_modal_v1(context_); });
 
   output_panel_ = box(PLAINROOT_UI_AXIS_VERTICAL, 0.72F);
   append(work_area_, output_panel_);

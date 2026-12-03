@@ -1084,3 +1084,23 @@ msgstr "Mit Pfeil nach oben oder unten eine Zeile wählen. Mit der Eingabetaste 
 
 msgid "Document views"
 msgstr "Dokumentansichten"
+
+#: src/workbench.cpp
+msgid "Wrap column"
+msgstr "Umbruchspalte"
+
+#: src/workbench.cpp
+msgid "Wrap column (0 uses the editor width)"
+msgstr "Umbruchspalte (0 verwendet die Editorbreite)"
+
+#: src/workbench.cpp
+msgid "Enter a wrap column from 0 to 1000."
+msgstr "Geben Sie eine Umbruchspalte zwischen 0 und 1000 ein."
+
+#: src/workbench.cpp
+msgid "Unable to save the wrap column."
+msgstr "Die Umbruchspalte konnte nicht gespeichert werden."
+
+#: src/workbench.cpp
+msgid "Apply"
+msgstr "Anwenden"

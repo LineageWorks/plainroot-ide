@@ -1084,3 +1084,23 @@ msgstr "יש לבחור שורה עם החצים למעלה ולמטה וללח�
 
 msgid "Document views"
 msgstr "תצוגות המסמך"
+
+#: src/workbench.cpp
+msgid "Wrap column"
+msgstr "עמודת גלישה"
+
+#: src/workbench.cpp
+msgid "Wrap column (0 uses the editor width)"
+msgstr "עמודת גלישה (0 לפי רוחב העורך)"
+
+#: src/workbench.cpp
+msgid "Enter a wrap column from 0 to 1000."
+msgstr "יש להזין עמודת גלישה בין 0 ל־1000."
+
+#: src/workbench.cpp
+msgid "Unable to save the wrap column."
+msgstr "לא ניתן לשמור את עמודת הגלישה."
+
+#: src/workbench.cpp
+msgid "Apply"
+msgstr "החלה"

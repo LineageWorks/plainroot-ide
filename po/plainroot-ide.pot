@@ -1084,3 +1084,23 @@ msgstr ""
 
 msgid "Document views"
 msgstr ""
+
+#: src/workbench.cpp
+msgid "Wrap column"
+msgstr ""
+
+#: src/workbench.cpp
+msgid "Wrap column (0 uses the editor width)"
+msgstr ""
+
+#: src/workbench.cpp
+msgid "Enter a wrap column from 0 to 1000."
+msgstr ""
+
+#: src/workbench.cpp
+msgid "Unable to save the wrap column."
+msgstr ""
+
+#: src/workbench.cpp
+msgid "Apply"
+msgstr ""

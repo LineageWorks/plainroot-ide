@@ -48,6 +48,9 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
   An extra level uses a tab when the current line uses tabs, two spaces for
   Meson, or four spaces otherwise. Shift+Enter inserts a plain newline. Undo
   reverses the newline and its indentation together.
+- **Wrap column** sets a persistent visual margin for the source editor.
+  Choose `0` to use the available width or `1`–`1000` to cap it at a column.
+  Resizing or changing the margin leaves document bytes and undo history intact.
 - For Markdown files up to 64 KiB, the **Markdown** tab renders the current
   buffer, including unsaved edits. **Editor** returns to the source and its
   selection. Preview uses the shared viewer for headings, tables, lists,

@@ -1084,3 +1084,23 @@ msgstr "Выберите строку стрелками вверх и вниз.
 
 msgid "Document views"
 msgstr "Представления документа"
+
+#: src/workbench.cpp
+msgid "Wrap column"
+msgstr "Столбец переноса"
+
+#: src/workbench.cpp
+msgid "Wrap column (0 uses the editor width)"
+msgstr "Столбец переноса (0 — по ширине редактора)"
+
+#: src/workbench.cpp
+msgid "Enter a wrap column from 0 to 1000."
+msgstr "Введите столбец переноса от 0 до 1000."
+
+#: src/workbench.cpp
+msgid "Unable to save the wrap column."
+msgstr "Не удалось сохранить столбец переноса."
+
+#: src/workbench.cpp
+msgid "Apply"
+msgstr "Применить"

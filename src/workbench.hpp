@@ -74,6 +74,8 @@ class Workbench {
   void update();
   void show(Page page);
   void show_editor_tab();
+  void show_wrap_column();
+  void apply_wrap_column();
   bool can_leave();
   void focus_tree();
   plainroot_ui_widget* make_tree();
@@ -181,6 +183,8 @@ class Workbench {
   plainroot_toolkit_application* application_;
   plainroot_toolkit_window* window_ = nullptr;
   plainroot_ui_context* context_ = nullptr;
+  plainroot_ui_widget* wrap_dialog_ = nullptr;
+  plainroot_ui_widget* wrap_field_ = nullptr;
   plainroot_generated_view::Host shell_host_;
   plainroot_ui_widget *tree_panel_ = nullptr, *tree_content_ = nullptr, *tree_ = nullptr,
       *editor_ = nullptr, *message_ = nullptr,
