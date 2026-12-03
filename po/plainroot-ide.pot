@@ -86,7 +86,7 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-msgid "Large file opened in Plainroot Editor."
+msgid "Sent the file to Plainroot Editor."
 msgstr ""
 
 msgid "Markdown Preview"

@@ -7,7 +7,7 @@ and works without an account.
 
 ## Build and run
 
-Install the companion desktop SDK, including Plainroot UI 0.34.16,
+Install the companion desktop SDK, including Plainroot UI 0.38.0 or later,
 `plainroot-render` 0.16.4, `plainroot-source` 0.1.2, and
 `plainroot-ui-mdviewer` 0.1.1, along with the editor’s
 `plainroot-editor-document` library.
@@ -35,9 +35,9 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
   Ctrl+Shift+Z redoes it. A competing change on disk keeps your draft open.
   **Revert Edits** reloads the disk version. **Git Diff** shows the selected
   document's status and its staged and unstaged changes.
-- Files from 8 MiB use the installed standalone Plainroot Editor. Its default
-  file-backed limit is 256 MiB. The IDE keeps the project tree and build
-  controls available during this handoff.
+- The IDE sends files from 8 MiB to the installed standalone Plainroot Editor.
+  Editor reports whether it can open the file and has a default file-backed
+  limit of 256 MiB. The project tree and build controls remain available.
 - The editor highlights the [supported language modes](source-language-matrix.md)
   with the shared analyzer used by Plainroot's Markdown viewer. The worker
   analyzes the latest edit after a 40 ms pause. Sources larger than 1 MiB,

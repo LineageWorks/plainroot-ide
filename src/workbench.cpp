@@ -38,7 +38,7 @@ std::filesystem::path wrap_column_path() {
 }
 
 std::optional<uint32_t> wrap_column_value(std::string_view value) {
-  if (value.empty()) return std::nullopt;
+  if (value.empty() || value.size() > 4) return std::nullopt;
   uint32_t column = 0;
   const auto end = value.data() + value.size();
   const auto [parsed, error] = std::from_chars(value.data(), end, column);
@@ -172,6 +172,7 @@ void Workbench::show_wrap_column() {
   uint32_t column = 0;
   (void)plainroot_ui_text_area_get_wrap_column_v1(editor_, &column);
   text(wrap_field_, std::to_string(column));
+  set_wrap_column_error("");
   plainroot_ui_modal_options_v1 options{};
   options.struct_size = sizeof(options);
   options.dismiss_on_escape = 1;
@@ -183,17 +184,24 @@ void Workbench::show_wrap_column() {
         wrap_field_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
 }
 
+void Workbench::set_wrap_column_error(std::string_view message) {
+  (void)plainroot_ui_form_field_set_error_v1(wrap_group_, message.data(), length(message));
+  (void)plainroot_ui_widget_set_accessible_description_v1(wrap_field_, message.data(), length(message));
+}
+
 void Workbench::apply_wrap_column() {
   const char* value = nullptr;
   uint32_t bytes = 0;
   if (plainroot_ui_text_field_get_text_v1(wrap_field_, &value, &bytes) != PLAINROOT_UI_RESULT_OK)
     return;
   const auto column = wrap_column_value(std::string_view(value, bytes));
-  (void)plainroot_ui_context_dismiss_modal_v1(context_);
   if (!column) {
-    status(_("Enter a wrap column from 0 to 1000."));
+    set_wrap_column_error(_("Enter a wrap column from 0 to 1000."));
+    (void)plainroot_ui_widget_accessibility_perform_action_v1(
+        wrap_field_, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
     return;
   }
+  (void)plainroot_ui_context_dismiss_modal_v1(context_);
   (void)plainroot_ui_text_area_set_wrap_column_v1(editor_, *column);
   const auto path = wrap_column_path();
   plainroot::core::filesystem::WriteOptions options;
@@ -321,11 +329,14 @@ bool Workbench::initialize(const char* language) {
   make_document_tabs();
 
   wrap_dialog_ = box(PLAINROOT_UI_AXIS_VERTICAL);
-  append(wrap_dialog_, label(_("Wrap column (0 uses the editor width)"),
-                            PLAINROOT_UI_COLOR_ON_SURFACE_V3));
-  wrap_field_ = plainroot_ui_text_field_create_v1(context_, "", 0, nullptr, 0,
-                                                 4, 0, nullptr, nullptr);
-  append(wrap_dialog_, wrap_field_);
+  const std::string_view wrap_label = _("Wrap column (0 uses the editor width)");
+  wrap_group_ = plainroot_ui_form_field_create_v1(context_, wrap_label.data(), length(wrap_label), "", 0, 4, 0);
+  append(wrap_dialog_, wrap_group_);
+  wrap_field_ = plainroot_ui_text_field_create_v1(context_, "", 0, nullptr, 0, 32, 0,
+      [](void* data, plainroot_ui_widget*) { static_cast<Workbench*>(data)->set_wrap_column_error(""); },
+      this);
+  append(wrap_group_, wrap_field_);
+  (void)plainroot_ui_widget_set_text_direction_v1(wrap_field_, PLAINROOT_UI_TEXT_LTR);
   (void)plainroot_ui_widget_set_accessible_name_v1(wrap_field_,
       _("Wrap column"), length(_("Wrap column")));
   (void)plainroot_ui_text_field_set_submit_callback_v1(wrap_field_,

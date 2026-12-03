@@ -311,7 +311,7 @@ void Workbench::open_file(Path path, std::size_t line, std::optional<ClangdDefin
             const auto flags = static_cast<GSpawnFlags>(
                 G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL);
             if (g_spawn_async(root.c_str(), argv, nullptr, flags, nullptr, nullptr, nullptr, &error))
-              status(_("Large file opened in Plainroot Editor."));
+              status(_("Sent the file to Plainroot Editor."));
             else {
               status(_("Plainroot Editor is unavailable."));
               g_clear_error(&error);

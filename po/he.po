@@ -86,8 +86,8 @@ msgstr "מצב Git"
 msgid "Language"
 msgstr "שפה"
 
-msgid "Large file opened in Plainroot Editor."
-msgstr "הקובץ הגדול נפתח ב־Plainroot Editor."
+msgid "Sent the file to Plainroot Editor."
+msgstr "הקובץ הועבר אל Plainroot Editor."
 
 msgid "Markdown Preview"
 msgstr "תצוגה מקדימה של Markdown"
