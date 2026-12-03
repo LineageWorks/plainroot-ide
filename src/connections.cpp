@@ -201,9 +201,7 @@ void Workbench::send_openai_request() {
   process_active_ = view.busy = true;
   update();
   process_ = std::jthread([this, request = std::move(request), generation = generation_](std::stop_token stop) {
-    const auto result = request_openai(request, [](std::string_view profile, std::stop_token read_stop) {
-      return read_credential(CredentialProvider::openai, profile, read_stop);
-    }, [&](std::string_view delta) {
+    const auto result = request_openai(request, [&](std::string_view delta) {
       post([this, generation, delta = std::string(delta)] {
         if (generation != generation_) return;
         connections_.response += delta;

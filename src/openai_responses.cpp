@@ -1,5 +1,6 @@
 #include "openai_responses.hpp"
 
+#include <plainroot/auth/provider.h>
 #include <plainroot/net/net.h>
 
 #include <jansson.h>
@@ -18,10 +19,11 @@ namespace {
 
 constexpr size_t output_limit = 64 * 1024;
 constexpr size_t event_limit = 128 * 1024;
-constexpr size_t transport_limit = 512 * 1024;
 using Json = std::unique_ptr<json_t, decltype(&json_decref)>;
 using namespace std::chrono_literals;
 
+#ifdef PLAINROOT_IDE_PROVIDER_FIXTURE
+constexpr size_t transport_limit = 512 * 1024;
 struct Authorization {
   std::array<char, 1032> buffer{};
   explicit Authorization(std::string_view key) {
@@ -31,6 +33,13 @@ struct Authorization {
   }
   ~Authorization() { explicit_bzero(buffer.data(), buffer.size()); }
 };
+#endif
+
+std::unique_ptr<char, decltype(&free)> serialize_request(const OpenAIRequest& request) {
+  const Json body(json_pack("{s:s,s:s,s:b,s:b,s:i}", "model", request.model.c_str(),
+      "input", request.prompt.c_str(), "stream", 1, "store", 0, "max_output_tokens", 2048), json_decref);
+  return {body ? json_dumps(body.get(), JSON_COMPACT) : nullptr, free};
+}
 
 std::string_view json_text(const json_t* document, const char* key) {
   const auto* value = json_object_get(document, key);
@@ -186,6 +195,29 @@ plainroot_net_stream_action_v1 response_event(const plainroot_net_event_v1* even
   }
 }
 
+int authorized_event(const plainroot_auth_provider_event_v1* event, void* data) {
+  plainroot_net_event_v1 native{};
+  native.http_status = event->http_status;
+  native.data = static_cast<const uint8_t*>(event->data);
+  native.data_size = event->data_size;
+  switch (event->kind) {
+    case PLAINROOT_AUTH_PROVIDER_HEADERS: {
+      native.kind = PLAINROOT_NET_EVENT_HEADERS;
+      static const plainroot_net_header_v1 stream_content{
+          sizeof(stream_content), "Content-Type", "text/event-stream"};
+      if (event->event_stream) {
+        native.headers = &stream_content;
+        native.header_count = 1;
+      }
+      break;
+    }
+    case PLAINROOT_AUTH_PROVIDER_DATA: native.kind = PLAINROOT_NET_EVENT_DATA; break;
+    case PLAINROOT_AUTH_PROVIDER_COMPLETE: native.kind = PLAINROOT_NET_EVENT_COMPLETE; break;
+    default: return 1;
+  }
+  return response_event(&native, data) == PLAINROOT_NET_STREAM_CONTINUE;
+}
+
 }  // namespace
 
 bool valid_openai_request(const OpenAIRequest& request) {
@@ -198,6 +230,34 @@ bool valid_openai_request(const OpenAIRequest& request) {
       g_utf8_validate(request.prompt.data(), request.prompt.size(), nullptr);
 }
 
+OpenAIStatus request_openai(const OpenAIRequest& request, const OpenAIUpdate& update,
+                            std::stop_token stop) {
+  if (!valid_openai_request(request)) return OpenAIStatus::invalid;
+  if (stop.stop_requested()) return OpenAIStatus::canceled;
+  const auto serialized = serialize_request(request);
+  if (!serialized) return OpenAIStatus::invalid;
+  const ProfileOperation auth(CredentialProvider::openai, request.profile, stop);
+  if (auth.status() != PLAINROOT_AUTH_OK)
+    return from_credential(credential_status_from_auth(auth.status()));
+  const plainroot_auth_provider_request_options_v1 options{
+      sizeof(options), PLAINROOT_AUTH_OPENAI_RESPONSES, serialized.get(), std::strlen(serialized.get())};
+  ResponseStream stream(update, stop);
+  const auto result = plainroot_auth_provider_request_v1(
+      auth.profile(), &options, authorized_event, &stream, auth.operation());
+  if (stream.done) return stream.status;
+  if (result == PLAINROOT_AUTH_CANCELLED || result == PLAINROOT_AUTH_NETWORK_ERROR ||
+      result == PLAINROOT_AUTH_RESPONSE_TOO_LARGE || result == PLAINROOT_AUTH_SYSTEM_ERROR) {
+    plainroot_net_event_v1 failure{};
+    failure.kind = PLAINROOT_NET_EVENT_COMPLETE;
+    failure.outcome = result == PLAINROOT_AUTH_RESPONSE_TOO_LARGE
+        ? PLAINROOT_NET_OUTCOME_RESPONSE_TOO_LARGE : PLAINROOT_NET_OUTCOME_INTERNAL_ERROR;
+    (void)response_event(&failure, &stream);
+    return stream.status;
+  }
+  return from_credential(credential_status_from_auth(result));
+}
+
+#ifdef PLAINROOT_IDE_PROVIDER_FIXTURE
 OpenAIStatus request_openai(const OpenAIRequest& request, const OpenAILookup& lookup,
                             const OpenAIUpdate& update, std::stop_token stop,
                             std::string_view endpoint) {
@@ -208,10 +268,7 @@ OpenAIStatus request_openai(const OpenAIRequest& request, const OpenAILookup& lo
   if (!valid_api_key(secret_bytes(credential.value))) return OpenAIStatus::invalid;
   if (stop.stop_requested()) return OpenAIStatus::canceled;
 
-  Json body(json_pack("{s:s,s:s,s:b,s:b,s:i}", "model", request.model.c_str(),
-      "input", request.prompt.c_str(), "stream", 1, "store", 0, "max_output_tokens", 2048), json_decref);
-  const std::unique_ptr<char, decltype(&free)> serialized(
-      body ? json_dumps(body.get(), JSON_COMPACT) : nullptr, free);
+  const auto serialized = serialize_request(request);
   if (!serialized) return OpenAIStatus::invalid;
   const bool production = endpoint == openai_responses_url;
   if (!production && !endpoint.starts_with("http://127.0.0.1:")) return OpenAIStatus::invalid;
@@ -266,5 +323,7 @@ OpenAIStatus request_openai(const OpenAIRequest& request, const OpenAILookup& lo
   }
   return stream.status;
 }
+
+#endif
 
 }  // namespace plainroot::ide

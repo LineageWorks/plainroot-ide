@@ -20,7 +20,7 @@ threads = dependency('threads')
 json = dependency('jansson')
 glib = dependency('glib-2.0')
 net = dependency('plainroot-net', version: '>= 0.1.0', method: 'pkg-config', required: get_option('connections'))
-auth = dependency('plainroot-auth', version: '>= 0.1.0', method: 'pkg-config', required: get_option('connections'))
+auth = dependency('plainroot-auth', version: '>= 0.2.0', method: 'pkg-config', required: get_option('connections'))
 secret = dependency('libsecret-1', version: '>= 0.19.0', method: 'pkg-config', required: get_option('connections'))
 connection_sources = []
 github_sources = []
@@ -259,6 +259,7 @@ if connection_deps.length() > 0
     connection_sources + files('tests/openai_responses.cpp'),
     include_directories: include_directories('src'),
     dependencies: connection_deps + [json, threads],
+    cpp_args: ['-DPLAINROOT_IDE_PROVIDER_FIXTURE'],
   )
   test('Isolated OpenAI streaming, cancellation and credential removal', python,
     args: [files('tests/openai_fixture.py'), responses_test], timeout: 20)
@@ -268,6 +269,7 @@ if connection_deps.length() > 0
       github_sources + files('src/process.cpp', 'src/credentials.cpp', 'tests/git_review.cpp'),
       include_directories: include_directories('src'),
       dependencies: connection_deps + [json, threads],
+      cpp_args: ['-DPLAINROOT_IDE_PROVIDER_FIXTURE'],
     )
     test('Separate approvals for Git stage, commit and push', git_review_test)
     test('Isolated GitHub account lookup and revoked token', python,

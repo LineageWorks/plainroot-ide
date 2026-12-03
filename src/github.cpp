@@ -1,5 +1,6 @@
 #include "github.hpp"
 
+#include <plainroot/auth/provider.h>
 #include <plainroot/net/net.h>
 
 #include <jansson.h>
@@ -28,10 +29,12 @@ GitResult credential_status(CredentialStatus status) {
   return GitResult::failed;
 }
 
+#ifdef PLAINROOT_IDE_PROVIDER_FIXTURE
 struct SecureString {
   std::string value;
   ~SecureString() { if (!value.empty()) explicit_bzero(value.data(), value.size()); }
 };
+#endif
 
 struct AccountResponse {
   GitHubAccount account{GitResult::failed, {}};
@@ -78,27 +81,7 @@ struct CredentialConfig {
   int fd = -1;
   ~CredentialConfig() { if (fd >= 0) close(fd); }
 
-  fs::path create(const Secret& token) {
-    const auto value = secret_bytes(token);
-    SecureString user_pass{"x-access-token:"};
-    user_pass.value.reserve(user_pass.value.size() + value.size());
-    user_pass.value.append(value);
-    const auto* bytes = reinterpret_cast<const guchar*>(user_pass.value.data());
-    char* encoded = g_base64_encode(bytes, user_pass.value.size());
-    if (!encoded) return {};
-    SecureString config{"[http \"https://github.com/\"]\n\textraHeader = Authorization: Basic "};
-    config.value.append(encoded).append("\n");
-    explicit_bzero(encoded, std::strlen(encoded));
-    g_free(encoded);
-    fd = memfd_create("plainroot-ide-github", MFD_CLOEXEC);
-    if (fd < 0 || fchmod(fd, 0600)) return {};
-    std::string_view remaining(config.value);
-    while (!remaining.empty()) {
-      const auto written = write(fd, remaining.data(), remaining.size());
-      if (written < 0 && errno == EINTR) continue;
-      if (written <= 0) return {};
-      remaining.remove_prefix(written);
-    }
+  fs::path path() const {
     return fs::path("/proc") / std::to_string(getpid()) / "fd" / std::to_string(fd);
   }
 };
@@ -120,6 +103,31 @@ ProcessResult isolated_git(const fs::path& path, std::initializer_list<std::stri
 
 }  // namespace
 
+GitHubAccount inspect_github_account(std::string_view profile, std::stop_token stop) {
+  const ProfileOperation auth(CredentialProvider::github, profile, stop);
+  if (auth.status() != PLAINROOT_AUTH_OK)
+    return {credential_status(credential_status_from_auth(auth.status())), {}};
+  const plainroot_auth_provider_request_options_v1 options{
+      sizeof(options), PLAINROOT_AUTH_GITHUB_ACCOUNT, nullptr, 0};
+  AccountResponse response;
+  const auto receive = [](const plainroot_auth_provider_event_v1* event, void* data) -> int {
+    if (event->kind != PLAINROOT_AUTH_PROVIDER_COMPLETE) return 1;
+    plainroot_net_event_v1 native{};
+    native.kind = PLAINROOT_NET_EVENT_COMPLETE;
+    native.http_status = event->http_status;
+    native.data = static_cast<const uint8_t*>(event->data);
+    native.data_size = event->data_size;
+    return read_account(&native, data) == PLAINROOT_NET_STREAM_CONTINUE;
+  };
+  const auto result = plainroot_auth_provider_request_v1(
+      auth.profile(), &options, receive, &response, auth.operation());
+  if (result == PLAINROOT_AUTH_NETWORK_ERROR || result == PLAINROOT_AUTH_RESPONSE_TOO_LARGE)
+    return {GitResult::failed, {}};
+  if (result != PLAINROOT_AUTH_OK) return {credential_status(credential_status_from_auth(result)), {}};
+  return std::move(response.account);
+}
+
+#ifdef PLAINROOT_IDE_PROVIDER_FIXTURE
 GitHubAccount inspect_github_account(std::string_view profile, std::stop_token stop,
     const std::function<Credential(std::string_view, std::stop_token)>& lookup,
     std::string_view endpoint) {
@@ -181,12 +189,19 @@ GitHubAccount inspect_github_account(std::string_view profile, std::stop_token s
   return std::move(response.account);
 }
 
+#endif
+
 GitResult publish_github(const GitReview& review, std::stop_token stop) {
   const auto& request = review.request;
   if (request.operation != GitOperation::push || !valid_github_repository(request.repository) ||
       !valid_credential_profile(request.profile)) return GitResult::invalid;
-  auto credential = read_credential(CredentialProvider::github, request.profile, stop);
-  if (credential.status != CredentialStatus::ok) return credential_status(credential.status);
+  const ProfileOperation auth(CredentialProvider::github, request.profile, stop);
+  if (auth.status() != PLAINROOT_AUTH_OK)
+    return credential_status(credential_status_from_auth(auth.status()));
+  CredentialConfig config;
+  const auto access = plainroot_auth_github_git_config_v1(auth.profile(), auth.operation(), &config.fd);
+  if (access == PLAINROOT_AUTH_SYSTEM_ERROR) return GitResult::failed;
+  if (access != PLAINROOT_AUTH_OK) return credential_status(credential_status_from_auth(access));
   ScratchRepository scratch;
   if (scratch.directory.empty()) return GitResult::failed;
   const auto initialized = isolated_git(scratch.directory, {"init", "--quiet", "--bare", "--template=",
@@ -203,10 +218,7 @@ GitResult publish_github(const GitReview& review, std::stop_token stop) {
     alternates.close();
     if (!alternates.good()) return GitResult::failed;
   }
-  CredentialConfig config;
-  const auto secret_config = config.create(credential.value);
-  credential.value.reset();
-  if (secret_config.empty()) return GitResult::failed;
+  const auto secret_config = config.path();
   const auto checked = isolated_git(scratch.directory, {"-c", "include.path=" + secret_config.string(),
       "config", "--name-only", "--get-regexp", "^http\\.https://github\\.com/\\.extraheader$"}, stop);
   if (checked.canceled) return GitResult::canceled;

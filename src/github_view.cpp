@@ -268,9 +268,7 @@ void Workbench::github_account_action(GitHubAccountAction action) {
     const char* message = "";
     std::string login;
     if (action == GitHubAccountAction::check) {
-      auto result = inspect_github_account(profile, stop, [](std::string_view identity, std::stop_token read_stop) {
-        return read_credential(CredentialProvider::github, identity, read_stop);
-      });
+      auto result = inspect_github_account(profile, stop);
       message = result.status == GitResult::ok ? _("GitHub account verified.") : git_message(result.status);
       login = std::move(result.login);
     } else {

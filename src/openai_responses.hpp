@@ -23,13 +23,17 @@ enum class OpenAIStatus {
 
 bool valid_openai_request(const OpenAIRequest& request);
 
-using OpenAILookup = std::function<Credential(std::string_view, std::stop_token)>;
 using OpenAIUpdate = std::function<void(std::string_view)>;
 
-// The caller supplies the exact request approved by the user. The app calls
-// the HTTPS service directly. The endpoint parameter is for the loopback test.
+// The caller supplies the exact request approved by the user.
+OpenAIStatus request_openai(const OpenAIRequest& request, const OpenAIUpdate& update,
+                            std::stop_token stop);
+
+#ifdef PLAINROOT_IDE_PROVIDER_FIXTURE
+using OpenAILookup = std::function<Credential(std::string_view, std::stop_token)>;
 OpenAIStatus request_openai(const OpenAIRequest& request, const OpenAILookup& lookup,
                             const OpenAIUpdate& update, std::stop_token stop,
                             std::string_view endpoint = openai_responses_url);
+#endif
 
 }  // namespace plainroot::ide

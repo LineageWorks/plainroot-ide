@@ -1,13 +1,12 @@
 #include "credentials.hpp"
 
-#include <plainroot/auth/auth.h>
-
 #include <algorithm>
 #include <string>
 
 namespace plainroot::ide {
 namespace {
 
+#ifdef PLAINROOT_IDE_PROVIDER_FIXTURE
 constexpr auto* schema_name = "org.plainroot.IDE.Credential";
 const SecretSchema schema = [] {
   SecretSchema value{};
@@ -47,7 +46,39 @@ struct ServiceRequest {
   }
 };
 
-CredentialStatus credential_status(plainroot_auth_result_v1 status) {
+#endif
+
+template <typename Mutation>
+CredentialStatus mutate_credential(CredentialProvider provider, std::string_view name,
+                                   std::stop_token stop, Mutation mutation) {
+  const ProfileOperation request(provider, name, stop);
+  if (request.status() != PLAINROOT_AUTH_OK) return credential_status_from_auth(request.status());
+  auto result = mutation(request.profile(), request.operation());
+  if (result == PLAINROOT_AUTH_LOCKED) {
+    result = plainroot_auth_profile_unlock_v1(request.profile(), request.operation());
+    if (result == PLAINROOT_AUTH_OK)
+      result = mutation(request.profile(), request.operation());
+  }
+  return credential_status_from_auth(result);
+}
+
+}  // namespace
+
+ProfileOperation::ProfileOperation(CredentialProvider provider, std::string_view name,
+                                   std::stop_token stop)
+    : canceled_(stop, Cancel{operation_.get()}) {
+  if (!operation_) {
+    status_ = PLAINROOT_AUTH_OUT_OF_MEMORY;
+    return;
+  }
+  const auto type = provider == CredentialProvider::openai
+      ? PLAINROOT_AUTH_OPENAI_API_KEY : PLAINROOT_AUTH_GITHUB_PAT;
+  plainroot_auth_profile* profile = nullptr;
+  status_ = plainroot_auth_profile_open_v1(type, name.data(), name.size(), &profile);
+  profile_.reset(profile);
+}
+
+CredentialStatus credential_status_from_auth(plainroot_auth_result_v1 status) {
   switch (status) {
     case PLAINROOT_AUTH_OK: return CredentialStatus::ok;
     case PLAINROOT_AUTH_MISSING: return CredentialStatus::missing;
@@ -56,30 +87,6 @@ CredentialStatus credential_status(plainroot_auth_result_v1 status) {
     default: return CredentialStatus::unavailable;
   }
 }
-
-template <typename Mutation>
-CredentialStatus mutate_credential(CredentialProvider provider, std::string_view name,
-                                   std::stop_token stop, Mutation mutation) {
-  const auto type = provider == CredentialProvider::openai
-      ? PLAINROOT_AUTH_OPENAI_API_KEY : PLAINROOT_AUTH_GITHUB_PAT;
-  plainroot_auth_profile* raw_profile = nullptr;
-  const auto opened = plainroot_auth_profile_open_v1(type, name.data(), name.size(), &raw_profile);
-  if (opened != PLAINROOT_AUTH_OK) return credential_status(opened);
-  const std::unique_ptr<plainroot_auth_profile, decltype(&plainroot_auth_profile_destroy_v1)>
-      profile(raw_profile, plainroot_auth_profile_destroy_v1);
-  const std::unique_ptr<plainroot_auth_operation, decltype(&plainroot_auth_operation_destroy_v1)>
-      operation(plainroot_auth_operation_create_v1(), plainroot_auth_operation_destroy_v1);
-  if (!operation) return CredentialStatus::unavailable;
-  std::stop_callback canceled(stop, [&] { plainroot_auth_operation_cancel_v1(operation.get()); });
-  auto result = mutation(profile.get(), operation.get());
-  if (result == PLAINROOT_AUTH_LOCKED) {
-    result = plainroot_auth_profile_unlock_v1(profile.get(), operation.get());
-    if (result == PLAINROOT_AUTH_OK) result = mutation(profile.get(), operation.get());
-  }
-  return credential_status(result);
-}
-
-}  // namespace
 
 bool valid_credential_profile(std::string_view profile) {
   return !profile.empty() && profile.size() <= 64 && std::ranges::all_of(profile, [](char c) {
@@ -101,6 +108,7 @@ std::string_view secret_bytes(const Secret& value) {
   return {bytes, size};
 }
 
+#ifdef PLAINROOT_IDE_PROVIDER_FIXTURE
 Credential read_credential(CredentialProvider provider, std::string_view profile,
                            std::stop_token stop) {
   if (!valid_credential_profile(profile)) return {CredentialStatus::invalid, {}};
@@ -114,6 +122,8 @@ Credential read_credential(CredentialProvider provider, std::string_view profile
   if (!valid_api_key(secret_bytes(value))) return {CredentialStatus::invalid, {}};
   return {CredentialStatus::ok, std::move(value)};
 }
+
+#endif
 
 CredentialStatus save_credential(CredentialProvider provider, std::string_view profile,
                                  const Secret& value, std::stop_token stop) {

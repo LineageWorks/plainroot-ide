@@ -12,9 +12,12 @@ struct GitHubAccount {
   std::string login;
 };
 
+GitHubAccount inspect_github_account(std::string_view profile, std::stop_token stop);
+#ifdef PLAINROOT_IDE_PROVIDER_FIXTURE
 GitHubAccount inspect_github_account(std::string_view profile, std::stop_token stop,
     const std::function<Credential(std::string_view, std::stop_token)>& lookup,
     std::string_view endpoint = github_account_url);
+#endif
 GitResult publish_github(const GitReview& review, std::stop_token stop);
 
 }  // namespace plainroot::ide
