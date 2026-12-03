@@ -174,6 +174,25 @@ inline constexpr std::string_view application_version = "0.1.0";
 inline constexpr std::string_view application_summary = "A local development workbench.";
 inline constexpr std::string_view initial_route = "workspace";
 
+struct AboutLabels {
+  std::string_view title;
+  std::string_view version_label;
+  std::string_view credits_heading;
+  std::string_view close_label;
+};
+inline constexpr AboutLabels about_labels{
+  "About",
+  "Version",
+  "Credits",
+  "Close",
+};
+inline constexpr std::string_view about_context = "Application about";
+inline constexpr std::string_view about_logo_resource = "";
+inline constexpr std::string_view about_credit_context = "Application credit role";
+struct AboutCredit { std::string_view role, name; };
+inline constexpr std::array<AboutCredit, 0> about_credits{{
+}};
+
 }  // namespace PLAINROOT_GENERATED_VIEW_NAMESPACE
 
 #ifdef PLAINROOT_GENERATED_VIEW_DEFAULT_NAMESPACE
