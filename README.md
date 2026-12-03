@@ -202,8 +202,8 @@ flows checked the C++ language label and preview paths in reading order.
 
 ## Send a direct OpenAI request
 
-Build with `-Dconnections=enabled` and the installed `plainroot-net` SDK and
-`libsecret-1`. In **OpenAI**, choose a profile name and save its API key in
+Build with `-Dconnections=enabled`, the installed `plainroot-net` and
+`plainroot-auth` SDKs, and `libsecret-1`. In **OpenAI**, choose a profile name and save its API key in
 the desktop's default Secret Service collection. Use **Remove API Key** to
 delete the local key for the selected profile. Replacing a key uses the same
 profile name. Use `-Dconnections=disabled` for a local-only build.

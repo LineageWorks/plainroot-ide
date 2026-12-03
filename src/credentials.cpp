@@ -1,5 +1,7 @@
 #include "credentials.hpp"
 
+#include <plainroot/auth/auth.h>
+
 #include <algorithm>
 #include <string>
 
@@ -45,6 +47,38 @@ struct ServiceRequest {
   }
 };
 
+CredentialStatus credential_status(plainroot_auth_result_v1 status) {
+  switch (status) {
+    case PLAINROOT_AUTH_OK: return CredentialStatus::ok;
+    case PLAINROOT_AUTH_MISSING: return CredentialStatus::missing;
+    case PLAINROOT_AUTH_CANCELLED: return CredentialStatus::canceled;
+    case PLAINROOT_AUTH_INVALID_ARGUMENT: return CredentialStatus::invalid;
+    default: return CredentialStatus::unavailable;
+  }
+}
+
+template <typename Mutation>
+CredentialStatus mutate_credential(CredentialProvider provider, std::string_view name,
+                                   std::stop_token stop, Mutation mutation) {
+  const auto type = provider == CredentialProvider::openai
+      ? PLAINROOT_AUTH_OPENAI_API_KEY : PLAINROOT_AUTH_GITHUB_PAT;
+  plainroot_auth_profile* raw_profile = nullptr;
+  const auto opened = plainroot_auth_profile_open_v1(type, name.data(), name.size(), &raw_profile);
+  if (opened != PLAINROOT_AUTH_OK) return credential_status(opened);
+  const std::unique_ptr<plainroot_auth_profile, decltype(&plainroot_auth_profile_destroy_v1)>
+      profile(raw_profile, plainroot_auth_profile_destroy_v1);
+  const std::unique_ptr<plainroot_auth_operation, decltype(&plainroot_auth_operation_destroy_v1)>
+      operation(plainroot_auth_operation_create_v1(), plainroot_auth_operation_destroy_v1);
+  if (!operation) return CredentialStatus::unavailable;
+  std::stop_callback canceled(stop, [&] { plainroot_auth_operation_cancel_v1(operation.get()); });
+  auto result = mutation(profile.get(), operation.get());
+  if (result == PLAINROOT_AUTH_LOCKED) {
+    result = plainroot_auth_profile_unlock_v1(profile.get(), operation.get());
+    if (result == PLAINROOT_AUTH_OK) result = mutation(profile.get(), operation.get());
+  }
+  return credential_status(result);
+}
+
 }  // namespace
 
 bool valid_credential_profile(std::string_view profile) {
@@ -83,37 +117,17 @@ Credential read_credential(CredentialProvider provider, std::string_view profile
 
 CredentialStatus save_credential(CredentialProvider provider, std::string_view profile,
                                  const Secret& value, std::stop_token stop) {
-  if (!valid_credential_profile(profile) || !valid_api_key(secret_bytes(value)))
-    return CredentialStatus::invalid;
-  if (stop.stop_requested()) return CredentialStatus::canceled;
-  ServiceRequest request(provider, profile, stop);
-  if (!request.service) return request.failure();
-  const bool saved = secret_service_store_sync(request.service.get(), &schema, request.attributes.get(),
-      SECRET_COLLECTION_DEFAULT, "Plainroot IDE provider credential", value.get(),
-      request.cancel.get(), &request.error);
-  return saved ? CredentialStatus::ok : request.failure();
+  const auto bytes = secret_bytes(value);
+  if (!valid_api_key(bytes)) return CredentialStatus::invalid;
+  return mutate_credential(provider, profile, stop, [&](auto* selected, auto* operation) {
+    return plainroot_auth_profile_set_credential_v1(
+        selected, bytes.data(), bytes.size(), operation);
+  });
 }
 
 CredentialStatus remove_credential(CredentialProvider provider, std::string_view profile,
                                    std::stop_token stop) {
-  if (!valid_credential_profile(profile)) return CredentialStatus::invalid;
-  if (stop.stop_requested()) return CredentialStatus::canceled;
-  ServiceRequest request(provider, profile, stop);
-  if (!request.service) return request.failure();
-  auto* results = secret_service_search_sync(request.service.get(), &schema, request.attributes.get(),
-      static_cast<SecretSearchFlags>(SECRET_SEARCH_ALL | SECRET_SEARCH_UNLOCK),
-      request.cancel.get(), &request.error);
-  if (request.error) return request.failure();
-  const std::unique_ptr<GList, void (*)(GList*)> items(results, [](GList* list) {
-    g_list_free_full(list, g_object_unref);
-  });
-  for (auto* entry = items.get(); entry; entry = entry->next) {
-    auto* item = SECRET_ITEM(entry->data);
-    if (secret_item_get_locked(item) ||
-        !secret_item_delete_sync(item, request.cancel.get(), &request.error))
-      return request.failure();
-  }
-  return items ? CredentialStatus::ok : CredentialStatus::missing;
+  return mutate_credential(provider, profile, stop, plainroot_auth_profile_remove_credential_v1);
 }
 
 }  // namespace plainroot::ide

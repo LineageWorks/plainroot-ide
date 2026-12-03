@@ -20,15 +20,16 @@ threads = dependency('threads')
 json = dependency('jansson')
 glib = dependency('glib-2.0')
 net = dependency('plainroot-net', version: '>= 0.1.0', method: 'pkg-config', required: get_option('connections'))
+auth = dependency('plainroot-auth', version: '>= 0.1.0', method: 'pkg-config', required: get_option('connections'))
 secret = dependency('libsecret-1', version: '>= 0.19.0', method: 'pkg-config', required: get_option('connections'))
 connection_sources = []
 github_sources = []
 connection_deps = []
 connection_args = []
-if net.found() and secret.found()
+if net.found() and secret.found() and auth.found()
   connection_sources = files('src/credentials.cpp', 'src/openai_responses.cpp')
   github_sources = files('src/git_review.cpp', 'src/github.cpp')
-  connection_deps = [net, secret]
+  connection_deps = [net, auth, secret]
   connection_args = ['-DPLAINROOT_IDE_CONNECTIONS']
 endif
 python = import('python').find_installation()

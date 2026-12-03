@@ -47,6 +47,7 @@ XML = """
     <method name="GetSecret">
       <arg type="o" direction="in"/><arg type="(oayays)" direction="out"/>
     </method>
+    <method name="SetSecret"><arg type="(oayays)" direction="in"/></method>
     <method name="Delete"><arg type="o" direction="out"/></method>
     <property name="Locked" type="b" access="read"/>
     <property name="Attributes" type="a{ss}" access="read"/>
@@ -143,6 +144,10 @@ class Keyring:
         if method == "GetSecret":
             assert args[0] == SESSION
             return GLib.Variant("((oayays))", (self.items[path]["value"],))
+        if method == "SetSecret":
+            assert args[0][0] == SESSION
+            self.items[path]["value"] = args[0]
+            return GLib.Variant("()", ())
         if method == "Delete":
             del self.items[path]
             return GLib.Variant("(o)", ("/",))
