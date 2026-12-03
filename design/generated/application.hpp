@@ -152,6 +152,8 @@ struct ApplicationView {
   std::string_view id, title, context;
   bool dialog;
   plainroot_ui_widget* (*create)(plainroot_ui_context*, Host&);
+  std::uint32_t destination_icon = 0;
+  std::string_view tab_group{};
 };
 inline constexpr std::array<ApplicationView, 1> views{{
   {"workspace", "Workspace", "Designer view workspace", false, create_workspace},
