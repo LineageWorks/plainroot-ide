@@ -56,6 +56,30 @@ void streaming(std::string_view base) {
         !valid_api_key("token\r\nauth"), "reject invalid model and header injection");
 }
 
+void auth_migration(std::string_view mode) {
+  constexpr auto profile = "migration";
+  const OpenAIRequest request{profile, "fixture-model", "fixture"};
+  std::string output;
+  const auto append = [&](std::string_view delta) { output += delta; };
+  if (mode == "--auth-remove") {
+    check(remove_credential(CredentialProvider::openai, profile, {}) == CredentialStatus::ok,
+          "remove the migrated OpenAI key through Auth");
+    check(request_openai(request, append, {}) == OpenAIStatus::key_missing && output.empty(),
+          "a removed credential cannot start an OpenAI request");
+  } else {
+    check(request_openai(request, append, {}) == OpenAIStatus::ok && output == "fixture output",
+          "the production IDE OpenAI path streams using the adopted key");
+    if (mode == "--auth-replace") {
+      const Secret replacement(secret_value_new("replacement", -1, "text/plain"));
+      check(save_credential(CredentialProvider::openai, profile, replacement, {}) == CredentialStatus::ok,
+            "replace the adopted key without creating an extra item");
+      const auto legacy = read_credential(CredentialProvider::openai, profile, {});
+      check(legacy.status == CredentialStatus::ok && secret_bytes(legacy.value) == "replacement",
+            "a legacy lookup reads the replacement key");
+    }
+  }
+}
+
 void absent() {
   const auto key = Secret(secret_value_new("fixture-only-token", -1, "text/plain"));
   check(read_credential(CredentialProvider::openai, "fixture", {}).status == CredentialStatus::unavailable,
@@ -99,6 +123,7 @@ int main(int argc, char** argv) {
     if (argc != 2) return 1;
     if (std::string_view(argv[1]) == "--absent") absent();
     else if (std::string_view(argv[1]) == "--credential-roundtrip") credential_roundtrip();
+    else if (std::string_view(argv[1]).starts_with("--auth-")) auth_migration(argv[1]);
     else streaming(argv[1]);
     return 0;
   } catch (const std::exception& error) {

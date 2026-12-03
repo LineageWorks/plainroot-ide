@@ -160,7 +160,11 @@ void authenticated_push(const fs::path& root) {
 int main(int argc, char** argv) {
   fs::path scratch;
   try {
-    if (argc == 2) account(argv[1]);
+    if (argc == 2 && std::string_view(argv[1]) == "--auth-migration") {
+      const auto account = inspect_github_account("migration", {});
+      check(account.status == GitResult::ok && account.login == "github-fixture",
+            "the production IDE GitHub path uses the adopted PAT");
+    } else if (argc == 2) account(argv[1]);
     else {
       auto name = (fs::temp_directory_path() / "plainroot-ide-git.XXXXXX").string();
       if (!mkdtemp(name.data())) return 1;
