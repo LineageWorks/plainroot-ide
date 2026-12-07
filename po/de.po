@@ -1101,6 +1101,10 @@ msgstr "Geben Sie eine Umbruchspalte zwischen 0 und 1000 ein."
 msgid "Unable to save the wrap column."
 msgstr "Die Umbruchspalte konnte nicht gespeichert werden."
 
+#: src/build_setup.cpp src/workspace.cpp
+msgid "Unable to save the workspace build profile."
+msgstr "Das Build-Profil des Arbeitsbereichs konnte nicht gespeichert werden."
+
 #: src/workbench.cpp
 msgid "Apply"
 msgstr "Anwenden"

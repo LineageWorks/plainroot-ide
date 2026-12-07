@@ -1104,3 +1104,7 @@ msgstr "تعذّر حفظ عمود التفاف السطر."
 #: src/workbench.cpp
 msgid "Apply"
 msgstr "تطبيق"
+
+#: src/build_setup.cpp src/workspace.cpp
+msgid "Unable to save the workspace build profile."
+msgstr "تعذّر حفظ ملف تعريف البناء لمساحة العمل."

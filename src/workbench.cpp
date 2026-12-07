@@ -372,7 +372,7 @@ bool Workbench::initialize(const char* language) {
   const auto dropdown = [&](const char* label, std::initializer_list<const char*> items) {
     auto* menu = plainroot_ui_dropdown_create_v1(context_, label, length(label), 0,
         [](void* data, plainroot_ui_widget*) {
-          static_cast<Workbench*>(data)->change_language_profile();
+          static_cast<Workbench*>(data)->change_build_variant();
         }, this);
     int32_t index = 0;
     for (const auto* name : items)

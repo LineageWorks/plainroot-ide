@@ -116,29 +116,29 @@ void Workbench::create_project_at(Path parent) {
   }
 }
 
-void Workbench::open_workspace(Path path, BuildSystem initial) {
+void Workbench::open_workspace(Path path, std::optional<BuildSystem> generated) {
   if (!can_leave()) return;
   const auto request = ++chooser_generation_;
   auto fd = std::shared_ptr<int>(new int(-1), [](int* descriptor) {
     if (*descriptor >= 0) close(*descriptor);
     delete descriptor;
   });
-  if (!folders_.submit([this, path = std::move(path), request, fd, initial] {
+  if (!folders_.submit([this, path = std::move(path), request, fd, generated] {
         std::error_code error;
         const auto absolute = fs::canonical(path, error);
         if (!error) *fd = open(absolute.c_str(), O_PATH | O_DIRECTORY | O_CLOEXEC);
-        post([this, absolute, request, fd, initial] {
+        post([this, absolute, request, fd, generated] {
           if (request != chooser_generation_ || !can_leave()) return;
           if (*fd < 0) {
             status(_("Unable to open the workspace."));
             return;
           }
-          set_workspace(absolute, std::exchange(*fd, -1), initial);
+          set_workspace(absolute, std::exchange(*fd, -1), generated);
         });
       })) status(_("The file queue is full. Try again."));
 }
 
-void Workbench::set_workspace(Path path, int lease, BuildSystem initial) {
+void Workbench::set_workspace(Path path, int lease, std::optional<BuildSystem> generated) {
   if (root_node_) {
     auto* replacement = make_tree();
     if (!replacement || plainroot_ui_widget_add_child_v1(tree_content_, replacement) != PLAINROOT_UI_RESULT_OK) {
@@ -174,7 +174,7 @@ void Workbench::set_workspace(Path path, int lease, BuildSystem initial) {
   if (root_lease_ >= 0) close(root_lease_);
   root_lease_ = lease;
   root_ = std::move(path);
-  reset_build_setup(initial);
+  reset_build_setup(generated);
   root_node_ = next_node_++;
   nodes_.emplace(root_node_, Node{root_, true});
   const auto label = display_text(root_.filename().empty() ? root_.string() : root_.filename().string());
@@ -200,7 +200,8 @@ void Workbench::set_workspace(Path path, int lease, BuildSystem initial) {
   show(Page::files);
   focus_tree();
   (void)plainroot_ui_tree_set_expanded_v1(tree_, root_node_, 1);
-  status(_("Workspace ready."));
+  status(!generated || persist_build_setup() ? _("Workspace ready.")
+                                              : _("Unable to save the workspace build profile."));
   refresh_review();
 }
 

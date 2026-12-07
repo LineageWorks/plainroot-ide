@@ -89,6 +89,10 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
   **Test**, **Run**, and **Stage Install** to work with that profile. The
   output pane supplies **Open Diagnostic** after a recognized compiler error.
   Staging uses the profile's `stage/` subdirectory.
+- The active build system, its settings, the compiler, and Debug or Release
+  selection are restored when you reopen the same workspace. The IDE stores
+  them in its per-user configuration directory. Opening a workspace creates
+  no project files and starts no build or test.
 - **Run** opens the single installed executable or, when there are no installed
   executables, the single built executable. **Test** runs the Meson test suite.
   **Cancel Task** stops the current process group.
@@ -98,8 +102,7 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
 Open the project folder and choose **Build Setup**, then **Make**. Enter the
 Makefile path, working directory, and one or more targets. Relative paths
 start at the workspace root. The IDE reads no Make recipes while setting up
-the profile. **Use Build System** applies the selection for the current
-workspace session.
+the profile. **Use Build System** applies and saves the selection.
 
 **Build** runs GNU Make with the selected file and targets. For **Test**, enter
 the command declared by the project, such as `make check` or
@@ -136,8 +139,8 @@ Russian at 768×1024, and Arabic and Hebrew at 1366×768.
 
 In **Build Setup**, choose **CMake and Ninja**. Use `.` for a workspace with
 `CMakeLists.txt` at its root, or enter the directory containing the
-`CMakeLists.txt` you want to configure. **Use Build System** applies the
-selection to this workspace session.
+`CMakeLists.txt` you want to configure. **Use Build System** applies and
+saves the selection.
 
 Use **Configure** to create the selected build. Debug and Release default to
 `build-cmake/` and `build-cmake-release/`. Explicit GCC and Clang profiles

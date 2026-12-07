@@ -1104,3 +1104,7 @@ msgstr "Не удалось сохранить столбец переноса."
 #: src/workbench.cpp
 msgid "Apply"
 msgstr "Применить"
+
+#: src/build_setup.cpp src/workspace.cpp
+msgid "Unable to save the workspace build profile."
+msgstr "Не удалось сохранить профиль сборки рабочей области."

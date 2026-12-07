@@ -1104,3 +1104,7 @@ msgstr "לא ניתן לשמור את עמודת הגלישה."
 #: src/workbench.cpp
 msgid "Apply"
 msgstr "החלה"
+
+#: src/build_setup.cpp src/workspace.cpp
+msgid "Unable to save the workspace build profile."
+msgstr "לא ניתן לשמור את פרופיל הבנייה של סביבת העבודה."

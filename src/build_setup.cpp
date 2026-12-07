@@ -3,10 +3,11 @@
 #include <plainroot/i18n/i18n.h>
 #include <plainroot/ui/style.h>
 
+#include <expected>
+#include <utility>
+
 namespace plainroot::ide {
 namespace {
-
-enum MakeField : size_t { file, directory, targets, tests, compile_directory };
 
 void set_text(plainroot_ui_widget* widget, std::string_view text) {
   (void)plainroot_ui_widget_set_text_v1(widget, text.data(), text.size());
@@ -20,11 +21,42 @@ std::string field_text(plainroot_ui_widget* widget) {
   return {value, size};
 }
 
-BuildSystem selected_system(plainroot_ui_widget* menu) {
+int32_t selected_value(plainroot_ui_widget* menu) {
   int32_t value = 0;
   uint32_t selected = 0;
   (void)plainroot_ui_dropdown_get_value_v1(menu, &value, &selected);
-  return selected ? static_cast<BuildSystem>(value) : BuildSystem::meson;
+  return selected ? value : 0;
+}
+
+struct MakeSetupError {
+  MakeField field;
+  const char* message;
+};
+
+std::expected<MakeProfile, MakeSetupError> make_candidate(const std::filesystem::path& root,
+                                                        const MakeSetupFields& fields) {
+  auto goals = parse_task_arguments(fields[targets]);
+  if (!goals) return std::unexpected(MakeSetupError{targets, _("Check the quoting in the build targets.")});
+  auto command = parse_task_arguments(fields[tests]);
+  if (!command) return std::unexpected(MakeSetupError{tests, _("Check the quoting in the test command.")});
+  MakeProfile candidate{fields[makefile], fields[directory], std::move(*goals),
+                        std::move(*command), fields[compile_directory]};
+  switch (validate_make_profile(root, candidate)) {
+    case MakeIssue::makefile:
+      return std::unexpected(MakeSetupError{makefile, _("Select a Makefile inside this workspace.")});
+    case MakeIssue::directory:
+      return std::unexpected(MakeSetupError{directory, _("Select a working directory inside this workspace.")});
+    case MakeIssue::targets:
+      return std::unexpected(MakeSetupError{targets, _("Enter one or more Make targets.")});
+    case MakeIssue::test_command:
+      return std::unexpected(MakeSetupError{tests, _("Enter a test executable followed by its arguments.")});
+    case MakeIssue::compile_directory:
+      return std::unexpected(MakeSetupError{compile_directory,
+                                           _("Select a compilation database directory inside this workspace.")});
+    case MakeIssue::none:
+      return candidate;
+  }
+  std::unreachable();
 }
 
 }  // namespace
@@ -67,7 +99,7 @@ void Workbench::make_build_setup(plainroot_ui_widget* tasks) {
   const auto input_field = [&](plainroot_ui_widget* group, std::string_view label,
                                std::string_view example) {
     auto* input = plainroot_ui_text_field_create_v1(
-        context_, "", 0, example.data(), example.size(), 4096, 0,
+        context_, "", 0, example.data(), example.size(), build_setup_field_limit, 0,
         [](void* data, plainroot_ui_widget*) { static_cast<Workbench*>(data)->update_build_setup(); }, this);
     (void)plainroot_ui_widget_set_accessible_name_v1(input, label.data(), label.size());
     (void)plainroot_ui_widget_set_text_direction_v1(input, PLAINROOT_UI_TEXT_LTR);
@@ -79,7 +111,7 @@ void Workbench::make_build_setup(plainroot_ui_widget* tasks) {
     setup.groups[index] = group;
     setup.fields[index] = input_field(group, label, example);
   };
-  field(file, _("Makefile path"), "Makefile");
+  field(makefile, _("Makefile path"), "Makefile");
   field(directory, _("Working directory"), ".");
   field(targets, _("Build targets"), "app docs");
   field(tests, _("Test command (optional)"), "make check");
@@ -105,21 +137,51 @@ void Workbench::make_build_setup(plainroot_ui_widget* tasks) {
   reset_build_setup();
 }
 
-void Workbench::reset_build_setup(BuildSystem initial_system) {
-  build_setup_.active = std::monostate{};
-  const bool make = initial_system == BuildSystem::make;
-  if (make) build_setup_.active = MakeProfile{"Makefile", ".", {"all"}, {"make", "check"}, {}};
-  if (initial_system == BuildSystem::cmake) build_setup_.active = CMakeProfile{};
-  (void)plainroot_ui_dropdown_set_value_v1(build_setup_.backend, static_cast<int32_t>(initial_system));
-  const std::array<std::string_view, 5> initial{"Makefile", ".", "", "", ""};
-  for (size_t i = 0; i < initial.size(); ++i) set_text(build_setup_.fields[i], initial[i]);
+void Workbench::reset_build_setup(std::optional<BuildSystem> generated) {
+  auto& setup = build_setup_;
+  setup.preferences = generated ? BuildPreferences{} : load_build_preferences(root_).value_or(BuildPreferences{});
+  if (generated == BuildSystem::make)
+    setup.preferences.setup = MakeSetupFields{"Makefile", ".", "all", "make check", ""};
+  else if (generated == BuildSystem::cmake)
+    setup.preferences.setup = CMakeProfile{};
+
+  setup.active = std::monostate{};
+  auto system = BuildSystem::meson;
+  const MakeSetupFields defaults{"Makefile", ".", "", "", ""};
+  const auto* make = std::get_if<MakeSetupFields>(&setup.preferences.setup);
+  const auto* cmake = std::get_if<CMakeProfile>(&setup.preferences.setup);
   if (make) {
-    set_text(build_setup_.fields[targets], "all");
-    set_text(build_setup_.fields[tests], "make check");
+    system = BuildSystem::make;
+    if (auto candidate = make_candidate(root_, *make)) setup.active = std::move(*candidate);
+  } else if (cmake) {
+    system = BuildSystem::cmake;
+    if (!cmake_source_directory(root_, *cmake).empty()) setup.active = *cmake;
   }
-  set_text(build_setup_.cmake_source, ".");
-  (void)plainroot_ui_checkbox_set_checked_v1(build_setup_.cmake_database, 1);
+
+  const auto& fields = make ? *make : defaults;
+  for (size_t i = 0; i < fields.size(); ++i) set_text(setup.fields[i], fields[i]);
+  set_text(setup.cmake_source, cmake ? cmake->source_directory.native() : ".");
+  (void)plainroot_ui_checkbox_set_checked_v1(setup.cmake_database,
+                                            !cmake || cmake->export_compile_commands);
+  (void)plainroot_ui_dropdown_set_value_v1(setup.backend, static_cast<int32_t>(system));
+  setup.restoring = true;
+  (void)plainroot_ui_dropdown_set_value_v1(profile_menu_, setup.preferences.release ? 1 : 0);
+  (void)plainroot_ui_dropdown_set_value_v1(compiler_menu_, static_cast<int32_t>(setup.preferences.compiler));
+  setup.restoring = false;
   update_build_setup();
+}
+
+bool Workbench::persist_build_setup() {
+  auto& preferences = build_setup_.preferences;
+  preferences.release = selected_value(profile_menu_) == 1;
+  preferences.compiler = static_cast<Compiler>(selected_value(compiler_menu_));
+  return save_build_preferences(root_, preferences);
+}
+
+void Workbench::change_build_variant() {
+  if (root_.empty() || build_setup_.restoring) return;
+  change_language_profile();
+  if (!persist_build_setup()) status(_("Unable to save the workspace build profile."));
 }
 
 const char* Workbench::active_build_message() const {
@@ -131,7 +193,7 @@ const char* Workbench::active_build_message() const {
 }
 
 void Workbench::update_build_setup() {
-  const auto system = selected_system(build_setup_.backend);
+  const auto system = static_cast<BuildSystem>(selected_value(build_setup_.backend));
   (void)plainroot_ui_widget_set_visible_v1(build_setup_.make_form, system == BuildSystem::make);
   (void)plainroot_ui_widget_set_visible_v1(build_setup_.cmake_form, system == BuildSystem::cmake);
   for (auto* group : build_setup_.groups) (void)plainroot_ui_form_field_set_error_v1(group, "", 0);
@@ -143,7 +205,7 @@ void Workbench::update_build_setup() {
 
 void Workbench::inspect_make_profile() {
   const auto& setup = build_setup_;
-  if (selected_system(setup.backend) != BuildSystem::make) return;
+  if (static_cast<BuildSystem>(selected_value(setup.backend)) != BuildSystem::make) return;
   const auto config = field_text(setup.fields[compile_directory]);
   MakeProfile draft;
   draft.compile_directory = config;
@@ -163,27 +225,17 @@ void Workbench::apply_build_setup() {
           input, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
       (void)plainroot_toolkit_window_request_redraw(window_);
   };
-  const auto system = selected_system(setup.backend);
+  const auto system = static_cast<BuildSystem>(selected_value(setup.backend));
   if (system == BuildSystem::make) {
-    const auto error = [&](MakeField index, std::string_view message) {
-      field_error(setup.groups[index], setup.fields[index], message);
-    };
-    auto goals = parse_task_arguments(field_text(setup.fields[targets]));
-    if (!goals) return error(targets, _("Check the quoting in the build targets."));
-    auto command = parse_task_arguments(field_text(setup.fields[tests]));
-    if (!command) return error(tests, _("Check the quoting in the test command."));
-    MakeProfile candidate{field_text(setup.fields[file]), field_text(setup.fields[directory]),
-        std::move(*goals), std::move(*command), field_text(setup.fields[compile_directory])};
-    switch (validate_make_profile(root_, candidate)) {
-      case MakeIssue::makefile: return error(file, _("Select a Makefile inside this workspace."));
-      case MakeIssue::directory: return error(directory, _("Select a working directory inside this workspace."));
-      case MakeIssue::targets: return error(targets, _("Enter one or more Make targets."));
-      case MakeIssue::test_command: return error(tests, _("Enter a test executable followed by its arguments."));
-      case MakeIssue::compile_directory:
-        return error(compile_directory, _("Select a compilation database directory inside this workspace."));
-      case MakeIssue::none: break;
+    MakeSetupFields fields;
+    for (size_t i = 0; i < fields.size(); ++i) fields[i] = field_text(setup.fields[i]);
+    auto candidate = make_candidate(root_, fields);
+    if (!candidate) {
+      const auto& [field, message] = candidate.error();
+      return field_error(setup.groups[field], setup.fields[field], message);
     }
-    setup.active = std::move(candidate);
+    setup.active = std::move(*candidate);
+    setup.preferences.setup = std::move(fields);
   } else if (system == BuildSystem::cmake) {
     uint32_t export_database = 0;
     (void)plainroot_ui_checkbox_get_checked_v1(setup.cmake_database, &export_database);
@@ -191,16 +243,18 @@ void Workbench::apply_build_setup() {
     if (cmake_source_directory(root_, candidate).empty())
       return field_error(setup.cmake_source_group, setup.cmake_source,
                          _("Select a folder with CMakeLists.txt inside this workspace."));
-    setup.active = std::move(candidate);
+    setup.active = candidate;
+    setup.preferences.setup = std::move(candidate);
   } else {
     setup.active = std::monostate{};
+    setup.preferences.setup = std::monostate{};
   }
   update_build_setup();
   change_language_profile();
   show(Page::files);
   update();
   focus_tree();
-  status(active_build_message());
+  status(persist_build_setup() ? active_build_message() : _("Unable to save the workspace build profile."));
 }
 
 }  // namespace plainroot::ide

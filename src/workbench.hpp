@@ -1,6 +1,6 @@
 #pragma once
 
-#include "project.hpp"
+#include "build_preferences.hpp"
 #include "patch_review.hpp"
 #include "document_owner.hpp"
 #include "owner_mcp.hpp"
@@ -51,7 +51,7 @@ class Workbench {
   ~Workbench();
   bool initialize(const char* language);
   void attach(plainroot_toolkit_window* window);
-  void open_workspace(std::filesystem::path path, BuildSystem initial = BuildSystem::meson);
+  void open_workspace(std::filesystem::path path, std::optional<BuildSystem> generated = {});
   plainroot_ui_context* context() const { return context_; }
   static int close_requested(void*, plainroot_toolkit_window*);
 
@@ -81,7 +81,7 @@ class Workbench {
   void focus_tree();
   plainroot_ui_widget* make_tree();
   void choose_folder(bool create);
-  void set_workspace(Path path, int lease, BuildSystem initial);
+  void set_workspace(Path path, int lease, std::optional<BuildSystem> generated);
   void list_children(uint64_t node, uint64_t token);
   void open_file(Path path, std::size_t line = 0, std::optional<ClangdDefinition> target = {},
                  bool verify_local = false);
@@ -132,7 +132,9 @@ class Workbench {
   void codex_action(CodexAction action);
   void show_codex_text(std::string_view text);
   void make_build_setup(plainroot_ui_widget* tasks);
-  void reset_build_setup(BuildSystem initial = BuildSystem::meson);
+  void reset_build_setup(std::optional<BuildSystem> generated = {});
+  bool persist_build_setup();
+  void change_build_variant();
   void update_build_setup();
   void apply_build_setup();
   void inspect_make_profile();
@@ -207,8 +209,10 @@ class Workbench {
     plainroot_ui_widget *panel = nullptr, *open = nullptr, *backend = nullptr, *make_form = nullptr,
         *message = nullptr, *apply = nullptr, *database = nullptr, *cmake_form = nullptr,
         *cmake_source_group = nullptr, *cmake_source = nullptr, *cmake_database = nullptr;
-    std::array<plainroot_ui_widget*, 5> fields{}, groups{};
+    std::array<plainroot_ui_widget*, make_field_count> fields{}, groups{};
     BuildBackend active;
+    BuildPreferences preferences;
+    bool restoring = false;
   } build_setup_;
 #ifdef PLAINROOT_IDE_CONNECTIONS
   struct {
