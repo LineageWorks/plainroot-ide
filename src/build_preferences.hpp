@@ -21,4 +21,13 @@ struct BuildPreferences {
 std::optional<BuildPreferences> load_build_preferences(const std::filesystem::path& workspace);
 bool save_build_preferences(const std::filesystem::path& workspace, const BuildPreferences& settings);
 
+enum class BuildProfileExport { saved, invalid, exists, failed };
+
+// Portable files store relative project paths and are loaded only when selected.
+std::optional<BuildPreferences> read_portable_build_profile(const std::filesystem::path& path,
+                                                           const std::filesystem::path& workspace);
+BuildProfileExport write_portable_build_profile(const std::filesystem::path& path,
+                                                const std::filesystem::path& workspace,
+                                                BuildPreferences settings);
+
 }  // namespace plainroot::ide

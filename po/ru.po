@@ -1108,3 +1108,59 @@ msgstr "Применить"
 #: src/build_setup.cpp src/workspace.cpp
 msgid "Unable to save the workspace build profile."
 msgstr "Не удалось сохранить профиль сборки рабочей области."
+
+#: src/build_profile_exchange.cpp
+msgid "Import Build Profile…"
+msgstr "Импортировать профиль сборки…"
+
+#: src/build_profile_exchange.cpp
+msgid "Export Build Profile…"
+msgstr "Экспортировать профиль сборки…"
+
+#: src/build_profile_exchange.cpp
+msgid "Review Build Profile"
+msgstr "Проверка профиля сборки"
+
+#: src/build_profile_exchange.cpp
+msgid "Apply Profile"
+msgstr "Применить профиль"
+
+#: src/build_profile_exchange.cpp
+msgid "Build profile exported."
+msgstr "Профиль сборки экспортирован."
+
+#: src/build_profile_exchange.cpp
+msgid "Build profile imported."
+msgstr "Профиль сборки импортирован."
+
+#: src/build_profile_exchange.cpp
+msgid "Choose a local build profile file."
+msgstr "Выберите локальный файл профиля сборки."
+
+#: src/build_profile_exchange.cpp
+msgid "Use project paths and a portable test executable before exporting."
+msgstr "Перед экспортом укажите пути внутри проекта и переносимую тестовую программу."
+
+#: src/build_profile_exchange.cpp
+msgid "A file with that name already exists. Choose a new name."
+msgstr "Файл с таким именем уже существует. Выберите другое имя."
+
+#: src/build_profile_exchange.cpp
+msgid "Unable to export the build profile."
+msgstr "Не удалось экспортировать профиль сборки."
+
+#: src/build_profile_exchange.cpp
+msgid "Unable to read a valid portable build profile."
+msgstr "Не удалось прочитать действительный переносимый профиль сборки."
+
+#: src/build_profile_exchange.cpp
+msgid "This build profile does not match the open workspace."
+msgstr "Этот профиль сборки не подходит для открытой рабочей области."
+
+#: src/build_profile_exchange.cpp
+msgid "On"
+msgstr "Включено"
+
+#: src/build_profile_exchange.cpp
+msgid "Off"
+msgstr "Выключено"

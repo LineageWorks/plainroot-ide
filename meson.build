@@ -79,6 +79,7 @@ executable(
   'plainroot-ide',
   project_sources + files('src/main.cpp', 'src/workbench.cpp', 'src/workspace.cpp', 'src/actions.cpp',
                          'src/project_wizard.cpp', 'src/build_setup.cpp', 'src/build_preferences.cpp',
+                         'src/build_profile_exchange.cpp',
                          'src/source_analysis.cpp', 'src/markdown_preview.cpp',
                          'src/document_tabs.cpp', 'src/document_canvas.cpp',
                          'src/language_worker.cpp', 'src/language_tools.cpp',
@@ -112,6 +113,7 @@ test('local project workflow', workflow_test, timeout: 180)
 build_preferences_test = executable(
   'plainroot-ide-build-preferences-test',
   'src/build_preferences.cpp',
+  'src/make_project.cpp',
   'tests/build_preferences.cpp',
   include_directories: include_directories('src'),
   dependencies: [core, glib],

@@ -1108,3 +1108,59 @@ msgstr "החלה"
 #: src/build_setup.cpp src/workspace.cpp
 msgid "Unable to save the workspace build profile."
 msgstr "לא ניתן לשמור את פרופיל הבנייה של סביבת העבודה."
+
+#: src/build_profile_exchange.cpp
+msgid "Import Build Profile…"
+msgstr "ייבוא פרופיל בנייה…"
+
+#: src/build_profile_exchange.cpp
+msgid "Export Build Profile…"
+msgstr "ייצוא פרופיל בנייה…"
+
+#: src/build_profile_exchange.cpp
+msgid "Review Build Profile"
+msgstr "בדיקת פרופיל הבנייה"
+
+#: src/build_profile_exchange.cpp
+msgid "Apply Profile"
+msgstr "החלת הפרופיל"
+
+#: src/build_profile_exchange.cpp
+msgid "Build profile exported."
+msgstr "פרופיל הבנייה יוצא."
+
+#: src/build_profile_exchange.cpp
+msgid "Build profile imported."
+msgstr "פרופיל הבנייה יובא."
+
+#: src/build_profile_exchange.cpp
+msgid "Choose a local build profile file."
+msgstr "בחרו קובץ מקומי של פרופיל בנייה."
+
+#: src/build_profile_exchange.cpp
+msgid "Use project paths and a portable test executable before exporting."
+msgstr "לפני הייצוא, השתמשו בנתיבים בתוך הפרויקט ובתוכנית בדיקה ניידת."
+
+#: src/build_profile_exchange.cpp
+msgid "A file with that name already exists. Choose a new name."
+msgstr "כבר קיים קובץ בשם זה. בחרו שם אחר."
+
+#: src/build_profile_exchange.cpp
+msgid "Unable to export the build profile."
+msgstr "לא ניתן לייצא את פרופיל הבנייה."
+
+#: src/build_profile_exchange.cpp
+msgid "Unable to read a valid portable build profile."
+msgstr "לא ניתן לקרוא פרופיל בנייה נייד תקין."
+
+#: src/build_profile_exchange.cpp
+msgid "This build profile does not match the open workspace."
+msgstr "פרופיל הבנייה הזה אינו מתאים לסביבת העבודה הפתוחה."
+
+#: src/build_profile_exchange.cpp
+msgid "On"
+msgstr "פעיל"
+
+#: src/build_profile_exchange.cpp
+msgid "Off"
+msgstr "כבוי"

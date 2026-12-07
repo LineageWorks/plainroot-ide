@@ -133,11 +133,17 @@ class Workbench {
   void show_codex_text(std::string_view text);
   void make_build_setup(plainroot_ui_widget* tasks);
   void reset_build_setup(std::optional<BuildSystem> generated = {});
+  void set_build_preferences(BuildPreferences preferences);
+  bool valid_build_setup(const BuildPreferences& preferences) const;
   bool persist_build_setup();
   void change_build_variant();
   void update_build_setup();
   void apply_build_setup();
   void inspect_make_profile();
+  void choose_build_profile(bool exporting);
+  void transfer_build_profile(Path path, bool exporting);
+  void show_build_profile_import(BuildPreferences preferences);
+  void apply_build_profile_import();
   const char* active_build_message() const;
   void build(BuildAction action);
   BuildProfile active_profile() const;
@@ -208,10 +214,16 @@ class Workbench {
   struct {
     plainroot_ui_widget *panel = nullptr, *open = nullptr, *backend = nullptr, *make_form = nullptr,
         *message = nullptr, *apply = nullptr, *database = nullptr, *cmake_form = nullptr,
-        *cmake_source_group = nullptr, *cmake_source = nullptr, *cmake_database = nullptr;
+        *cmake_source_group = nullptr, *cmake_source = nullptr, *cmake_database = nullptr,
+        *import_profile = nullptr, *export_profile = nullptr, *import_dialog = nullptr,
+        *import_summary = nullptr, *cancel_import = nullptr;
     std::array<plainroot_ui_widget*, make_field_count> fields{}, groups{};
     BuildBackend active;
     BuildPreferences preferences;
+    std::optional<BuildPreferences> incoming;
+    uint64_t chooser_workspace = 0;
+    uint64_t transfer_request = 0;
+    bool exporting = false;
     bool restoring = false;
   } build_setup_;
 #ifdef PLAINROOT_IDE_CONNECTIONS

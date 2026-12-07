@@ -97,6 +97,20 @@ Arabic, and Hebrew catalogs. For a build-tree launch, set
   executables, the single built executable. **Test** runs the Meson test suite.
   **Cancel Task** stops the current process group.
 
+## Move or share a build profile
+
+Open **Build Setup** and choose **Export Build Profile…** to save the active
+settings to a new `.plainroot-build.ini` file. Choose where to save it. Paths
+such as a CMake source directory or a Makefile are stored relative to the
+workspace. A Make test executable can be on `PATH` or inside the project.
+The exported file includes the configured Make test arguments.
+
+Open the target workspace and choose **Import Build Profile…**. Review the
+settings in the dialog and choose **Apply Profile** to save them for that
+workspace. The selected source and working directories must exist in the
+target project. Use the usual **Configure**, **Build**, or **Test** actions
+when you are ready to run them.
+
 ## Open an existing Make project
 
 Open the project folder and choose **Build Setup**, then **Make**. Enter the

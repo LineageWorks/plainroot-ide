@@ -1108,3 +1108,59 @@ msgstr "تطبيق"
 #: src/build_setup.cpp src/workspace.cpp
 msgid "Unable to save the workspace build profile."
 msgstr "تعذّر حفظ ملف تعريف البناء لمساحة العمل."
+
+#: src/build_profile_exchange.cpp
+msgid "Import Build Profile…"
+msgstr "استيراد ملف تعريف البناء…"
+
+#: src/build_profile_exchange.cpp
+msgid "Export Build Profile…"
+msgstr "تصدير ملف تعريف البناء…"
+
+#: src/build_profile_exchange.cpp
+msgid "Review Build Profile"
+msgstr "مراجعة ملف تعريف البناء"
+
+#: src/build_profile_exchange.cpp
+msgid "Apply Profile"
+msgstr "تطبيق ملف التعريف"
+
+#: src/build_profile_exchange.cpp
+msgid "Build profile exported."
+msgstr "صُدّر ملف تعريف البناء."
+
+#: src/build_profile_exchange.cpp
+msgid "Build profile imported."
+msgstr "استُورد ملف تعريف البناء."
+
+#: src/build_profile_exchange.cpp
+msgid "Choose a local build profile file."
+msgstr "اختر ملفًا محليًا لتعريف البناء."
+
+#: src/build_profile_exchange.cpp
+msgid "Use project paths and a portable test executable before exporting."
+msgstr "استخدم مسارات داخل المشروع وبرنامج اختبار قابلًا للنقل قبل التصدير."
+
+#: src/build_profile_exchange.cpp
+msgid "A file with that name already exists. Choose a new name."
+msgstr "يوجد ملف بهذا الاسم بالفعل. اختر اسمًا آخر."
+
+#: src/build_profile_exchange.cpp
+msgid "Unable to export the build profile."
+msgstr "تعذّر تصدير ملف تعريف البناء."
+
+#: src/build_profile_exchange.cpp
+msgid "Unable to read a valid portable build profile."
+msgstr "تعذّرت قراءة ملف تعريف بناء صالح وقابل للنقل."
+
+#: src/build_profile_exchange.cpp
+msgid "This build profile does not match the open workspace."
+msgstr "ملف تعريف البناء هذا لا يطابق مساحة العمل المفتوحة."
+
+#: src/build_profile_exchange.cpp
+msgid "On"
+msgstr "مفعّل"
+
+#: src/build_profile_exchange.cpp
+msgid "Off"
+msgstr "غير مفعّل"

@@ -500,6 +500,8 @@ void Workbench::update() {
   enabled(compiler_menu_, build_ready && !make);
   enabled(build_setup_.open, build_ready);
   enabled(build_setup_.apply, build_ready);
+  enabled(build_setup_.import_profile, build_ready);
+  enabled(build_setup_.export_profile, build_ready);
   enabled(cancel_button_, process_active_);
   update_language_controls();
   update_debug_controls();

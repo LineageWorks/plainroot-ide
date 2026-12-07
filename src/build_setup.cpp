@@ -76,6 +76,10 @@ void Workbench::make_build_setup(plainroot_ui_widget* tasks) {
   append(setup.panel, viewport);
   auto* body = box(PLAINROOT_UI_AXIS_VERTICAL);
   append(viewport, body);
+  auto* exchange = plainroot_ui_wrap_create_v1(context_, 8, 8, 0);
+  append(body, exchange);
+  setup.import_profile = button(exchange, _("Import Build Profile…"), [this] { choose_build_profile(false); });
+  setup.export_profile = button(exchange, _("Export Build Profile…"), [this] { choose_build_profile(true); });
   const auto field_group = [&](plainroot_ui_widget* container, std::string_view title) {
     auto* group = plainroot_ui_form_field_create_v1(context_, title.data(), title.size(), "", 0, 4, 0);
     append(container, group);
@@ -138,13 +142,25 @@ void Workbench::make_build_setup(plainroot_ui_widget* tasks) {
 }
 
 void Workbench::reset_build_setup(std::optional<BuildSystem> generated) {
-  auto& setup = build_setup_;
-  setup.preferences = generated ? BuildPreferences{} : load_build_preferences(root_).value_or(BuildPreferences{});
+  auto preferences = generated ? BuildPreferences{} : load_build_preferences(root_).value_or(BuildPreferences{});
   if (generated == BuildSystem::make)
-    setup.preferences.setup = MakeSetupFields{"Makefile", ".", "all", "make check", ""};
+    preferences.setup = MakeSetupFields{"Makefile", ".", "all", "make check", ""};
   else if (generated == BuildSystem::cmake)
-    setup.preferences.setup = CMakeProfile{};
+    preferences.setup = CMakeProfile{};
+  set_build_preferences(std::move(preferences));
+}
 
+bool Workbench::valid_build_setup(const BuildPreferences& preferences) const {
+  if (const auto* make = std::get_if<MakeSetupFields>(&preferences.setup))
+    return make_candidate(root_, *make).has_value();
+  if (const auto* cmake = std::get_if<CMakeProfile>(&preferences.setup))
+    return !cmake_source_directory(root_, *cmake).empty();
+  return true;
+}
+
+void Workbench::set_build_preferences(BuildPreferences preferences) {
+  auto& setup = build_setup_;
+  setup.preferences = std::move(preferences);
   setup.active = std::monostate{};
   auto system = BuildSystem::meson;
   const MakeSetupFields defaults{"Makefile", ".", "", "", ""};

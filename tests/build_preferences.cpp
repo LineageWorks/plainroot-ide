@@ -64,6 +64,62 @@ void exercise(const fs::path& parent) {
   std::ofstream(storage) << "directory unavailable";
   check(!save_build_preferences(first, {}), "report write failure");
 }
+
+void exercise_portable_profiles(const fs::path& parent) {
+  const auto source = parent / "source";
+  const auto target = parent / "relocated source";
+  const auto cmake_dir = fs::path("CMake sources café");
+  fs::create_directories(source / cmake_dir);
+  fs::create_directories(target / cmake_dir);
+  fs::remove(parent / "config/plainroot/ide/build-profiles");
+  check(save_build_preferences(target, {std::monostate{}, Compiler::clang, true}),
+        "save distinct local settings before reading portable profiles");
+  const auto cmake_file = parent / "cmake.plainroot-build.ini";
+  check(write_portable_build_profile(cmake_file, source,
+            {CMakeProfile{source / cmake_dir, false}, Compiler::gcc, true}) == BuildProfileExport::saved,
+        "export and normalize the CMake source directory");
+  check(write_portable_build_profile(cmake_file, source, {}) == BuildProfileExport::exists,
+        "reject an existing destination without replacing it");
+  auto cmake = read_portable_build_profile(cmake_file, target);
+  check(cmake && cmake->compiler == Compiler::gcc && cmake->release &&
+            std::get<CMakeProfile>(cmake->setup).source_directory == cmake_dir &&
+            !std::get<CMakeProfile>(cmake->setup).export_compile_commands, "restore a moved CMake profile");
+  const auto meson_file = parent / "meson.plainroot-build.ini";
+  check(write_portable_build_profile(meson_file, source, {}) == BuildProfileExport::saved,
+        "export a default Meson profile");
+  const auto meson = read_portable_build_profile(meson_file, target);
+  check(meson && std::holds_alternative<std::monostate>(meson->setup), "read a portable Meson profile");
+
+  MakeSetupFields make{(source / "Build Rules.mk").native(), ".", "app docs",
+                       "./check 'literal ; $argument'", "build-cache"};
+  const auto make_file = parent / "make.plainroot-build.ini";
+  check(write_portable_build_profile(make_file, source, {make}) == BuildProfileExport::saved,
+        "export Make paths and literal test arguments");
+  make[makefile] = "Build Rules.mk";
+  const auto loaded = read_portable_build_profile(make_file, target);
+  check(loaded && std::get<MakeSetupFields>(loaded->setup) == make, "restore a moved Make profile");
+  fs::create_directory_symlink(parent, target / "build-cache");
+  check(!read_portable_build_profile(make_file, target), "reject a directory alias outside the target");
+  check(write_portable_build_profile(parent / "outside.ini", source, {CMakeProfile{parent}}) ==
+        BuildProfileExport::invalid, "reject export paths outside the project");
+  make[tests] = "/usr/bin/make check";
+  check(write_portable_build_profile(parent / "absolute-tool.ini", source, {make}) ==
+        BuildProfileExport::invalid, "reject a machine-specific test executable");
+
+  const auto invalid = parent / "invalid.ini";
+  const auto write_cmake_profile = [&](std::string_view path) {
+    std::ofstream(invalid) << "[Plainroot IDE Build Profile]\nVersion=1\nCompiler=system\nRelease=false\n"
+                             "System=cmake\nExportCompilationDatabase=true\nSourceDirectory=" << path << '\n';
+  };
+  write_cmake_profile(target.native());
+  check(!read_portable_build_profile(invalid, target), "reject absolute paths in an imported file");
+  write_cmake_profile("src/../src");
+  check(!read_portable_build_profile(invalid, target), "reject parent segments in an imported file");
+  const auto local = load_build_preferences(target);
+  check(local && local->compiler == Compiler::clang && local->release &&
+            std::holds_alternative<std::monostate>(local->setup),
+        "reading a portable file leaves local settings untouched");
+}
 }  // namespace
 
 int main() {
@@ -72,6 +128,7 @@ int main() {
     check(bool(path), "create temporary fixture");
     const TemporaryDirectory fixture{path.get()};
     exercise(fixture.path);
+    exercise_portable_profiles(fixture.path);
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;

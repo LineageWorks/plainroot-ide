@@ -12,6 +12,7 @@ src/debug_tools.cpp
 src/review_tools.cpp
 src/owner_review.cpp
 src/build_setup.cpp
+src/build_profile_exchange.cpp
 src/connections.cpp
 src/github_view.cpp
 src/codex_view.cpp
