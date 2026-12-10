@@ -9,7 +9,7 @@ and works without an account.
 
 Install the companion desktop SDK, including Plainroot UI 0.38.0 or later,
 `plainroot-render` 0.16.4, `plainroot-source` 0.1.2, and
-`plainroot-ui-mdviewer` 0.1.1, along with the editor’s
+`plainroot-ui-mdviewer` 0.3.1, along with the editor’s
 `plainroot-editor-document` library.
 Make the SDK available through pkg-config alongside Jansson and GLib. Meson, Ninja, Git,
 and a C and C++ compiler are used by the project workflow test. The shell

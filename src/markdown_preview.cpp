@@ -20,7 +20,8 @@ plainroot_ui_widget* Workbench::build_markdown_preview() {
   options.struct_size = sizeof(options);
   options.extensions = PLAINROOT_UI_MDVIEWER_TABLES |
                        PLAINROOT_UI_MDVIEWER_STRIKETHROUGH |
-                       PLAINROOT_UI_MDVIEWER_TASK_LISTS;
+                       PLAINROOT_UI_MDVIEWER_TASK_LISTS |
+                       PLAINROOT_UI_MDVIEWER_AUTO_PARAGRAPH_DIRECTION;
   options.code_viewport_width = 320;
   options.code_visible_lines = 6;
   auto* scroll = plainroot_ui_vertical_scroll_area_create_v1(context_, 0, 0, 1);
